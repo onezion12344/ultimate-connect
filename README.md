@@ -10,6 +10,8 @@ makes the two react as a single organism.
 There is no server, no account, and no build step. Two static files and a folder of
 scripts.
 
+**Live:** <https://onezion12344.github.io/ultimate-connect/>
+
 ![ULTIMATE CONNECT — the lab, a creature with five organ slots](docs/screenshot.png)
 
 ---
