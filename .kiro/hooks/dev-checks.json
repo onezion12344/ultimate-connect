@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Syntax check on JS save",
+      "description": "Runs node --check on the file that was just saved, so a syntax error is caught at the moment it is introduced rather than at load time in the browser.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.js$",
+      "action": {
+        "type": "command",
+        "command": "node tools/dev-check.mjs --file \"$KIRO_FILE_PATH\""
+      },
+      "timeout": 60
+    }
+  ]
+}

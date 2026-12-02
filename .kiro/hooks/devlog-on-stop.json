@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "DEVLOG entry on session end",
+      "description": "Appends a dated line to DEVLOG.md when the agent stops, so the log reflects that a session happened even if the agent forgot to write one.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node tools/dev-check.mjs --log \"session ended\""
+      },
+      "timeout": 30
+    }
+  ]
+}

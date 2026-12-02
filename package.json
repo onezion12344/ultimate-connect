@@ -1,0 +1,18 @@
+{
+  "name": "ultimate-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A serverless bridge that grafts a phone to a computer as one body: clipboard, files, camera, and reflexes over a WebRTC link with no server.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "serve": "python3 tools/serve.py 8811",
+    "test": "node --test tests/protocol.test.mjs tests/reflexes.test.mjs tests/hand.test.mjs",
+    "test:smoke": "node tests/smoke.mjs",
+    "test:pairing": "node tests/pairing.mjs",
+    "check": "node tools/dev-check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

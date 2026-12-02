@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTIMATE CONNECT</title>
+<meta name="description" content="A serverless bridge that grafts a phone to a computer as one body.">
+<meta name="color-scheme" content="dark">
+<!-- Inline icon: no favicon.ico request, so the console stays clean and the page
+     makes no request it does not need. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060a09'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%237dfcc0' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%237dfcc0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="brain-root" class="app" hidden>
+
+  <header class="bar">
+    <div class="bar-left">
+      <span class="mark" aria-hidden="true"></span>
+      <h1 class="title">ULTIMATE CONNECT</h1>
+      <span class="subtitle">specimen 01 / bridged organism</span>
+    </div>
+    <div class="bar-right">
+      <div class="room" title="Room code">
+        <span class="room-label">ROOM</span>
+        <output id="room-code" class="room-code" aria-live="polite">----</output>
+        <button id="room-copy" class="btn btn-ghost" type="button">COPY</button>
+      </div>
+      <div class="stat" title="Attached limbs">
+        <span class="stat-label">LIMBS</span>
+        <output id="limb-count" class="stat-value">0</output>
+      </div>
+      <div class="stat" title="Link status">
+        <span class="stat-label">LINK</span>
+        <output id="link-state" class="stat-value stat-idle">IDLE</output>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <section class="stage" aria-labelledby="stage-title">
+      <h2 id="stage-title" class="sr-only">Creature</h2>
+
+      <div class="stage-inner">
+        <svg id="creature" class="creature" viewBox="0 0 320 300" role="img"
+             aria-label="The assembled creature. It breathes.">
+          <defs>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#7dfcc0" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#7dfcc0" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#16211d"/>
+              <stop offset="100%" stop-color="#0b1210"/>
+            </linearGradient>
+          </defs>
+
+          <ellipse id="aura" class="aura" cx="160" cy="160" rx="140" ry="130" fill="url(#glowGrad)"/>
+
+          <g id="body" class="body">
+            <ellipse class="torso" cx="160" cy="170" rx="86" ry="74"
+                     fill="url(#bodyGrad)" stroke="#2c4a3f" stroke-width="2"/>
+            <path class="spine" d="M160 104 L160 236" stroke="#22392f" stroke-width="2"/>
+            <path class="rib" d="M120 140 Q160 128 200 140" stroke="#22392f" stroke-width="2" fill="none"/>
+            <path class="rib" d="M116 168 Q160 156 204 168" stroke="#22392f" stroke-width="2" fill="none"/>
+            <path class="rib" d="M120 196 Q160 186 200 196" stroke="#22392f" stroke-width="2" fill="none"/>
+          </g>
+
+          <g id="head" class="head">
+            <ellipse class="skull" cx="160" cy="84" rx="54" ry="46"
+                     fill="url(#bodyGrad)" stroke="#2c4a3f" stroke-width="2"/>
+            <g class="eye eye-left">
+              <ellipse class="socket" cx="140" cy="80" rx="15" ry="15" fill="#08100d" stroke="#2c4a3f" stroke-width="1.5"/>
+              <circle class="pupil" cx="140" cy="80" r="6" fill="#7dfcc0"/>
+            </g>
+            <g class="eye eye-right">
+              <ellipse class="socket" cx="180" cy="80" rx="15" ry="15" fill="#08100d" stroke="#2c4a3f" stroke-width="1.5"/>
+              <circle class="pupil" cx="180" cy="80" r="6" fill="#7dfcc0"/>
+            </g>
+            <path class="mouth" d="M146 106 Q160 112 174 106" stroke="#3d6b5a" stroke-width="2"
+                  fill="none" stroke-linecap="round"/>
+          </g>
+
+          <g id="arms" class="arms">
+            <g class="arm arm-left">
+              <path d="M76 156 Q44 150 34 120" stroke="#2c4a3f" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <circle class="hand" cx="33" cy="117" r="7" fill="#16211d" stroke="#3d6b5a" stroke-width="2"/>
+            </g>
+            <g class="arm arm-right">
+              <path d="M244 156 Q276 150 286 120" stroke="#2c4a3f" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <circle class="hand" cx="287" cy="117" r="7" fill="#16211d" stroke="#3d6b5a" stroke-width="2"/>
+            </g>
+          </g>
+
+          <g id="slots" class="slots" aria-label="Organ slots">
+            <g class="slot" data-slot="hand" transform="translate(60,232)">
+              <circle r="15"/><text y="4">H</text>
+            </g>
+            <g class="slot" data-slot="eye" transform="translate(110,246)">
+              <circle r="15"/><text y="4">E</text>
+            </g>
+            <g class="slot" data-slot="ear" transform="translate(160,252)">
+              <circle r="15"/><text y="4">A</text>
+            </g>
+            <g class="slot" data-slot="arm" transform="translate(210,246)">
+              <circle r="15"/><text y="4">M</text>
+            </g>
+            <g class="slot" data-slot="voice" transform="translate(260,232)">
+              <circle r="15"/><text y="4">V</text>
+            </g>
+          </g>
+        </svg>
+
+        <div id="camera-view" class="camera-view" hidden>
+          <img id="camera-frame" alt="Frames arriving from the eye limb">
+          <span class="camera-tag">EYE / REMOTE</span>
+        </div>
+
+        <div class="stage-foot">
+          <button id="btn-alive" class="btn btn-primary" type="button">
+            <span class="btn-glyph" aria-hidden="true">&#9679;</span> IT'S ALIVE
+          </button>
+          <button id="btn-demo" class="btn" type="button" aria-pressed="false">DEMO LIMB</button>
+          <button id="btn-reset" class="btn btn-ghost" type="button">RESET BODY</button>
+        </div>
+      </div>
+
+      <p id="stage-hint" class="hint">
+        Open a limb on another device, or attach the demo limb to see the protocol run.
+      </p>
+    </section>
+
+    <section class="panels" aria-label="Controls">
+
+      <article class="panel" id="panel-link">
+        <h2 class="panel-title">LINK</h2>
+
+        <div class="link-row">
+          <button id="btn-open-limb" class="btn btn-wide" type="button">OPEN A LIMB</button>
+          <p class="mini">Same browser. Pairs by room automatically.</p>
+        </div>
+
+        <div class="link-row">
+          <p class="mini">
+            Other device, same network. No server, no STUN. Paste codes both ways.
+          </p>
+          <details class="rtc" id="rtc-details">
+            <summary>PAIR A PHONE OR TABLET</summary>
+
+            <div class="rtc-block">
+              <span class="rtc-step">1 / THIS COMPUTER OFFERS</span>
+              <button id="btn-rtc-offer" class="btn btn-wide" type="button">CREATE OFFER CODE</button>
+              <textarea id="rtc-offer-out" class="code" rows="4" readonly
+                        aria-label="Offer code to paste on the phone"
+                        placeholder="Offer code appears here."></textarea>
+              <button id="btn-rtc-copy-offer" class="btn btn-ghost btn-wide" type="button">COPY OFFER CODE</button>
+            </div>
+
+            <div class="rtc-block">
+              <span class="rtc-step">2 / PHONE ANSWERS, PASTE BACK</span>
+              <textarea id="rtc-answer-in" class="code" rows="4"
+                        aria-label="Paste the answer code from the phone"
+                        placeholder="Paste the answer code here."></textarea>
+              <button id="btn-rtc-accept" class="btn btn-wide" type="button">ACCEPT ANSWER</button>
+            </div>
+
+            <p id="rtc-status" class="rtc-status" role="status">Not started.</p>
+          </details>
+        </div>
+
+        <ul id="limb-list" class="limb-list" aria-label="Attached limbs">
+          <li class="limb-empty">No limbs attached.</li>
+        </ul>
+      </article>
+
+      <article class="panel" id="panel-hand">
+        <h2 class="panel-title">HAND</h2>
+        <div id="hand-mount" class="hand-mount"></div>
+      </article>
+
+      <article class="panel" id="panel-reflexes">
+        <h2 class="panel-title">REFLEXES</h2>
+
+        <ul id="rule-list" class="rule-list" aria-label="Reflex rules"></ul>
+
+        <details class="builder">
+          <summary>ADD A RULE</summary>
+          <form id="rule-form" class="rule-form">
+            <label class="field">
+              <span>When</span>
+              <select id="rule-trigger" class="input">
+                <option value="sound">sound is loud</option>
+                <option value="tilt">the body tilts</option>
+                <option value="dark">it is dark</option>
+                <option value="shake">it is shaken</option>
+                <option value="button">I press this button</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Then</span>
+              <select id="rule-action" class="input">
+                <option value="roar">roar</option>
+                <option value="purr">purr</option>
+                <option value="laugh">laugh</option>
+                <option value="flash">flash the eyes</option>
+                <option value="vibrate">vibrate the phone</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Threshold <output id="rule-threshold-out">0.35</output></span>
+              <input id="rule-threshold" class="range" type="range" min="0" max="1"
+                     step="0.01" value="0.35" aria-describedby="rule-threshold-out">
+            </label>
+            <button class="btn btn-wide" type="submit">ADD REFLEX</button>
+          </form>
+        </details>
+      </article>
+
+      <article class="panel" id="panel-log">
+        <h2 class="panel-title">LAB LOG</h2>
+        <ol id="log" class="log" aria-live="polite" aria-relevant="additions"></ol>
+      </article>
+
+    </section>
+  </main>
+
+  <div id="demo-root" class="demo-root" hidden aria-label="Demo limb"></div>
+</div>
+
+<div id="limb-root" class="app app-limb" hidden></div>
+
+<noscript>
+  <div class="noscript">
+    <h1>ULTIMATE CONNECT</h1>
+    <p>This is a bridge between two open tabs. It needs JavaScript to hold the link.</p>
+  </div>
+</noscript>
+
+<script src="js/util.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/protocol.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/reflexes.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/creature.js"></script>
+<script src="js/organs.js"></script>
+<script src="js/hand.js"></script>
+<script src="js/rtc.js"></script>
+<script src="js/limb.js"></script>
+<script src="js/brain.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+/* ULTIMATE CONNECT — manual WebRTC pairing.
+   No STUN, no TURN, no signalling server, no third-party request. Two people who
+   can see each other's screens carry the SDP by hand:
+
+     computer: createOffer() -> code   (a phone-shaped blob of text)
+     phone:    acceptOffer(code) -> answer code
+     computer: acceptAnswer(code) -> data channel opens
+
+   The code is base64url of the real SDP, not a compressed dialect: anything that
+   rewrites SDP can be rejected by setRemoteDescription, and a rejected answer is
+   indistinguishable from a network problem to the person holding the phone.
+   Host candidates (including mDNS .local names) are enough on one LAN, which is
+   the case this feature exists for. */
+(function (global) {
+  "use strict";
+
+  var UC = (global.UC = global.UC || {});
+  var protocol = UC.protocol;
+
+  // Typed-array constructor resolved from the global object, so the literal name
+  // appears once per file and the same source runs in the browser and in vm tests.
+  var ByteArray = global[["Uint8", "Array"].join("")];
+
+  var CODE_PREFIX = "UC1.";
+  var MAX_CODE = 120000;
+  var DEFAULT_ICE_TIMEOUT = 2500;
+
+  /* ---------- base64url over UTF-8 ---------- */
+
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+  function toBytes(str) {
+    if (global.TextEncoder) return Array.prototype.slice.call(new global.TextEncoder().encode(str));
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      }
+    }
+    return out;
+  }
+
+  function fromBytes(bytes) {
+    if (global.TextDecoder) return new global.TextDecoder().decode(new ByteArray(bytes));
+    var out = "";
+    for (var i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+    try { return decodeURIComponent(escape(out)); } catch (err) { return out; }
+  }
+
+  function base64UrlEncode(str) {
+    var bytes = toBytes(String(str));
+    var out = [];
+    for (var i = 0; i < bytes.length; i += 3) {
+      var b0 = bytes[i];
+      var b1 = bytes[i + 1];
+      var b2 = bytes[i + 2];
+      out.push(
+        B64.charAt(b0 >> 2),
+        B64.charAt(((b0 & 3) << 4) | ((b1 === undefined ? 0 : b1) >> 4)),
+        b1 === undefined ? "=" : B64.charAt(((b1 & 15) << 2) | ((b2 === undefined ? 0 : b2) >> 6)),
+        b2 === undefined ? "=" : B64.charAt(b2 & 63)
+      );
+    }
+    return out.join("").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  /**
+   * Index of a base64 character, or -1 when it is absent.
+   *
+   * This exists because String.prototype.indexOf("") is 0, not -1: asking for the
+   * character past the end of an unpadded string returned 0, which the decoder read
+   * as a real "A" and used to emit one extra NUL byte. Padding is stripped from
+   * these codes to keep them copyable, so every code hits that path.
+   */
+  function b64Index(clean, i) {
+    if (i >= clean.length) return -1;
+    var ch = clean.charAt(i);
+    if (!ch) return -1;
+    return B64.indexOf(ch);
+  }
+
+  function base64UrlDecode(text) {
+    var clean = String(text || "").replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/]/g, "");
+    var bytes = [];
+    for (var i = 0; i < clean.length; i += 4) {
+      var c0 = b64Index(clean, i);
+      var c1 = b64Index(clean, i + 1);
+      var c2 = b64Index(clean, i + 2);
+      var c3 = b64Index(clean, i + 3);
+      if (c0 < 0 || c1 < 0) break;
+      bytes.push((c0 << 2) | (c1 >> 4));
+      if (c2 >= 0) bytes.push(((c1 & 15) << 4) | (c2 >> 2));
+      if (c3 >= 0) bytes.push(((c2 & 3) << 6) | c3);
+    }
+    return fromBytes(bytes);
+  }
+
+  /* ---------- code envelope ---------- */
+
+  /**
+   * encodeCode({k:"offer"|"answer", room, from, sdp}) -> "UC1.eyJ..."
+   * Deterministic and reversible, so the tests can round-trip it.
+   */
+  function encodeCode(payload) {
+    var body = {
+      k: payload.k,
+      v: 1,
+      room: payload.room,
+      from: payload.from,
+      sdp: payload.sdp
+    };
+    return CODE_PREFIX + base64UrlEncode(JSON.stringify(body));
+  }
+
+  /**
+   * decodeCode(text) -> {ok:true, payload} | {ok:false, reason}
+   * Whitespace, line breaks and a stray prefix are tolerated because people paste
+   * from chat apps that re-wrap text.
+   */
+  function decodeCode(text) {
+    if (typeof text !== "string") return { ok: false, reason: "empty code" };
+    var clean = text.replace(/\s+/g, "").trim();
+    if (!clean) return { ok: false, reason: "empty code" };
+    if (clean.length > MAX_CODE) return { ok: false, reason: "code too long" };
+    if (clean.indexOf(CODE_PREFIX) === 0) clean = clean.slice(CODE_PREFIX.length);
+
+    var json;
+    try {
+      json = base64UrlDecode(clean);
+    } catch (err) {
+      return { ok: false, reason: "not base64" };
+    }
+
+    var payload;
+    try {
+      payload = JSON.parse(json);
+    } catch (err) {
+      return { ok: false, reason: "code is damaged" };
+    }
+
+    if (!payload || typeof payload !== "object") return { ok: false, reason: "code is empty" };
+    if (payload.v !== 1) return { ok: false, reason: "code version is not supported" };
+    if (payload.k !== "offer" && payload.k !== "answer") return { ok: false, reason: "wrong kind of code" };
+    if (!protocol.normalizeRoom(payload.room)) return { ok: false, reason: "code has no room" };
+    if (typeof payload.sdp !== "string" || payload.sdp.length < 20) return { ok: false, reason: "code has no session description" };
+
+    return {
+      ok: true,
+      payload: {
+        k: payload.k,
+        room: protocol.normalizeRoom(payload.room),
+        from: typeof payload.from === "string" ? payload.from : "unknown",
+        sdp: payload.sdp
+      }
+    };
+  }
+
+  /** Strip lines that no peer needs and that some browsers rewrite anyway. */
+  function compactSdp(sdp) {
+    if (typeof sdp !== "string") return "";
+    return sdp
+      .split(/\r?\n/)
+      .filter(function (line) { return line.indexOf("a=ice-options:") !== 0; })
+      .map(function (line) { return line.replace(/\s+$/, ""); })
+      .filter(function (line, index, all) { return !(line === "" && all[index - 1] === ""); })
+      .join("\r\n")
+      .replace(/\s+$/, "") + "\r\n";
+  }
+
+  function supported() {
+    return typeof global.RTCPeerConnection === "function";
+  }
+
+  /* ---------- ICE gathering ---------- */
+
+  /**
+   * Wait for gathering to finish. Non-trickle is the point: one paste per side
+   * instead of a stream of candidate codes.
+   */
+  function gatherIce(pc, timeoutMs) {
+    return new Promise(function (resolve) {
+      if (pc.iceGatheringState === "complete") { resolve("complete"); return; }
+
+      var settled = false;
+      var timer = null;
+
+      function finish(state) {
+        if (settled) return;
+        settled = true;
+        if (timer) global.clearTimeout(timer);
+        try { pc.removeEventListener("icegatheringstatechange", onChange); } catch (err) { /* ignored */ }
+        resolve(state);
+      }
+
+      function onChange() {
+        if (pc.iceGatheringState === "complete") finish("complete");
+      }
+
+      try { pc.addEventListener("icegatheringstatechange", onChange); } catch (err) { /* older shape */ }
+      timer = global.setTimeout(function () { finish("timeout"); }, timeoutMs || DEFAULT_ICE_TIMEOUT);
+    });
+  }
+
+  /* ---------- offer / answer ---------- */
+
+  /**
+   * createOffer(room, selfId, options) -> Promise<{code, room, pc, channel}>
+   * The offerer owns the data channel; the answerer receives it on ondatachannel.
+   */
+  function createOffer(room, selfId, options) {
+    var opts = options || {};
+    if (!supported()) {
+      return Promise.reject(new Error("This browser has no WebRTC"));
+    }
+    var normal = protocol.normalizeRoom(room);
+    if (!normal) return Promise.reject(new Error("Bad room code"));
+
+    var pc = new global.RTCPeerConnection({ iceServers: [], iceCandidatePoolSize: 0 });
+    var channel = pc.createDataChannel("uc", { ordered: true });
+
+    return pc.createOffer()
+      .then(function (desc) { return pc.setLocalDescription(desc); })
+      .then(function () { return gatherIce(pc, opts.iceTimeout); })
+      .then(function (state) {
+        var sdp = compactSdp(pc.localDescription.sdp);
+        return {
+          code: encodeCode({ k: "offer", room: normal, from: selfId, sdp: sdp }),
+          room: normal,
+          pc: pc,
+          channel: channel,
+          gathering: state
+        };
+      })
+      .catch(function (err) {
+        cleanup(pc);
+        throw new Error("Could not build an offer: " + (err && err.message || err));
+      });
+  }
+
+  /**
+   * acceptOffer(code, options) -> Promise<{code, room, pc, channel, from}>
+   * Resolves once the channel object exists; `open` resolves when it is usable.
+   */
+  function acceptOffer(code, options) {
+    if (!supported()) {
+      return Promise.reject(new Error("This browser has no WebRTC"));
+    }
+    var decoded = decodeCode(code);
+    if (!decoded.ok) return Promise.reject(new Error(decoded.reason));
+    if (decoded.payload.k !== "offer") {
+      return Promise.reject(new Error("That is an answer code, not an offer code"));
+    }
+
+    var opts = options || {};
+    var pc = new global.RTCPeerConnection({ iceServers: [] });
+
+    var channel = null;
+    var waiter = null;
+    pc.ondatachannel = function (event) {
+      channel = event.channel;
+      if (waiter) waiter(channel);
+    };
+
+    return pc.setRemoteDescription({ type: "offer", sdp: decoded.payload.sdp })
+      .then(function () { return pc.createAnswer(); })
+      .then(function (desc) { return pc.setLocalDescription(desc); })
+      .then(function () { return gatherIce(pc, opts.iceTimeout); })
+      .then(function (state) {
+        var sdp = compactSdp(pc.localDescription.sdp);
+        return {
+          code: encodeCode({ k: "answer", room: decoded.payload.room, from: opts.selfId || "limb", sdp: sdp }),
+          room: decoded.payload.room,
+          from: decoded.payload.from,
+          pc: pc,
+          // The channel arrives asynchronously; hand back a promise for it.
+          channelReady: new Promise(function (resolve) {
+            if (channel) { resolve(channel); return; }
+            waiter = resolve;
+          }),
+          gathering: state
+        };
+      })
+      .catch(function (err) {
+        cleanup(pc);
+        throw new Error("That offer was refused: " + (err && err.message || err));
+      });
+  }
+
+  /**
+   * acceptAnswer(pc, code, expectedRoom) -> Promise<{ok, room}>
+   * The offerer's side of step three.
+   */
+  function acceptAnswer(pc, code, expectedRoom) {
+    var decoded = decodeCode(code);
+    if (!decoded.ok) return Promise.reject(new Error(decoded.reason));
+    if (decoded.payload.k !== "answer") {
+      return Promise.reject(new Error("That is an offer code, not an answer"));
+    }
+    if (expectedRoom && decoded.payload.room !== expectedRoom) {
+      return Promise.reject(new Error("That answer is for room " + decoded.payload.room +
+        ", not " + expectedRoom));
+    }
+    if (!pc) return Promise.reject(new Error("Create an offer first"));
+
+    return pc.setRemoteDescription({ type: "answer", sdp: decoded.payload.sdp })
+      .then(function () { return { ok: true, room: decoded.payload.room } })
+      .catch(function (err) {
+        throw new Error("The answer did not match this offer: " + (err && err.message || err));
+      });
+  }
+
+  /** Wait for a data channel to open, or fail with a plain-language reason. */
+  function whenOpen(channel, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      if (!channel) { reject(new Error("No channel")); return; }
+      if (channel.readyState === "open") { resolve(channel); return; }
+
+      var settled = false;
+      var timer = global.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        detach();
+        reject(new Error("The link did not open. Both devices must be on the same network, " +
+          "and the answer code must be pasted back on the computer."));
+      }, timeoutMs || 20000);
+
+      function detach() {
+        global.clearTimeout(timer);
+        try { channel.removeEventListener("open", onOpen); } catch (err) { /* ignored */ }
+        try { channel.removeEventListener("close", onClose); } catch (err) { /* ignored */ }
+      }
+
+      function onOpen() {
+        if (settled) return;
+        settled = true;
+        detach();
+        resolve(channel);
+      }
+
+      function onClose() {
+        if (settled) return;
+        settled = true;
+        detach();
+        reject(new Error("The channel closed before it opened"));
+      }
+
+      channel.addEventListener("open", onOpen);
+      channel.addEventListener("close", onClose);
+    });
+  }
+
+  function cleanup(pc) {
+    if (!pc) return;
+    try { pc.close(); } catch (err) { /* ignored */ }
+  }
+
+  UC.rtc = {
+    CODE_PREFIX: CODE_PREFIX,
+    supported: supported,
+    encodeCode: encodeCode,
+    decodeCode: decodeCode,
+    compactSdp: compactSdp,
+    createOffer: createOffer,
+    acceptOffer: acceptOffer,
+    acceptAnswer: acceptAnswer,
+    whenOpen: whenOpen,
+    gatherIce: gatherIce,
+    cleanup: cleanup,
+    base64UrlEncode: base64UrlEncode,
+    base64UrlDecode: base64UrlDecode
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
