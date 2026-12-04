@@ -1,155 +1,244 @@
-# Kiroween 2026 — submission copy (draft)
+# Devpost submission copy
+
+Final text for every field, in the order the form asks for it. Character counts are
+measured, not estimated.
+
+---
 
 ## Project name
+
 ULTIMATE CONNECT
 
-## Elevator pitch (one line, ≤200 chars)
-Phone and computer, stitched into one body from a web page: clipboard, files, camera and links across devices — no app, no account, no server.
+---
+
+## Elevator pitch
+
+A phone and a computer, stitched into one creature from a web page: clipboard, files,
+camera and links across devices. No server, no install, no account.
+
+*(153 characters.)*
+
+---
 
 ## Category
-Frankenstein — *Stitch together a chimera of technologies into one app.*
+
+**Frankenstein** — stitch together a chimera of technologies into one app.
+
+---
 
 ## Inspiration
-Our own app, OneZion Connect (PhoneClip), already bridges an Android phone and a Mac:
-photos land in the clipboard, files go both ways. But it needs an Android app and a macOS
-app, so it only works inside one ecosystem, and only if both apps are installed. The web
-already has every part we need — WebRTC, the Clipboard API, the File API, cameras,
-vibration — but they were never stitched together. Ultimate Connect is that creature: a
-Frankenstein body assembled from browser APIs, where the phone is a hand, an eye and a
-voice for the computer, and the computer is the brain.
+
+We already had a phone-to-Mac app of our own, OneZion Connect. It works, and it needs an
+Android app and a macOS app installed before it does anything. That install step is where
+the product dies for anyone who is not us.
+
+The web already has every part we were installing: WebRTC for a direct link, the Clipboard
+API, the File API, a camera, speech synthesis, vibration, motion sensors. None of it was
+ever stitched into one body, so the parts sat there being separate.
+
+So we stitched them. The computer tab became the **Brain**, the phone tab became a
+**Limb**, and the two were joined by a data channel with no server on either end. A
+clipboard bridge is the honest utility underneath; the operating-theatre shell around it is
+there because an invisible data channel is impossible to look at, and a creature that
+breathes when the link is up is not.
+
+---
 
 ## What it does
-- **Pair without a server.** The computer generates a copyable pairing code; the phone
-  pastes it and produces an answer code. Both sides exchange SDP by hand and open a WebRTC
-  data channel. No signaling server, no account, no install, no third-party network request.
-  (QR display is planned but not in V1; the current build is copy-paste only.)
-- **Hand.** Send clipboard text and files both ways with a visible receipt and progress;
-  a blocked clipboard degrades to a one-click copy button.
-- **Eye.** The phone camera becomes the computer's camera (frames over the data channel),
-  with a snapshot button.
-- **Voice / Link / Ping.** Speak a line on the other device, open a URL there, or vibrate
-  and flash it to find it.
-- **The lab.** A Frankenstein operating theatre where every capability is an organ grafted
-  onto a creature. It breathes when connected, reacts when reflexes fire, and comes alive
-  when the link is established.
-- **Reflexes.** A small trigger→action engine (loud sound → roar, tilt → arm, darkness →
-  glowing eyes, shake → laugh) makes the two devices feel like one body.
-- **Demo Limb.** A simulated limb inside the Brain tab, so a judge with one tab can see
-  every organ work without granting a permission.
+
+**Pairs with no server.** The computer draws an offer code as text and as a QR. The phone
+scans the QR with its camera, or the code is pasted by hand; the phone produces an answer
+code, which goes back the same two ways. Both sides gather ICE candidates before showing
+the code, so one carried code per side is enough. No signalling service, no account, no
+install, no third-party request at runtime. Two tabs in one browser pair instantly over
+`BroadcastChannel` without either step.
+
+**The organs**, grafted onto the creature and visible in its slot row:
+
+| Organ | What it does |
+|---|---|
+| **Hand** | Clipboard text and files in both directions, with a receipt per transfer and a progress bar per file |
+| **Eye** | The phone's camera streams to the computer at 480 px, 6 fps, and can take a snapshot on command |
+| **Voice** | The phone speaks a line, through the phone's own speakers |
+| **Nerve** | Sends a URL from one body to the other and opens it there — `http(s)` only, enforced in the validator |
+| **Ping** | Buzzes and flashes the phone, so you can find it |
+| **Reflexes** | A trigger→action engine: sound, tilt, darkness, shake, or a timer fires an action on the other device |
+| **Demo Limb** | A real limb running over a loopback bus inside the Brain tab, so a judge with one tab can exercise every organ |
+
+**Degrades visibly.** Every capability has a fallback and every denied permission is
+reported in the UI and the lab log. A blocked clipboard leaves the text on screen with a
+COPY button and tells the sender `blocked` — it does not claim success. A blocked camera
+degrades to a paste field. A file whose byte count does not match the offer is reported as
+a **size mismatch**, never rounded up to complete.
+
+**Speaks the real protocol, always.** The Demo Limb is not a mock. It runs the same message
+bus over a loopback transport, so `hello` → `welcome` → telemetry → commands → receipts all
+execute the same code a real phone would.
+
+---
 
 ## How we built it
-Vanilla HTML/CSS/JS, no framework, no bundler, no build step, no external assets. The
-transport is a WebRTC data channel with a manual offer/answer handshake (host ICE
-candidates only, same LAN); same-browser tabs use BroadcastChannel for an instant demo.
-The creature is SVG + CSS, the sound is Web Audio synthesis, persistence is localStorage.
-The reflex engine and protocol validation are pure functions with node tests.
 
-Built with Kiro CLI. The `.kiro/` directory at the repo root holds:
+**Stack.** Vanilla HTML, CSS and ES5-style JavaScript. No framework, no bundler, no build
+step, no dependencies, no CDN, no external font or image. Sound is Web Audio synthesis; the
+creature is SVG animated by class toggles; persistence is `localStorage`. Classic
+`<script>` tags in a fixed order, because ES modules are blocked by CORS on `file://`.
 
-- **Spec** — `.kiro/specs/ultimate-connect/requirements.md`, `design.md` and `tasks.md`,
-  written before coding began. Requirements are numbered with acceptance criteria tied to
-  the brief. `tasks.md` tracks each slice from shell to tests with a checkbox per task.
-- **Steering** — three documents that guide Kiro work in the repository:
-  `product.md` (what the product is, the hard constraints, V1 non-goals),
-  `design.md` (the visual system: palette, typography, two-column layout, creature
-  animation rules, the modal rule that stops a drawer from blocking the control column,
-  phone-limb layout requirements, accessibility attributes), and
-  `protocol.md` (the message envelope, all 24 message types with payloads, size limits,
-  the base64url decoder bug that was learned the hard way, the file-transfer sequence, and
-  the rule about not re-encoding SDP). These documents kept the AI from regressing a
-  decision that had already been made: that the demo modal must be centred and not a
-  corner drawer, that `String.indexOf("")` returns `0` rather than `−1`, that the demo
-  transport must use the real message bus over a loopback.
-- **Hooks** — `.kiro/hooks/dev-checks.json` configures a JavaScript syntax check on
-  file save, and `.kiro/hooks/devlog-on-stop.json` configures a development-log entry
-  on stop. In the recorded evidence, Kiro CLI reads `protocol.md` and directly runs
-  `node tools/dev-check.mjs`: 15 syntax checks and 107 unit tests pass. The sanitized
-  replay shows that execution, not an automatic hook firing.
+**The link.** One envelope for every message, one registry of types, one validator.
+`validate()` never throws: inbound data is untrusted, and a malformed message is dropped,
+counted and logged rather than allowed to break a listener. Every numeric field is bounded;
+`command:link` accepts only `http(s)` so a message cannot smuggle `javascript:` into
+`window.open`. Three transports behind one interface — `BroadcastChannel`, a loopback pair,
+and an `RTCDataChannel` wrapper. Files move as `offer → accept → chunk × N → done →
+receipt`, 16 KiB per chunk with a drain every 32, and the receiver verifies the byte count
+before it declares success.
 
-The app was built in Kiro CLI sessions, slice by slice (spec → shell → protocol →
-hand → pairing → organs and reflexes → tests and docs), with the spec and steering as the
-contract that each slice had to satisfy before the next one started.
+**Pairing.** Non-trickle ICE: each side waits for gathering to finish (2.5 s cap) and
+prints one code. The QR is drawn over the same code text that sits in the field beside it,
+so a camera failure costs nothing.
+
+**Testing.** Node's built-in runner for the pure modules — protocol, reflexes, the transfer
+ledger — plus property-based tests over the protocol and the pairing codec. Two browser
+suites drive real headless Chrome over the DevTools Protocol, with no Puppeteer: one for
+boot and the same-browser path, one that runs **two isolated Chrome profiles** so the only
+route a message can take is the WebRTC channel built from two carried codes.
+
+---
+
+## How we used Kiro
+
+- **`.kiro/specs/ultimate-connect/`** — the first build, 2026-12-02: `requirements.md`,
+  `design.md`, `tasks.md`.
+- **`.kiro/specs/frankenstein-polish/`** — this round: requirements in EARS form, a
+  design, and tasks ticked as they landed.
+- **Steering** — `.kiro/steering/product.md` (what the product is and is not),
+  `.kiro/steering/design.md` (the visual system and why each rule exists),
+  `.kiro/steering/protocol.md` (envelope, limits, message table),
+  `.kiro/steering/tech.md` (the stack and the rules that keep it that stack),
+  `.kiro/steering/structure.md` (the file map and where a new organ goes).
+- **Hooks** — `.kiro/hooks/dev-checks.json` (syntax check on save),
+  `.kiro/hooks/devlog-on-stop.json` (a dated DEVLOG line when a session ends),
+  `.kiro/hooks/test-on-save.json` (the unit suite when a file under `js/` or `tests/` is
+  saved).
+- **A custom agent** — `.kiro/agents/lab-reviewer.json` with
+  `.kiro/agents/lab-reviewer.md`: a read-only reviewer that checks a diff for
+  accessibility, protocol safety and test coverage, and writes nothing.
+- **Property-based tests** — `tests/protocol.pbt.test.mjs`.
+- **This final round** ran as Kiro CLI sessions, headless with `--no-interactive`, on
+  DeepSeek V4.1 Flash through a local model gateway, one task brief per session. The
+  owner's orchestration prepared the briefs, ran the two headless-Chrome suites outside
+  Kiro's shell sandbox (which blocks network, even localhost) and reviewed the screenshots.
+  Kiro wrote the specs, the code, the tests and the docs.
+
+---
 
 ## Challenges
-Serverless pairing is the hard part: WebRTC wants a signaling server, and the whole point
-is to have none. We compress the offer/answer into a copyable code and keep ICE to host
-candidates so the same LAN is enough. Clipboard writes need a user gesture, so the UI
-treats copying as a first-class action instead of pretending it is automatic. File
-transfer needs chunking and backpressure so a 20 MB photo does not freeze the tab.
 
-Two bugs were found by the browser regression tests that reading the code would not have
-caught:
+**Serverless pairing is the hard part.** WebRTC assumes a signalling server, and the whole
+product is the absence of one. Compressing an offer and an answer into a code a person can
+carry — without re-encoding the SDP, which makes `setRemoteDescription` reject the code in a
+way that is indistinguishable from a network failure — took longer than the rest of the
+transport.
 
-**Pairing code corruption.** The base64url decoder used `B64.indexOf(ch)` where `ch` could
-be past the end of an unpadded string. `String.indexOf("")` returns `0` rather than `−1`,
-so the final short group emitted a phantom NUL byte and JSON parsing died at offset 659.
-Every pairing code was affected, because padding is stripped to keep the codes short. Fixed
-by guarding the index explicitly in `rtc.js` and `hand.js`; there is now a unit test at
-every length mod 3.
+**Two bugs that only a browser could find.** The base64url decoder used
+`B64.indexOf(ch)` where `ch` could be indexed past the end of an unpadded string.
+`String.indexOf("")` returns `0`, not `−1`, so the final short group emitted a phantom NUL
+byte and every pairing code died at the same offset. Both decoders now guard the index
+explicitly, with a unit test at every length mod 3. Separately, the cross-profile pairing
+test failed with `ERR_CONNECTION_RESET` on different script files each run — a race, not a
+missing file. The default dev server has a listen backlog of 5; `tools/serve.py` raises it
+to 128 and threads the requests.
 
-**Server listen backlog.** The cross-profile pairing test failed with `ERR_CONNECTION_RESET`
-on different script files each run — the signature of a race rather than a missing file.
-The resets occurred with the default local development server under parallel script
-loads. `tools/serve.py` raises the listen backlog to 128. The README now points to the
-project server for local testing; this does not change the WebRTC protocol.
-
-**Demo Limb layout.** The Demo Limb was originally a corner drawer and covered REFLEXES and
-LAB LOG on a laptop screen. It is now a full-viewport modal: backdrop, centred card, Escape
-and click-out dismiss, focus moved in. The `design.md` steering document records that a
-floating panel over the control column must not come back; a future Kiro session will read
-that before touching the layout.
-
-**Pairing panel position.** On the phone, pairing was listed below the hand controls. An
-unpaired limb cannot do anything, so pairing now comes first. The browser test asserts
-`scrollWidth <= innerWidth` at 390 px viewport width to prevent a control from being pushed
+**A layout that hid the product.** The Demo Limb started as a corner drawer, and on a
+laptop it covered REFLEXES and LAB LOG — the two panels a judge reads. It is a modal now,
+with a backdrop, Escape and click-out dismiss, and focus moved into the card.
+`.kiro/steering/design.md` records that a floating panel over the control column must not
+come back, so a later session reads that before touching the layout. On the phone, pairing
+moved **above** the organ controls: an unpaired limb is inert, so the way to pair it comes
+first. A test asserts `scrollWidth <= innerWidth` at 390 px so no control can be pushed
 off-screen invisibly.
 
-**Focus recovery and ARIA.** The demo modal moves focus into the card on open and returns it
-on close. The lab log and pairing status have `aria-live` regions; toggles carry
-`aria-pressed`; the modal has `aria-modal`; a `role="status"` region reports pairing
-outcomes. These are present in the working-tree code; the pairing test checks the host
-answer field and the `role="status"` region.
+**One capability took down the product.** `LimbApp.startOrgan` returned early when the
+organ modules were missing — before `startHand()` ran — so one failed script load took the
+clipboard and file transfer with it, which is the entire utility, for a limb that only
+needed the hand. The hand now starts first and independently.
+
+---
+
+## Accomplishments
+
+- A phone and a computer paired over WebRTC with **zero infrastructure**: no signalling
+  server, no STUN, no TURN, no account, no analytics, no request to anything we do not
+  serve.
+- Clipboard text and files moving **both ways with honest receipts** — `auto`, `manual` or
+  `blocked` on the clipboard, and a byte-count check on every file that reports a mismatch
+  as failure.
+- A protocol with a single trust boundary, `validate()`, that never throws and bounds every
+  numeric field.
+- A demo that runs the real bus over a loopback transport, so a judge with one tab exercises
+  the same code a phone would.
+- Test coverage where it matters: property-based tests over the protocol and codec, and a
+  browser suite that proves the WebRTC path by first proving the same-browser path cannot
+  cross between two isolated profiles.
+- A second body: `native/` carries the same product idea into an Android app and a macOS
+  menu-bar app, where a phone photo lands on the Mac clipboard in a second or two.
+
+---
 
 ## What we learned
-The pairing *is* the product. People will forgive a clunky first pairing if the second use
-is instant; they will not forgive an install. And a visible body — a creature that breathes
-when the link is up — makes an invisible data channel legible.
 
-The steering documents earned their keep. When a later Kiro session tried to rearrange the
-layout, `design.md` already said the demo modal must be a centred card, not a drawer. When
-the protocol changed, `protocol.md` already carried the note about `String.indexOf("")`.
-The spec and steering give each development pass a stable reference. The recorded CLI
-check shows one concrete use of that workflow; it does not establish what every session
-loaded automatically.
+**The pairing is the product.** A clunky second use is forgivable; an install is not. Every
+gram of complexity we moved out of pairing was worth more than a feature.
 
-## What's tested and what's planned
+**A trust boundary has to be one function.** Collapsing all inbound handling into
+`validate()` — never throwing, bounding every number, tolerating unknown keys so a newer
+peer cannot break an older one — is what made it safe to add message types late without
+re-auditing the app.
 
-**Tested and passing in this working tree:**
+**Steering documents are how an AI stops regressing a decision.** The modal, the pairing
+order, the `String.indexOf("")` guard, the SDP rule: each is written down where the next
+session reads it before touching the file. Without that, a plausible-looking refactor
+undoes a fix nobody remembers making.
 
-- 107 unit tests across protocol validation, reflex evaluation, and hand ledger logic
-  (`npm test`, pure Node, no browser required)
-- `tests/smoke.mjs` — headless Chrome: clean boot with zero console errors, BroadcastChannel
-  pairing, clipboard receipt round-trip, IT'S ALIVE sequence (18/18 assertions)
-- `tests/pairing.mjs` — two isolated Chrome profiles: asserts BroadcastChannel does *not*
-  cross profiles (so a pass cannot be a false positive), then verifies WebRTC carries the
-  `hello`/`welcome` handshake and the transport is reported as `"rtc"`; also checks the
-  host answer field and the `role="status"` pairing region (28/28 assertions)
-- Syntax check clean on all 15 JS files (`node tools/dev-check.mjs`)
+**A browser test earns its keep by asserting the negative.** The pairing suite first proves
+that `BroadcastChannel` does *not* cross two isolated profiles. Without that assertion the
+suite could pass while WebRTC was broken, which is worse than no test.
 
-**Planned for V1 but not yet implemented:**
-
-- QR code display for the pairing offer (copy-paste only in the current build)
-- Multi-device mesh (one brain, multiple simultaneous limbs over WebRTC)
-- PWA install manifest
+---
 
 ## What's next
-Audio streaming (phone as a wireless microphone), multi-device mesh, PWA install, and a
-QR-only handshake for phones without a keyboard.
+
+- Audio the other way: the phone as a wireless microphone for the computer.
+- A mesh — one Brain, several limbs at once.
+- A PWA manifest, so the limb can be added to a home screen and opened without a URL bar.
+- The native body's on-device model and read-only MCP server brought to the web body, so an
+  agent can read what the creature senses.
+
+---
 
 ## Built with
-javascript, webrtc, broadcastchannel, web-audio-api, canvas, svg, clipboard-api, file-api, kiro
+
+`javascript` · `html` · `css` · `webrtc` · `broadcastchannel` · `web-audio-api` ·
+`clipboard-api` · `file-api` · `media-devices` · `svg` · `node-test` · `chrome-devtools-protocol` ·
+`kiro` · `android` · `java` · `swift` · `appkit`
+
+---
+
+## Try it out
+
+- **Live demo** — <https://onezion12344.github.io/ultimate-connect/>
+- **Repository** — <https://github.com/onezion12344/ultimate-connect>
+- **Video** — `VIDEO_URL`
+
+---
 
 ## Disclosure
-Inspired by our pre-existing app OneZion Connect / PhoneClip (Android + macOS). No code
-from it is reused; only the product idea and the protocol lessons. All Ultimate Connect
-code was written during the Kiroween 2026 submission period.
+
+`native/` is our own OneZion Connect code, written 2026-11-20 to 2026-12-04 inside the
+submission period, mostly with other coding tools before this repository existed. Kiro
+grafted it in, wrote its English README and architecture notes and fixed its CI.
+
+The web body — `index.html`, `app.js`, `styles.css`, `js/`, `tests/`, `tools/` and the
+`.kiro/` record — is the Kiro build. Judges should read the web body as the Kiro build and
+`native/` as the chimera's second half: the body the two devices carried before this
+project stitched them into one.

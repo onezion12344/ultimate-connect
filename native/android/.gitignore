@@ -1,0 +1,7 @@
+build/
+*.apk
+*.idsig
+mac/*.o
+.gradle/
+local.properties
+build/gradle/

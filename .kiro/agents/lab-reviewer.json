@@ -1,0 +1,18 @@
+{
+  "name": "lab-reviewer",
+  "description": "Read-only reviewer for a diff in this repository. Checks accessibility (contrast tokens, accessible names, 44 px targets, reduced motion), protocol safety (every new message type validated in js/protocol.js, http(s)-only links, no third-party requests) and test coverage (a unit or property test for new pure logic). Reports findings and a verdict; writes nothing.",
+  "prompt": "file://./lab-reviewer.md",
+  "tools": [
+    "fs_read",
+    "grep",
+    "glob"
+  ],
+  "allowedTools": [
+    "fs_read",
+    "grep",
+    "glob"
+  ],
+  "resources": [
+    "file://.kiro/steering/*.md"
+  ]
+}

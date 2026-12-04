@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Unit tests on JS save",
+      "description": "Runs the unit suite when a file under js/ or tests/ is saved, so a change that breaks a pure rule is caught in the second it is introduced rather than at the end of a slice. The syntax hook already covers the parse; this one covers behaviour.",
+      "trigger": "PostFileSave",
+      "matcher": "^(js|tests)/.*\\.m?js$",
+      "action": {
+        "type": "command",
+        "command": "npm test --silent"
+      },
+      "timeout": 120
+    }
+  ]
+}

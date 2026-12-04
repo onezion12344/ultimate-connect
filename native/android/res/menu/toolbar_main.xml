@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_plugins" android:title="插件" app:showAsAction="never" />
+    <item android:id="@+id/action_about" android:title="关于与自检" app:showAsAction="never" />
+    <item android:id="@+id/action_update" android:title="检查更新" app:showAsAction="never" />
+    <item android:id="@+id/action_settings" android:title="打开应用设置" app:showAsAction="never" />
+</menu>
