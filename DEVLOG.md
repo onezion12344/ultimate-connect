@@ -252,3 +252,4 @@ closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair
 
 - 2026-12-04 — creature polish: arms hang to the hands, seam ticks are straight, every organ a live limb serves lights its slot, large QR fits one screen (Kiro CLI; the session hit its time budget before committing, so the supervisor ran the gates and committed its diff unchanged)
 - 2026-12-04 — pairing suite fixed on VPN hosts: without camera/mic permission Chrome gathers ICE only on the default-route interface, which on a VPN machine is the tunnel, so the two profiles never met. The harness now grants the permission, and the suite passes (supervisor, diagnosed with a one-tab loopback probe).
+- 2026-12-04 — link errors name the VPN case: pause it, or allow the camera once (Kiro CLI)

@@ -25,6 +25,14 @@
   var MAX_CODE = 120000;
   var DEFAULT_ICE_TIMEOUT = 2500;
 
+  /* The one cause a person cannot see: Chrome offers only the default-route
+     interface for ICE unless the page holds camera or microphone permission, and
+     on a device running a VPN the default route is the tunnel. Two machines on the
+     same Wi-Fi then never meet. The remedy is stated once, here, and reused by
+     every message that can be caused by it, so the wording cannot drift. */
+  var VPN_HINT = "If either one runs a VPN, pause it, or allow the camera once with EYE " +
+    "so the browser uses the Wi-Fi address.";
+
   /* ---------- base64url over UTF-8 ---------- */
 
   var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -327,8 +335,8 @@
         if (settled) return;
         settled = true;
         detach();
-        reject(new Error("The link did not open within 20 seconds. Both devices must be " +
-          "on the same Wi-Fi. Create a new offer code and try again."));
+        reject(new Error("The link did not open in 20 seconds. Both devices must be on " +
+          "the same Wi-Fi. " + VPN_HINT + " Then create a new offer code."));
       }, timeoutMs || 20000);
 
       function detach() {
@@ -349,7 +357,7 @@
         settled = true;
         detach();
         reject(new Error("The link closed before it opened. Both devices must be on the " +
-          "same Wi-Fi. Create a new offer code and try again."));
+          "same Wi-Fi. " + VPN_HINT + " Then create a new offer code."));
       }
 
       channel.addEventListener("open", onOpen);
@@ -389,7 +397,7 @@
   };
 
   var FALLBACK = "The link did not open. Both devices must be on the same Wi-Fi. " +
-    "Create a new offer code and try again.";
+    VPN_HINT + " Then create a new offer code.";
 
   /**
    * explain(errOrReason) -> one or two plain sentences.

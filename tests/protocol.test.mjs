@@ -309,3 +309,18 @@ test("ids are unique and prefixed", () => {
     seen.add(id);
   }
 });
+
+test("a link failure names the VPN case, and stays short enough to read", () => {
+  // Chrome offers ICE candidates only on the default-route interface unless the
+  // page holds camera or microphone permission. On a device running a VPN that
+  // interface is the tunnel, so two machines on one Wi-Fi never meet. rtc.js
+  // exports explain(), so the sentence a person actually sees is reachable here
+  // without a browser; the fallback is what an unrecognised failure becomes.
+  const RTC = loadModules(["protocol", "rtc"]).rtc;
+  const text = RTC.explain("something the table does not know");
+  assert.match(text, /same Wi-Fi/);
+  assert.match(text, /VPN/);
+  assert.match(text, /camera/, "the alternative to pausing the VPN must be offered");
+  assert.match(text, /new offer code/, "the recovery step must be stated");
+  assert.ok(text.length < 220, "message is " + text.length + " chars: " + text);
+});

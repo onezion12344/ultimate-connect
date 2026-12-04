@@ -886,8 +886,9 @@
         self.showAnswerQr(result.code, ui);
 
         return withTimeout(result.channelReady, 25000,
-          "The computer did not open the link in time. Both devices must be on the " +
-          "same Wi-Fi, and the answer code has to be pasted back on the computer.")
+          "The answer did not connect. Both devices must be on the same Wi-Fi. " +
+          "If either one runs a VPN, pause it, or allow the camera once with EYE " +
+          "so the browser uses the Wi-Fi address. Then paste it again on the computer.")
           .then(function (channel) {
             return UC.rtc.whenOpen(channel, 25000);
           }).then(function (channel) {
