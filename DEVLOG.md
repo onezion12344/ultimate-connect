@@ -247,3 +247,5 @@ show 1 and 2 rather than 0.
 
 Fixed: added the monitor-size pairing QR (`SHOW LARGE QR` -> `<dialog id="qr-dialog">`,
 closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair.
+
+- 2026-12-04 — creature polish: arms hang to the hands, seam ticks are straight, every organ a live limb serves lights its slot, large QR fits one screen (Kiro CLI; the session hit its time budget before committing, so the supervisor ran the gates and committed its diff unchanged)
