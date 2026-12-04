@@ -1,0 +1,602 @@
+/* ULTIMATE CONNECT — the story page.
+
+   Loaded after styles.css, and it declares no token of its own: every colour,
+   family and radius here is a var() from the :root block in styles.css, so the
+   two pages cannot drift apart. This file only lays out one long page.
+
+   Ground rules carried over: one accent (copper) means brass and action, green
+   means alive, hairlines rather than shadows, and every animation sits behind
+   prefers-reduced-motion. */
+
+/* ---------- page frame ---------- */
+
+#story-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) clamp(40px, 6vw, 72px);
+  min-width: 0;
+}
+
+html { scroll-padding-top: 20px; }
+
+body.story { min-height: 100vh; }
+
+.story-skip {
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 20;
+  padding: 10px 16px;
+  border: 1px solid var(--copper-hi);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: top 120ms ease;
+}
+.story-skip:focus { top: 12px; }
+.story-skip:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 2px; }
+
+/* Long paths, codes and URLs break rather than push the page sideways. */
+.story-section, .story-hero, .organs > *, .steps > *, .bodies > *, .kiro-list > * {
+  min-width: 0;
+}
+code, .story-link { overflow-wrap: anywhere; }
+
+/* ---------- links ---------- */
+
+.story-link {
+  color: var(--copper-hi);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--copper-lo);
+}
+.story-link:hover { color: var(--ink); text-decoration-color: var(--copper-hi); }
+.story-link:focus-visible {
+  outline: 2px solid var(--copper-hi);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+/* A visited story link stays the same colour: this is a narrative, not a wiki. */
+.story-link:visited { color: var(--copper-hi); }
+
+code {
+  font-family: var(--mono);
+  font-size: .92em;
+  color: var(--ink);
+}
+
+/* ---------- 1. hero ---------- */
+
+.story-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 40px);
+  align-items: center;
+  margin-bottom: clamp(44px, 7vw, 80px);
+}
+
+/* The stage, borrowed from the lab: one lamp in the dark, a hairline frame. */
+.story-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(560px 420px at 50% 42%, rgba(214, 146, 79, .07) 0%, transparent 72%),
+    linear-gradient(180deg, var(--panel-hi) 0%, var(--bg-lo) 100%);
+  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .04);
+  min-width: 0;
+}
+
+/* Against .creature in styles.css, which caps it at 300px for the app's grid. */
+.story-hero .creature {
+  width: 100%;
+  max-width: 520px;
+  max-height: 420px;
+  height: auto;
+}
+
+.story-hero-copy { min-width: 0; }
+
+.story-kicker {
+  margin: 0 0 10px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.story-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(30px, 5.6vw, 46px);
+  line-height: 1.06;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+
+.story-tagline {
+  margin: 16px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(18px, 2.4vw, 22px);
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 34ch;
+}
+
+.story-sub {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 40ch;
+}
+
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(20px, 3vw, 30px);
+}
+
+/* `.btn` sets a min-height but assumes a <button>; anchors need the box spelled
+   out. 48px clears the 44px floor with room for a thumb. */
+.story-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* ---------- the connect moment ----------
+   One pass on load, CSS only, no script: the coils flare, the arcs cross, the
+   lids open, the aura settles. Every keyframe here ends on the state the page
+   wants to keep, so `both` leaves the creature awake and nothing loops. */
+
+.story-hero .creature .arc {
+  animation: storyArc 1500ms linear both;
+}
+
+.story-hero .creature .lid {
+  animation: storyLids 2600ms ease-out both;
+}
+
+.story-hero .creature .aura {
+  animation: storyAura 2600ms ease-out both;
+}
+
+.story-hero .creature .coil ellipse,
+.story-hero .creature .coil circle {
+  animation: storyCoil 2600ms ease-out both;
+}
+
+/* Breathing starts after the eyes are open: a body that breathes while it is
+   still dead gives the moment away. */
+.story-hero .creature .body,
+.story-hero .creature .chest {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: storyBreathe 4s ease-in-out 1800ms infinite;
+}
+
+/* The seven organ sockets are left exactly as the app draws them: this page's
+   "The organs" section names the same seven, so the sockets are the diagram the
+   prose refers to. They are not interactive here, and they were not interactive
+   in the app's idle state either. */
+
+@keyframes storyArc {
+  0%   { opacity: 0; stroke-dashoffset: 220; }
+  6%   { opacity: 1; }
+  13%  { opacity: .3; }
+  21%  { opacity: 1; }
+  32%  { opacity: .45; }
+  40%  { opacity: 1; stroke-dashoffset: 0; }
+  56%  { opacity: 0; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+@keyframes storyCoil {
+  0%, 3%   { filter: none; }
+  14%      { filter: drop-shadow(0 0 8px rgba(214, 146, 79, .85)); }
+  34%      { filter: drop-shadow(0 0 5px rgba(214, 146, 79, .45)); }
+  52%      { filter: drop-shadow(0 0 3px rgba(214, 146, 79, .18)); }
+  70%, 100% { filter: none; }
+}
+
+@keyframes storyLids {
+  0%, 46% { transform: scaleY(1); }
+  62%     { transform: scaleY(.02); }
+  71%     { transform: scaleY(.16); }
+  80%     { transform: scaleY(.05); }
+  88%, 100% { transform: scaleY(.08); }
+}
+
+@keyframes storyAura {
+  0%       { opacity: 0; }
+  46%      { opacity: .1; }
+  70%      { opacity: .42; }
+  100%     { opacity: .55; }
+}
+
+/* The pupils keep their glow after the lids open. In styles.css that glow is
+   gated on `.is-awake`, a class only the app's Creature adds; this page has no
+   script, so the end state is stated here instead. */
+.story-hero .creature .pupil {
+  fill: var(--alive);
+  filter: drop-shadow(0 0 4px var(--alive));
+}
+
+@keyframes storyBreathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.02); }
+}
+
+/* ---------- shared section furniture ---------- */
+
+.story-section {
+  margin: 0 0 clamp(44px, 7vw, 76px);
+  scroll-margin-top: 20px;
+}
+
+.story-h2 {
+  font-size: clamp(20px, 2.6vw, 24px);
+  letter-spacing: .1em;
+  margin: 0;
+}
+
+.story-lede {
+  margin: 0 0 clamp(18px, 2.4vw, 26px);
+  max-width: 66ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ---------- 2. the film ---------- */
+
+.film { margin: 0; max-width: 900px; }
+
+.film-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-lo);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+}
+
+.film-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.film-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.film-play-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px 0 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--brass-a) 0%, var(--brass-a) 55%, var(--brass-b) 100%);
+  color: var(--ink-on-brass);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.film-play:hover .film-play-pill {
+  background: linear-gradient(180deg, var(--copper-hi) 0%, var(--copper-hi) 55%, var(--brass-b) 100%);
+  transform: translateY(-1px);
+}
+
+.film-play:focus-visible { outline: none; }
+.film-play:focus-visible .film-play-pill {
+  outline: 2px solid var(--copper-hi);
+  outline-offset: 4px;
+}
+
+.film-play-glyph { width: 14px; height: 14px; flex: none; }
+
+.film-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.film-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.film-caption-note {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- 3. the organs ---------- */
+
+.organs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* 230px floor: four plates across on a wide page (4 + 3), two on a tablet,
+     one on a phone. Seven items always leave a ragged last row; a roomier
+     minimum keeps the sentence on two lines rather than five. */
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.organ { display: grid; align-content: start; gap: 0; }
+
+/* One line weight, no fill: the glyph is a schematic, not an illustration. */
+.organ-glyph {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 10px;
+  fill: none;
+  stroke: var(--copper-hi);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.organ-name { font-size: 16px; }
+
+.organ-what {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.organ code { font-size: .95em; }
+
+/* ---------- 4. pairing steps ---------- */
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  counter-reset: step;
+}
+
+.step { position: relative; padding-top: 18px; }
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 10px;
+  border: 1px solid var(--copper);
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--copper-hi);
+}
+
+.step-art {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  margin: 0 0 12px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.step-name {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+
+.step p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.step strong {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+/* ---------- 5. two bodies ---------- */
+
+.bodies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.body-plate { display: grid; align-content: start; }
+
+.body-plate-name { font-size: 16px; }
+
+.body-plate p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.body-plate-link { margin: 0; font-size: 14px; }
+
+.body-plate-note {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- 6. built with Kiro ---------- */
+
+.kiro-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.kiro-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kiro-list .story-link {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.kiro-what {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- 7. footer ---------- */
+
+.story-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px) clamp(32px, 5vw, 56px);
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+.story-footer-row {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.story-footer-made {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+
+/* ---------- breakpoints ---------- */
+
+/* Two columns of plates from a tablet up. */
+@media (min-width: 700px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .bodies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+  .kiro-list li {
+    grid-template-columns: minmax(170px, 240px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+  }
+}
+
+/* The hero splits at the same width the lab page uses for its theatre. */
+@media (min-width: 900px) {
+  .story-hero {
+    grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 52px);
+  }
+}
+
+@media (min-width: 1000px) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* The constrained case. Everything stacks, the creature goes above the words and
+   is capped so the name is still on the first screen, and nothing spans wider
+   than the viewport. */
+@media (max-width: 420px) {
+  #story-main { padding-left: 16px; padding-right: 16px; }
+  .story-hero { gap: 22px; }
+  .story-hero .creature { max-height: 260px; }
+  .story-name { letter-spacing: .03em; }
+  .story-actions { gap: 10px; }
+  .story-btn { width: 100%; }
+  .steps { gap: 12px; }
+  .bodies { gap: 12px; }
+}
+
+/* ---------- reduced motion ----------
+   No keyframe runs. The creature is left in the state the moment ends on — eyes
+   open, aura lit, arcs gone — because the state is the information and the
+   motion was only the way it arrived. The global rule in styles.css already
+   flattens every duration; these lines pin the end state so nothing depends on
+   an animation having run. */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .story-skip { transition: none; }
+
+  .story-hero .creature .arc { opacity: 0 !important; }
+  .story-hero .creature .lid { transform: scaleY(.08) !important; }
+  .story-hero .creature .aura { opacity: .55 !important; }
+  .story-hero .creature .coil ellipse,
+  .story-hero .creature .coil circle { filter: none !important; }
+  .story-hero .creature .body,
+  .story-hero .creature .chest { animation: none !important; transform: none !important; }
+
+  .film-play:hover .film-play-pill { transform: none; }
+}

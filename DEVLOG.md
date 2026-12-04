@@ -212,6 +212,7 @@ node tests/pairing.mjs       28/28 assertions, two isolated profiles, WebRTC onl
 - session ended
 - 2026-12-04 — limb and demo limb answer every organ (Kiro CLI)
 - 2026-12-04 — link chip states, reflex remove buttons, header button, one label style (Kiro CLI)
+- 2026-12-04 — story page: hero, film, organs, pairing, two bodies, Built with Kiro (Kiro CLI)
 - session ended
 
 ## Dead-control audit, 2026-12-04
@@ -247,3 +248,4 @@ show 1 and 2 rather than 0.
 
 Fixed: added the monitor-size pairing QR (`SHOW LARGE QR` -> `<dialog id="qr-dialog">`,
 closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair.
+- session ended

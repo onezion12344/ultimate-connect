@@ -179,9 +179,16 @@ locally after each ticked task; never `git push`. Requirement IDs in brackets tr
   - [ ] `docs/VIDEO-SCRIPT.md`: shot list at 2:45 or less with time codes, real phone plus
         computer, no copyrighted music. (R10)
 
-- [ ] 14. Landing page polish
-  - [ ] Final pass on the live page: first two seconds read as a lab, one hero, calm panels.
-  - [ ] Screenshot review against the art direction at 360 px and 1440 px; fix any plate that
+- [x] 14. Landing page polish
+  - [x] Final pass on the live page: first two seconds read as a lab, one hero, calm panels.
+  - [x] Screenshot review against the art direction at 360 px and 1440 px; fix any plate that
         clips, any text that wraps badly, any glow that competes with a heading.
-  - [ ] Re-run all four commands, update `DEVLOG.md`, print the closing summary.
+  - [x] Re-run all four commands, update `DEVLOG.md`, print the closing summary.
         (R1, R2, R5, R11)
+  - [x] `story.html` + `story.css`: the submission story page, added alongside the app and not
+        in place of it. `story.css` declares no token of its own and links after `styles.css`,
+        so both pages read the same `:root`. Hero reuses the app's creature drawing (ids
+        prefixed, no app id survives), the connect moment is one CSS-only pass pinned to its
+        end state under reduced motion, the film is click-to-load with a local poster so the
+        page makes no third-party request on load, and `docs/img/film-poster.png` plus
+        `docs/img/og.png` were rendered from that drawing. `index.html` was not touched.

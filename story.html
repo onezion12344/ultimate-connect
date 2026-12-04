@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTIMATE CONNECT — the story</title>
+<meta name="description" content="A phone and a computer, stitched into one creature: how ULTIMATE CONNECT pairs two devices with no server, what each organ does, and how it was built in Kiro.">
+<meta name="color-scheme" content="dark">
+<!-- Inline icon, same symbol as the lab page: no favicon request on load. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f0c'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23b87333' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%237cff6b'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ULTIMATE CONNECT">
+<meta property="og:title" content="ULTIMATE CONNECT — a phone and a computer, stitched into one creature">
+<meta property="og:description" content="A serverless bridge between a phone and a computer: clipboard, files, camera and reflexes over one WebRTC link. No server, no install, no account.">
+<meta property="og:image" content="https://onezion12344.github.io/ultimate-connect/docs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The creature awake on its slab between two copper Tesla coils, with the words ULTIMATE CONNECT.">
+<meta property="og:url" content="https://onezion12344.github.io/ultimate-connect/story.html">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- styles.css first: the tokens, the plate, the button and the creature rules
+     all come from there. story.css second, and it declares no new token — it
+     only lays out this page. -->
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="story.css">
+</head>
+<body class="story">
+
+<a class="story-skip" href="#story-main">Skip to the story</a>
+
+<main id="story-main">
+
+  <!-- ===================== 1. the hero ===================== -->
+  <section class="story-hero" aria-labelledby="story-name">
+    <div class="story-hero-art">
+      <svg id="story-creature" class="creature" viewBox="0 0 400 360"
+             preserveAspectRatio="xMidYMid meet" role="img"
+             aria-label="The operating table: a stitched grey figure strapped upright between two copper Tesla coils, copper electrodes at the neck. Bursts of current cross from each coil, and its eyes open as the page loads.">
+          <defs>
+            <linearGradient id="s-skin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8f9286"/>
+              <stop offset="100%" stop-color="#5e6259"/>
+            </linearGradient>
+            <linearGradient id="s-copper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d6924f"/>
+              <stop offset="55%" stop-color="#8f5524"/>
+              <stop offset="100%" stop-color="#6e4420"/>
+            </linearGradient>
+            <pattern id="s-coil-stripes" width="22" height="6" patternUnits="userSpaceOnUse">
+              <rect width="22" height="4" fill="#b87333"/>
+              <rect y="4" width="22" height="2" fill="#3a2412"/>
+            </pattern>
+            <radialGradient id="s-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(124,255,107,.45)"/>
+              <stop offset="100%" stop-color="rgba(124,255,107,0)"/>
+            </radialGradient>
+            <filter id="s-arc-glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <ellipse id="s-aura" class="aura" cx="200" cy="180" rx="170" ry="150"
+                   fill="url(#s-glow)" opacity="0"/>
+
+          <g class="coil coil-left" aria-hidden="true">
+            <rect x="24" y="300" width="44" height="26" rx="3" fill="#1d211c" stroke="var(--copper-lo)"/>
+            <rect x="35" y="150" width="22" height="150" fill="url(#s-coil-stripes)"/>
+            <ellipse cx="46" cy="142" rx="26" ry="9" fill="url(#s-copper)"/>
+            <circle cx="46" cy="126" r="10" fill="url(#s-copper)"/>
+          </g>
+          <g class="coil coil-right" aria-hidden="true">
+            <rect x="332" y="300" width="44" height="26" rx="3" fill="#1d211c" stroke="var(--copper-lo)"/>
+            <rect x="343" y="150" width="22" height="150" fill="url(#s-coil-stripes)"/>
+            <ellipse cx="354" cy="142" rx="26" ry="9" fill="url(#s-copper)"/>
+            <circle cx="354" cy="126" r="10" fill="url(#s-copper)"/>
+          </g>
+
+          <g class="table" aria-hidden="true">
+            <rect class="slab" x="122" y="30" width="156" height="296" rx="18"
+                  fill="#1b201b" stroke="var(--copper-lo)" stroke-width="2"/>
+            <rect x="130" y="38" width="140" height="280" rx="12" fill="none"
+                  stroke="rgba(184,115,51,.22)" stroke-width="1"/>
+            <path d="M168 326 L232 326 L254 354 L146 354 Z" fill="#151915"/>
+            <circle cx="200" cy="326" r="7" fill="url(#s-copper)"/>
+          </g>
+
+          <g id="s-body" class="body">
+            <path class="torso" d="M158 136 Q200 124 242 136 L248 228 Q200 242 152 228 Z"
+                  fill="url(#s-skin)"/>
+            <g class="chest">
+              <path class="seam" d="M166 140 L200 160 M234 140 L200 160 M200 160 L200 226"/>
+              <path class="seam-ticks" d="M166 140 L200 160 M234 140 L200 160 M200 160 L200 226"/>
+            </g>
+            <rect class="leg" x="170" y="236" width="26" height="84" rx="10" fill="url(#s-skin)"/>
+            <rect class="leg" x="204" y="236" width="26" height="84" rx="10" fill="url(#s-skin)"/>
+          </g>
+
+          <g id="s-arms" class="arms">
+            <g class="arm arm-left">
+              <path d="M158 140 Q140 182 144 232" fill="none" stroke="url(#s-skin)"
+                    stroke-width="16" stroke-linecap="round"/>
+              <circle class="hand" cx="144" cy="242" r="10" fill="url(#s-skin)"
+                      stroke="var(--copper-lo)" stroke-width="1.2"/>
+            </g>
+            <g class="arm arm-right">
+              <path d="M242 140 Q260 182 256 232" fill="none" stroke="url(#s-skin)"
+                    stroke-width="16" stroke-linecap="round"/>
+              <circle class="hand" cx="256" cy="242" r="10" fill="url(#s-skin)"
+                      stroke="var(--copper-lo)" stroke-width="1.2"/>
+            </g>
+          </g>
+
+          <g id="s-head" class="head">
+            <ellipse class="skull" cx="200" cy="84" rx="34" ry="38" fill="url(#s-skin)"/>
+            <path class="seam" d="M170 70 Q200 60 230 70"/>
+            <path class="seam-ticks" d="M170 70 Q200 60 230 70"/>
+            <g class="eye eye-left">
+              <ellipse class="socket" cx="186" cy="90" rx="8" ry="6" fill="#0b0f0c"/>
+              <circle class="pupil" cx="186" cy="90" r="3.2"/>
+              <path class="lid" d="M178 90 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 z"
+                    fill="url(#s-skin)" stroke="var(--copper-lo)" stroke-width=".9"/>
+            </g>
+            <g class="eye eye-right">
+              <ellipse class="socket" cx="214" cy="90" rx="8" ry="6" fill="#0b0f0c"/>
+              <circle class="pupil" cx="214" cy="90" r="3.2"/>
+              <path class="lid" d="M206 90 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 z"
+                    fill="url(#s-skin)" stroke="var(--copper-lo)" stroke-width=".9"/>
+            </g>
+            <path class="mouth" d="M188 110 Q200 114 212 110" fill="none" stroke="#2a2d27"
+                  stroke-width="2" stroke-linecap="round"/>
+            <path d="M193 111.5 v3 M200 113 v3 M207 111.5 v3" fill="none" stroke="#2a2d27"
+                  stroke-width="1" stroke-linecap="round"/>
+          </g>
+
+          <g class="bolt" aria-hidden="true">
+            <rect x="161" y="120.5" width="14" height="7" rx="1.5" fill="url(#s-copper)"/>
+            <circle cx="160" cy="124" r="4" fill="url(#s-copper)" stroke="var(--copper-lo)" stroke-width=".8"/>
+          </g>
+          <g class="bolt" aria-hidden="true">
+            <rect x="225" y="120.5" width="14" height="7" rx="1.5" fill="url(#s-copper)"/>
+            <circle cx="240" cy="124" r="4" fill="url(#s-copper)" stroke="var(--copper-lo)" stroke-width=".8"/>
+          </g>
+
+          <g class="straps" aria-hidden="true">
+            <rect x="118" y="150" width="164" height="12" fill="#3a2a1a"
+                  stroke="var(--copper-lo)" stroke-width="1"/>
+            <rect x="194" y="149" width="12" height="14" rx="2" fill="#1b201b"
+                  stroke="var(--copper-hi)" stroke-width="1"/>
+            <rect x="118" y="268" width="164" height="12" fill="#3a2a1a"
+                  stroke="var(--copper-lo)" stroke-width="1"/>
+            <rect x="194" y="267" width="12" height="14" rx="2" fill="#1b201b"
+                  stroke="var(--copper-hi)" stroke-width="1"/>
+          </g>
+
+          <g class="seams" aria-hidden="true">
+            <!-- Knees, below the lower strap so the leather does not hide the stitch. -->
+            <path class="seam" d="M171 296 H195 M205 296 H229"/>
+            <path class="seam-ticks" d="M171 296 H195 M205 296 H229"/>
+            <!-- Wrists, across the end of each forearm where the hand is sewn on. -->
+            <path class="seam" d="M135 231 L151 229 M249 229 L265 231"/>
+            <path class="seam-ticks" d="M135 231 L151 229 M249 229 L265 231"/>
+          </g>
+
+          <g id="s-slots" class="slots" aria-label="Organ slots">
+            <g class="slot" data-slot="hand" transform="translate(262,250)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">H</text>
+            </g>
+            <g class="slot" data-slot="eye" transform="translate(236,80)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">E</text>
+            </g>
+            <g class="slot" data-slot="ear" transform="translate(164,94)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">A</text>
+            </g>
+            <g class="slot" data-slot="arm" transform="translate(164,170)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">M</text>
+            </g>
+            <g class="slot" data-slot="voice" transform="translate(200,124)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">V</text>
+            </g>
+            <g class="slot" data-slot="link" transform="translate(200,186)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">L</text>
+            </g>
+            <g class="slot" data-slot="ping" transform="translate(200,214)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">P</text>
+            </g>
+          </g>
+
+          <g id="s-arcs" aria-hidden="true">
+            <path class="arc arc-left" d="M46 126 L66 116 L86 134 L106 118 L126 132 L147 120 L168 124"
+                  fill="none" stroke="var(--alive)" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" filter="url(#s-arc-glow)" opacity="0"/>
+            <path class="arc arc-right" d="M354 126 L334 116 L314 134 L294 118 L274 132 L253 120 L232 124"
+                  fill="none" stroke="var(--alive)" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" filter="url(#s-arc-glow)" opacity="0"/>
+          </g>
+        </svg>
+    </div>
+
+    <div class="story-hero-copy">
+      <p class="story-kicker">Kiroween 2026 &middot; Frankenstein</p>
+      <h1 id="story-name" class="story-name">ULTIMATE CONNECT</h1>
+      <p class="story-tagline">A phone and a computer, stitched into one creature.</p>
+      <p class="story-sub">No server. No install. No account. Open it on both and press IT'S ALIVE.</p>
+      <div class="story-actions">
+        <a class="btn btn-primary story-btn" href="index.html">ENTER THE LAB</a>
+        <a class="btn story-btn" href="#film">WATCH THE FILM</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. the film ===================== -->
+  <section id="film" class="story-section" aria-labelledby="film-title">
+    <h2 id="film-title" class="panel-title story-h2">The film</h2>
+    <p class="story-lede">
+      Two minutes, one phone, one computer, and nothing in between but the two of them.
+    </p>
+
+    <figure class="film">
+      <!-- Nothing here talks to YouTube until the play button is pressed: the
+           poster is a local file and the iframe is created by the script at the
+           foot of this page, on the click. -->
+      <div class="film-frame" id="film-frame">
+        <img class="film-poster" src="docs/img/film-poster.png" width="1280" height="720"
+             alt="Film poster: the creature awake on its slab between two copper coils.">
+        <button class="film-play" id="film-play" type="button">
+          <span class="film-play-pill">
+            <svg class="film-play-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M4 2.4 L13 8 L4 13.6 Z" fill="currentColor"/>
+            </svg>
+            <span>Play the film</span>
+          </span>
+        </button>
+      </div>
+      <figcaption class="film-caption">
+        <a class="story-link" href="https://youtu.be/VIDEO_ID" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+        <span class="film-caption-note">opens in a new tab</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== 3. the organs ===================== -->
+  <section class="story-section" aria-labelledby="organs-title">
+    <h2 id="organs-title" class="panel-title story-h2">The organs</h2>
+    <p class="story-lede">
+      Each organ is one capability with a sensor or an actuator, and each one acts on the
+      other body. Where a permission is denied, the organ says so and falls back to
+      something that still works.
+    </p>
+
+    <ul class="organs">
+      <li class="panel organ">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="7" y="9" width="10" height="11" rx="3"/>
+          <path d="M9.4 9 V6.6 M12 9 V5.8 M14.6 9 V6.6 M7 13 H4.6"/>
+        </svg>
+        <h3 class="panel-title organ-name">Hand</h3>
+        <p class="organ-what">
+          Text and files cross the link in both directions, and the side that received them
+          sends back a receipt.
+        </p>
+      </li>
+
+      <li class="panel organ">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2.5 12 Q8 5.5 12 5.5 Q16 5.5 21.5 12 Q16 18.5 12 18.5 Q8 18.5 2.5 12 Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <h3 class="panel-title organ-name">Eye</h3>
+        <p class="organ-what">
+          The phone's camera becomes the creature's eye: frames arrive on the computer, and
+          the computer can take a snapshot.
+        </p>
+      </li>
+
+      <li class="panel organ">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z"/>
+          <path d="M15.5 8.6 Q17.6 12 15.5 15.4 M18.4 6.4 Q22 12 18.4 17.6"/>
+        </svg>
+        <h3 class="panel-title organ-name">Voice</h3>
+        <p class="organ-what">
+          A line typed on the computer is spoken out loud by the phone, in the phone's own
+          voice.
+        </p>
+      </li>
+
+      <li class="panel organ">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="5" cy="18" r="2"/>
+          <circle cx="19" cy="6" r="2"/>
+          <path d="M6.6 16.6 Q9 13 11 12.6 Q14 12 15.6 9.2 Q16.6 7.6 17.4 7"/>
+          <path d="M11.4 6.5 V11 H15.9"/>
+        </svg>
+        <h3 class="panel-title organ-name">Nerve</h3>
+        <p class="organ-what">
+          A web address sent from one body opens on the other, and only an
+          <code>http</code> or <code>https</code> address is ever offered.
+        </p>
+      </li>
+
+      <li class="panel organ">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="8.5" y="3.5" width="7" height="17" rx="2"/>
+          <path d="M12 7.5 V9.2 M12 11.4 V13.1"/>
+          <path d="M4.6 8.4 Q2.4 12 4.6 15.6 M19.4 8.4 Q21.6 12 19.4 15.6"/>
+        </svg>
+        <h3 class="panel-title organ-name">Ping</h3>
+        <p class="organ-what">
+          The computer makes the phone buzz, or flash the whole screen, so a phone that has
+          slipped down the sofa can be found.
+        </p>
+      </li>
+
+      <li class="panel organ">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2.8 L15.6 9.6 L21.4 13.4 L15.6 15.4 L12 21.2 L8.4 15.4 L2.6 13.4 L8.4 9.6 Z"/>
+        </svg>
+        <h3 class="panel-title organ-name">Reflexes</h3>
+        <p class="organ-what">
+          A rule set on the computer fires when the phone hears something loud, tilts, or is
+          shaken, and the body answers on its own.
+        </p>
+      </li>
+
+      <li class="panel organ">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3.2" y="4.6" width="9.4" height="14.8" rx="1.6" stroke-dasharray="2.4 2.2"/>
+          <rect x="16" y="8.4" width="4.8" height="9.2" rx="1.2"/>
+          <path d="M13.2 12 H15.4 M14.4 10.4 L16 12 L14.4 13.6"/>
+        </svg>
+        <h3 class="panel-title organ-name">Demo Limb</h3>
+        <p class="organ-what">
+          A limb that lives inside the computer tab and still speaks the real protocol, over
+          a loopback pipe, so one machine can demonstrate the whole thing.
+        </p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===================== 4. pairing ===================== -->
+  <section class="story-section" aria-labelledby="pairing-title">
+    <h2 id="pairing-title" class="panel-title story-h2">How it pairs, with no server</h2>
+    <p class="story-lede">
+      Two devices, one network, three steps. The codes are real WebRTC offers and answers —
+      the same text a signalling server would carry — written out as text and carried from
+      one screen to the other by hand.
+    </p>
+
+    <ol class="steps">
+      <li class="panel step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+          <rect x="4" y="10" width="42" height="30" rx="2.5"/>
+          <path d="M4 34 H46 M18 40 H32"/>
+          <rect x="16" y="16" width="18" height="12" rx="1" stroke-dasharray="1.8 1.8"/>
+          <path d="M56 25 H74 M69 20 L75 25 L69 30"/>
+          <rect x="82" y="12" width="26" height="26" rx="2"/>
+          <path d="M87 17 H91 V21 H87 Z M95 17 H99 V21 H95 Z M87 25 H91 V29 H87 Z M95 27 H99 V29 H95 Z"/>
+        </svg>
+        <h3 class="step-name">The computer offers</h3>
+        <p>
+          Press <strong>CREATE OFFER CODE</strong>. The computer gathers its connection
+          candidates once, then prints one code and its QR. Nothing is sent anywhere.
+        </p>
+      </li>
+
+      <li class="panel step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+          <rect x="4" y="12" width="26" height="26" rx="2"/>
+          <path d="M9 17 H13 V21 H9 Z M17 17 H21 V21 H17 Z M9 25 H13 V29 H9 Z"/>
+          <path d="M38 25 H56 M51 20 L57 25 L51 30"/>
+          <rect x="64" y="8" width="22" height="36" rx="3"/>
+          <path d="M72 40 H78"/>
+          <path d="M92 25 H108 M103 20 L109 25 L103 30"/>
+        </svg>
+        <h3 class="step-name">The phone answers</h3>
+        <p>
+          Scan the QR with the phone's camera, or paste the code by hand. The phone builds its
+          own answer and shows it as a code and a QR.
+        </p>
+      </li>
+
+      <li class="panel step">
+        <span class="step-num" aria-hidden="true">3</span>
+        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+          <path d="M4 25 H26 M21 20 L27 25 L21 30"/>
+          <rect x="34" y="10" width="42" height="30" rx="2.5"/>
+          <path d="M34 34 H76 M48 40 H62"/>
+          <circle cx="88" cy="17" r="4"/>
+          <circle cx="88" cy="35" r="4"/>
+          <path d="M88 21 V31" stroke-dasharray="2.2 2.2"/>
+          <path d="M96 17 H104 M96 35 H104"/>
+        </svg>
+        <h3 class="step-name">The computer accepts</h3>
+        <p>
+          Paste the answer back, or let the computer's camera read its QR. The two browsers
+          find each other on the local network and the creature wakes.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ===================== 5. two bodies ===================== -->
+  <section class="story-section" aria-labelledby="bodies-title">
+    <h2 id="bodies-title" class="panel-title story-h2">Two bodies, one creature</h2>
+    <p class="story-lede">
+      The same protocol, carried by a web page one moment and by native apps the next.
+    </p>
+
+    <div class="bodies">
+      <article class="panel body-plate">
+        <h3 class="panel-title body-plate-name">Web body</h3>
+        <p>
+          Runs in any modern browser. Pairs over your Wi-Fi with WebRTC.
+        </p>
+        <p class="body-plate-link">
+          <a class="story-link" href="index.html">Open the lab</a>
+        </p>
+      </article>
+
+      <article class="panel body-plate">
+        <h3 class="panel-title body-plate-name">Native body</h3>
+        <p>
+          OneZion Connect for Android and macOS: photos land on the Mac clipboard, files move
+          both ways, an on-device Gemma model answers locally, and agents read the phone
+          through a read-only MCP server.
+        </p>
+        <p class="body-plate-link">
+          <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/native">Read native/README.md</a>
+          <span class="body-plate-note">on GitHub</span>
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== 6. built with Kiro ===================== -->
+  <section class="story-section" aria-labelledby="kiro-title">
+    <h2 id="kiro-title" class="panel-title story-h2">Built with Kiro</h2>
+    <p class="story-lede">
+      The web body was built in Kiro from two specs. Five steering documents hold the stack,
+      the file map, the protocol rules, the product constraints and the visual system; three
+      hooks run the syntax check, the unit suite and a log line on save and on stop; a
+      read-only reviewer agent checks accessibility and protocol safety; and a
+      property-based suite of two hundred deterministic cases per property found two real
+      protocol defects. All of it is in the repository.
+    </p>
+
+    <ul class="kiro-list">
+      <li>
+        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/specs/ultimate-connect">The protocol spec</a>
+        <span class="kiro-what"><code>.kiro/specs/ultimate-connect/</code> — requirements, design and tasks for V1.</span>
+      </li>
+      <li>
+        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/specs/frankenstein-polish">The polish spec</a>
+        <span class="kiro-what"><code>.kiro/specs/frankenstein-polish/</code> — the final round before the deadline.</span>
+      </li>
+      <li>
+        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/steering">Steering</a>
+        <span class="kiro-what"><code>.kiro/steering/</code> — tech, structure, protocol, product and design, read before every change.</span>
+      </li>
+      <li>
+        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/hooks">Hooks</a>
+        <span class="kiro-what"><code>.kiro/hooks/</code> — syntax check and unit tests on a save, a DEVLOG line on a stop.</span>
+      </li>
+      <li>
+        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/agents">The reviewer agent</a>
+        <span class="kiro-what"><code>.kiro/agents/</code> — <code>lab-reviewer</code>, read-only, with the steering as its resources.</span>
+      </li>
+      <li>
+        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/blob/main/tests/protocol.pbt.test.mjs">Property-based tests</a>
+        <span class="kiro-what"><code>tests/protocol.pbt.test.mjs</code> — the codec and the validators, over generated input.</span>
+      </li>
+      <li>
+        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/blob/main/DEVLOG.md">The development log</a>
+        <span class="kiro-what"><code>DEVLOG.md</code> — what changed, in the order it changed, with the checks that ran.</span>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<!-- ===================== 7. footer ===================== -->
+<footer class="story-footer">
+  <p class="story-footer-row">
+    MIT licensed.
+    <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/blob/main/LICENSE">Read the licence</a>
+  </p>
+  <p class="story-footer-row">
+    <a class="story-link" href="https://github.com/onezion12344/ultimate-connect">Source on GitHub</a>
+  </p>
+  <p class="story-footer-row story-footer-made">Made for Kiroween 2026 (Frankenstein category)</p>
+</footer>
+
+<script>
+/* The film loads on a click and not before: this page asks its own origin for a
+   poster and nothing else, so opening the story makes no third-party request.
+   The identifier in both places is a literal placeholder for the owner to fill. */
+(function () {
+  var frame = document.getElementById("film-frame");
+  var play = document.getElementById("film-play");
+  if (!frame || !play) return;
+
+  play.addEventListener("click", function () {
+    var player = document.createElement("iframe");
+    player.className = "film-iframe";
+    player.src = "https://www.youtube-nocookie.com/embed/VIDEO_ID?autoplay=1";
+    player.title = "ULTIMATE CONNECT — the film";
+    player.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+    player.setAttribute("allowfullscreen", "");
+    player.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    frame.textContent = "";
+    frame.appendChild(player);
+  });
+})();
+</script>
+
+</body>
+</html>
