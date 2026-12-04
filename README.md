@@ -3,7 +3,7 @@
 **A phone and a computer, stitched into one creature. No server, no install, no account.**
 
 Live demo — <https://onezion12344.github.io/ultimate-connect/> ·
-Source — <https://github.com/onezion12344/ultimate-connect> · MIT licensed.
+Source — <https://github.com/onezion12344/ultimate-connect> · Video — <https://youtu.be/4WtjAogANps> · MIT licensed.
 
 ![The lab: the creature in its pool of light, control panels beside it](docs/img/lab-desktop.png)
 

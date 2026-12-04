@@ -226,7 +226,7 @@ suite could pass while WebRTC was broken, which is worse than no test.
 
 - **Live demo** — <https://onezion12344.github.io/ultimate-connect/>
 - **Repository** — <https://github.com/onezion12344/ultimate-connect>
-- **Video** — `VIDEO_URL`
+- **Video** — <https://youtu.be/4WtjAogANps>
 
 ---
 
