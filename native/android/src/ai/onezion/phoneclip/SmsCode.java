@@ -53,6 +53,15 @@ final class SmsCode {
     }
 
     /**
+     * True when this notification/message carries a verification code. Any
+     * feed or export MUST use this to exclude the whole message: OTP
+     * handling stays inside the app.
+     */
+    static boolean isVerification(String text) {
+        return extract(text) != null;
+    }
+
+    /**
      * First candidate fully inside [from, to). Matching runs on the full text
      * (not a substring) keeps the digit lookarounds honest at window edges:
      * a window boundary cannot turn a 9-digit run into a fake 8-digit code.
