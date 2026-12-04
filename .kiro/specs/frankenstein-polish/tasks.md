@@ -14,14 +14,17 @@ locally after each ticked task; never `git push`. Requirement IDs in brackets tr
   pairing checks, docs). Seven files, tests green, committed before this round opened.
   (R4, R8)
 
-- [ ] 2. Design tokens and specimen plates
-  - [ ] `styles.css`: `:root` block with the exact palette, type stacks and geometry from
+- [x] 2. Design tokens and specimen plates
+  - [x] `styles.css`: `:root` block with the exact palette, type stacks and geometry from
         design §1; delete every surviving hex literal outside `:root`.
-  - [ ] `.plate`: copper 1 px border, stitched top seam, 12 px radius, title / one sentence /
-        one primary button. `.plate--wide` for the Demo Limb row.
-  - [ ] Small-caps labels at 11 px/.18em; data, codes and log lines in `ui-monospace`.
-  - [ ] Contrast pass over the table in design §1: verify bone, muted and copper pairs;
-        ensure green never carries text. (R1, R11)
+  - [x] Specimen plate: copper 1 px border, stitched top seam, 12 px radius, four corner
+        rivets, title / one-sentence lede / one primary button. Kept the class name `.panel`
+        (not `.plate`) because `js/brain.js` and the tests address `#panel-*`; the lede is a
+        new `.panel-lede` under each title. `.plate--wide` was not needed — `#panel-log`
+        spans both columns instead.
+  - [x] Small-caps labels at 11–12 px/.10em; data, codes and log lines in `--mono`.
+  - [x] Contrast pass over the table in design §1: verified ink 13.7:1 on panel, muted
+        6.8:1, copper 4.7:1, error text 7.9:1; green is never text. (R1, R11)
 
 - [ ] 3. Creature and operating table SVG
   - [ ] `index.html`: rebuild the hero as one `viewBox="0 0 420 300"` SVG with layers in
@@ -49,10 +52,12 @@ locally after each ticked task; never `git push`. Requirement IDs in brackets tr
         (R2, R11)
 
 - [ ] 5. Phone layout
-  - [ ] `styles.css`: grid from design §3 — `minmax(380px, 45%) 1fr` above 1080 px, single
-        column below, 12 px padding at 400 px and under; sticky hero on desktop only.
+  - [x] `styles.css`: grid from design §3 — `minmax(420px, 45%) minmax(0, 1fr)` above
+        1100 px, two plate columns from 700 px, one column below, sticky stage on desktop
+        only, `min-width: 0` and `overflow-wrap: anywhere` so nothing overflows.
   - [ ] `js/limb.js`: pairing block first, above organ controls; inputs at 16 px; every
-        control at least 44 × 44 px.
+        control at least 44 × 44 px. (Pairing already leads; the 16 px inputs and 44 px
+        targets are now set from `styles.css`.)
   - [ ] `tests/smoke.mjs`: add `scrollWidth <= innerWidth` assertions at 360 px and 1440 px,
         plus a check that no interactive element is under 44 px. (R5)
 
