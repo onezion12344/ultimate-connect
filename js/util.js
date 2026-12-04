@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — DOM and formatting helpers. No state. */
+/* OneZion Connect — DOM and formatting helpers. No state. */
 (function (global) {
   "use strict";
 

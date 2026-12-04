@@ -1,5 +1,5 @@
 /**
- * ULTIMATE CONNECT — cross-device pairing test.
+ * OneZion Connect — cross-device pairing test.
  *
  * Two *separate* Chrome profiles. Separate profiles have separate BroadcastChannel
  * scopes and separate storage, so BroadcastChannel cannot carry a single message

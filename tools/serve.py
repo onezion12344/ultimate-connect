@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Static file server for ULTIMATE CONNECT.
+Static file server for OneZion Connect.
 
 `python3 -m http.server` is single-threaded. That is fine for one tab and fails for
 this project's actual usage: a phone and a computer loading fourteen scripts at the
@@ -55,7 +55,7 @@ def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8811
     handler = partial(Handler, directory=ROOT)
     server = Server(("127.0.0.1", port), handler)
-    print(f"ULTIMATE CONNECT serving {ROOT}")
+    print(f"OneZion Connect serving {ROOT}")
     print(f"  http://127.0.0.1:{port}/index.html")
     print("Ctrl-C to stop.")
     try:

@@ -1,4 +1,4 @@
-# Design steering — ULTIMATE CONNECT
+# Design steering — OneZion Connect
 
 Read this before touching `styles.css`, `js/creature.js`, or any markup. It records
 the visual system and the reasons behind it so the next change does not fight it.

@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — the hand.
+/* OneZion Connect — the hand.
    Clipboard text and files, both directions, with receipts. This is the PhoneClip
    core of the product: a phone and a computer that pass text and files without a
    server, an account, or a cloud.

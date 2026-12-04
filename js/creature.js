@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — the creature.
+/* OneZion Connect — the creature.
    Owns the SVG in index.html. It exposes verbs (graft, ungraft, strike, awake,
    jolt, flash, glow, reach, roar, armsUp, breathe) and keeps a small state object
    so the rest of the app never reaches into the DOM directly. Every visual verb

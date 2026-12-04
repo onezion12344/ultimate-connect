@@ -1,4 +1,4 @@
-# Structure steering — ULTIMATE CONNECT
+# Structure steering — OneZion Connect
 
 Read this before adding a file. It says where things live and what each file owns, so a
 new organ or a new test lands where a future reader will look for it.

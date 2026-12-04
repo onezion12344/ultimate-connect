@@ -7,7 +7,7 @@ measured, not estimated.
 
 ## Project name
 
-ULTIMATE CONNECT
+OneZion Connect
 
 ---
 
@@ -28,9 +28,9 @@ camera and links across devices. No server, no install, no account.
 
 ## Inspiration
 
-We already had a phone-to-Mac app of our own, OneZion Connect. It works, and it needs an
-Android app and a macOS app installed before it does anything. That install step is where
-the product dies for anyone who is not us.
+We already had a phone-to-Mac app of our own, now the native body of OneZion Connect. It
+works, and it needs an Android app and a macOS app installed before it does anything. That
+install step is where the product dies for anyone who is not us.
 
 The web already has every part we were installing: WebRTC for a direct link, the Clipboard
 API, the File API, a camera, speech synthesis, vibration, motion sensors. None of it was
@@ -234,11 +234,12 @@ suite could pass while WebRTC was broken, which is worse than no test.
 
 ## Disclosure
 
-`native/` is our own OneZion Connect code, written 2026-11-20 to 2026-12-04 inside the
-submission period, mostly with other coding tools before this repository existed. Kiro
-grafted it in, wrote its English README and architecture notes and fixed its CI.
+OneZion Connect has two bodies. `native/` is the native body, an Android app and a macOS
+menu-bar app: our own code, written 2026-11-20 to 2026-12-04 inside the submission period,
+mostly with other coding tools before this repository existed. Kiro grafted it in, wrote its
+English README and architecture notes and fixed its CI.
 
-The web body — `index.html`, `app.js`, `styles.css`, `js/`, `tests/`, `tools/` and the
-`.kiro/` record — is the Kiro build. Judges should read the web body as the Kiro build and
+The web body (`index.html`, `app.js`, `styles.css`, `js/`, `tests/`, `tools/` and the
+`.kiro/` record) is the Kiro build. Judges should read the web body as the Kiro build and
 `native/` as the chimera's second half: the body the two devices carried before this
 project stitched them into one.

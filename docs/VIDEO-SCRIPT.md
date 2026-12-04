@@ -1,4 +1,4 @@
-# ULTIMATE CONNECT — video script
+# OneZion Connect — video script
 
 Total **2:45**. Filmed on a real phone and a real computer, screen and camera, no
 simulated UI. Music is either generated for this video or absent — no copyrighted audio
@@ -13,7 +13,7 @@ narration is cut rather than reworded.
 
 | Time | Picture | On-screen text | Narration |
 |---|---|---|---|
-| **0:00–0:12** | Cold open. A dark room. Two copper coils on a bench; an arc jumps between them and lights the bench for a frame. Cut to the laptop in the dark with the creature's eyes already glowing, breathing. | `ULTIMATE CONNECT` | "One body. Two halves. No server between them." |
+| **0:00–0:12** | Cold open. A dark room. Two copper coils on a bench; an arc jumps between them and lights the bench for a frame. Cut to the laptop in the dark with the creature's eyes already glowing, breathing. | `OneZion Connect` | "One body. Two halves. No server between them." |
 | **0:12–0:22** | The problem, shot on the desk: phone in hand, laptop open, a photo on the phone screen. The hand moves toward the laptop, stops. | `the photo is on the phone` / `the work is on the computer` | "The photo is on the phone. The work is on the computer. Getting one to the other usually means an app, an account, and an upload." |
 | **0:22–0:32** | Same desk, the browser is on the laptop and the same URL on the phone. Cut between the two screens as both load. | `one static page` / `two tabs` | "This is a static page. Open it on the computer, open it on the phone. The computer is the brain, the phone is a limb." |
 | **0:32–0:46** | The laptop: **LINK → PAIR A PHONE OR TABLET → CREATE OFFER CODE**. A QR draws beside the code text. Camera frames the laptop screen. | `no signalling server` | "Pairing carries its own connection. The computer draws an offer as a QR — the same code as text, right beside it." |
@@ -24,9 +24,9 @@ narration is cut rather than reworded.
 | **1:32–1:41** | **NERVE + PING.** NERVE opens a URL on the phone. Then PING: the phone buzzes and its screen flashes, seen on the desk. | `NERVE` / `PING` | "Nerve sends a link to the other body. Ping finds the phone: it buzzes and flashes." |
 | **1:41–1:52** | **REFLEXES.** A rule is visible in the panel. A hand claps once near the phone; the laptop's lab log writes `reflex:fire` and the creature roars — eyes flash, body jolts. | `REFLEXES` / `sound → roar` | "Reflexes wire the senses to the body. A clap crosses the threshold, the rule fires, and the creature reacts." |
 | **1:52–2:06** | **DEMO LIMB**, laptop only. Press **DEMO LIMB**, press **IT'S ALIVE**: eyes flash, arms rise, the log fills. Then the console panel showing zero errors. | `DEMO LIMB` / `the real protocol, over a loopback` | "If you only have one tab: the demo limb is a real limb on a loopback bus. Same messages, same validator. Nothing mocked." |
-| **2:06–2:22** | Cut to the Mac menu bar: OneZion Connect. Take a photo on the phone; within a second it is pasted into a laptop document. Then the menu-bar item showing a file sent to the phone. | `the native body` / `android + macOS` | "There is a second body. Our own Android app and a macOS menu-bar app: a photo taken on the phone lands on the Mac clipboard, and files travel every way. Same idea, installed instead of opened." |
+| **2:06–2:22** | Cut to the Mac menu bar: OneZion Connect's native body. Take a photo on the phone; within a second it is pasted into a laptop document. Then the menu-bar item showing a file sent to the phone. | `the native body` / `android + macOS` | "There is a second body. Our own Android app and a macOS menu-bar app: a photo taken on the phone lands on the Mac clipboard, and files travel every way. Same idea, installed instead of opened." |
 | **2:22–2:38** | Screen recording of the repository. `.kiro/specs/frankenstein-polish/requirements.md`, scrolling to a task list with boxes ticked; then `.kiro/hooks/` with three hook files; then a terminal running a headless Kiro CLI session and the unit suite finishing green. | `specs` / `steering` / `hooks` / `an agent that reviews` | "Built with Kiro. A spec whose tasks were ticked as they landed. Steering that states the rules once. Hooks that check every save. And a reviewer agent that reads a diff and writes nothing." |
-| **2:38–2:45** | End card, dark, the creature settled and breathing in the frame. | `ULTIMATE CONNECT` / `onezion12344.github.io/ultimate-connect` / `MIT` | "A phone and a computer, stitched into one creature. No server. No install. No account." |
+| **2:38–2:45** | End card, dark, the creature settled and breathing in the frame. | `OneZion Connect` / `onezion12344.github.io/ultimate-connect` / `MIT` | "A phone and a computer, stitched into one creature. No server. No install. No account." |
 
 ---
 

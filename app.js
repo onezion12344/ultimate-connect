@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — entry point.
+/* OneZion Connect — entry point.
    Decides the role from the URL and mounts exactly one app:
      index.html               -> Brain  (the laboratory shell)
      index.html?limb=1#room=AB -> Limb   (the body part, on a phone)
@@ -111,7 +111,7 @@
   function fail(message, error) {
     var root = util.$("brain-root") || global.document.body;
     var box = util.el("div", "noscript");
-    box.appendChild(util.el("h1", null, "ULTIMATE CONNECT"));
+    box.appendChild(util.el("h1", null, "OneZion Connect"));
     box.appendChild(util.el("p", null, message));
     if (error) box.appendChild(util.el("p", "mini", String(error && error.message || error)));
     root.appendChild(box);

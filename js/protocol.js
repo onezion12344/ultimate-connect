@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — protocol.
+/* OneZion Connect — protocol.
    One envelope, one registry of types, one validator. Pure: no DOM, no network,
    no globals beyond the UC namespace. Every inbound message passes through
    validate() before any app code touches it, and validate() never throws. */

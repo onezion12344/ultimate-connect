@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — organs.
+/* OneZion Connect — organs.
    Each organ wraps one browser capability and always exposes a fallback, so a
    control is never dead. `probe()` reports what this device can actually do;
    the UI uses it to choose between the real control and the fallback.

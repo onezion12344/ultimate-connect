@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — the Brain.
+/* OneZion Connect — the Brain.
    The laboratory shell: it owns the room, the limb registry, the reflex engine,
    the hand panel, the pairing panel and the log. It is the only module that
    knows how all the pieces fit, and it holds no muscle memory of its own —

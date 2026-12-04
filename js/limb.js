@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — the Limb.
+/* OneZion Connect — the Limb.
    The body part. It builds its own DOM into any root, so the same code serves a
    phone tab (?limb=1#room=CODE) and the floating Demo Limb panel inside the
    Brain, with the transport swapped underneath and nothing else changed.
@@ -648,7 +648,7 @@
     root.classList.add("app", "app-limb");
 
     var head = util.el("header", "limb-head");
-    head.appendChild(util.el("h1", "title", "ULTIMATE CONNECT / LIMB"));
+    head.appendChild(util.el("h1", "title", "OneZion Connect / LIMB"));
     this.nodes.organ = util.el("p", "limb-organ", ORGAN_LABEL[this.organ]);
     this.nodes.state = util.el("p", "limb-state", "Starting\u2026");
     head.appendChild(this.nodes.organ);

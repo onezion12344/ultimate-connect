@@ -1,4 +1,4 @@
-# Product steering — ULTIMATE CONNECT
+# Product steering — OneZion Connect
 
 Read this before changing what the product *is*. It is short on purpose.
 

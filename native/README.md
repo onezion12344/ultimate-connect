@@ -1,6 +1,6 @@
-# native/ — OneZion Connect
+# native/ — the native body of OneZion Connect
 
-OneZion Connect is the **native body** of ULTIMATE CONNECT: an Android app plus a
+`native/` is the **native body** of OneZion Connect: an Android app plus a
 native macOS menu-bar app that join one phone and one Mac without a server in
 between. A photo taken on the phone lands on the Mac clipboard in a second or
 two; a file shared to the app arrives on both clipboards as an actual file, not a
@@ -94,8 +94,8 @@ to find it there.
 
 ## Internal identifiers
 
-The project was called PhoneClip until it became OneZion Connect, and the
-internal names deliberately keep the old spelling so where an installed phone
+The project was called PhoneClip before it became the native body of OneZion Connect,
+and the internal names deliberately keep the old spelling so where an installed phone
 looks for its own state does not change:
 
 - Android package `ai.onezion.phoneclip`

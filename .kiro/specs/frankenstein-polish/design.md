@@ -1,4 +1,4 @@
-# ULTIMATE CONNECT — Design (frankenstein-polish)
+# OneZion Connect — Design (frankenstein-polish)
 
 This round is a re-skin plus a closing of usability gaps. The protocol, transports, pairing
 code format and file-transfer sequence from `.kiro/specs/ultimate-connect/design.md` are

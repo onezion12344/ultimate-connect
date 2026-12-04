@@ -1,4 +1,4 @@
-# ULTIMATE CONNECT — Requirements (frankenstein-polish)
+# OneZion Connect — Requirements (frankenstein-polish)
 
 **Round.** The last round before the Kiroween 2026 deadline, **2026-12-05 06:00 HKT**
 (Dec 4, 2:00 pm PT). P0 items are due 21:30 HKT, everything else by 01:00 HKT.
@@ -259,7 +259,7 @@ evaluate the entry without translating it.
 
 **Acceptance criteria.**
 
-- WHEN the README's first screen is read THEN THE SYSTEM SHALL cover what ULTIMATE CONNECT is,
+- WHEN the README's first screen is read THEN THE SYSTEM SHALL cover what OneZion Connect is,
   the live demo link, a one-tab judge quickstart via the Demo Limb, how to pair two devices, the
   two bodies of one creature (web, no install; native Android + Mac), that it is built with
   Kiro, and the license.

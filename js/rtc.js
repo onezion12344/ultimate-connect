@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — manual WebRTC pairing.
+/* OneZion Connect — manual WebRTC pairing.
    No STUN, no TURN, no signalling server, no third-party request. Two people who
    can see each other's screens carry the SDP by hand:
 

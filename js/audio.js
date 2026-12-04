@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — sound.
+/* OneZion Connect — sound.
    Everything is synthesised: there are no audio files and no third-party origins.
    One AudioContext, created on the first user gesture (browsers require it), and
    every voice is one-shot nodes that clean themselves up.

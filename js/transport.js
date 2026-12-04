@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — transports.
+/* OneZion Connect — transports.
    A transport is anything that can carry an envelope:
      { name, start(), stop(), send(msg) -> bool|Promise, drain() -> Promise, ready() }
 

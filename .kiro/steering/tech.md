@@ -1,4 +1,4 @@
-# Tech steering — ULTIMATE CONNECT
+# Tech steering — OneZion Connect
 
 Read this before adding a file, a dependency, or a command. It records the stack and the
 rules that keep it that stack, so no change quietly introduces a build step.

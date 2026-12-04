@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Dev checks for ULTIMATE CONNECT.
+ * Dev checks for OneZion Connect.
  *
  * Three modes:
  *

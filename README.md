@@ -1,4 +1,4 @@
-# ULTIMATE CONNECT
+# OneZion Connect
 
 **A phone and a computer, stitched into one creature. No server, no install, no account.**
 
@@ -25,9 +25,11 @@ no STUN, no TURN, no signalling service.
 
 ## The two bodies
 
+OneZion Connect is one creature with two bodies, and this repository holds both.
+
 - **Web body** — this repository's static page: Brain and Limb, WebRTC or
   BroadcastChannel, every organ, nothing to install.
-- **Native body** — `native/`: OneZion Connect, an Android app and a macOS menu-bar app
+- **Native body** — `native/`: an Android app and a macOS menu-bar app
   that put a phone photo on the Mac clipboard and move files both ways. The phone also
   runs a read-only MCP server (`POST /mcp` on `:8765`, off by default) that lets an agent
   read phone status, files, photos and transcripts — never the clipboard. Build and
@@ -221,7 +223,7 @@ js/
   util.js             DOM and formatting helpers
 tools/dev-check.mjs   syntax + tests, used by the Kiro hooks
 tests/                unit suites, loader, and two browser suites
-native/               OneZion Connect — Android app, macOS menu-bar app
+native/               the native body — Android app, macOS menu-bar app
 docs/                 brief, submission copy, video script, screenshots
 .kiro/                specs, steering, hooks, reviewer agent
 ```

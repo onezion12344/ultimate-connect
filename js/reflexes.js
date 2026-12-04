@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — reflex engine.
+/* OneZion Connect — reflex engine.
    evaluate() is a pure function: rules in, events in, actions out. It does not
    touch the clock (the caller passes `now`), does not mutate `state`, and does
    not know what an action does. That is why the table below is data and why the

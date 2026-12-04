@@ -1,4 +1,4 @@
-# ULTIMATE CONNECT — build brief (v1)
+# OneZion Connect — build brief (v1)
 
 You are the lead engineer on a Kiroween 2026 entry in the **Frankenstein** category:
 *"Stitch together a chimera of technologies into one app. Bring together seemingly
@@ -6,7 +6,7 @@ incompatible elements to build something unexpectedly powerful."*
 
 The owner's concept is **ZionConnect**: one main app (the shell) plus satellite apps,
 joined by a **ShortCuts protocol**. We are adapting that idea into a serverless web app
-called **ULTIMATE CONNECT**: a lab where spare browser tabs, phones and tablets are
+called **OneZion Connect**: a lab where spare browser tabs, phones and tablets are
 grafted onto one creature as **organs** — eye, ear, arm, voice, pulse — and a **reflex
 engine** makes them act as one body.
 
@@ -17,7 +17,7 @@ Do not modify anything at the repository root (the Magpie/Kiro bridge lives ther
 
 ## 1. The one-line pitch
 
-**ULTIMATE CONNECT — stitch your phone and computer into one body, from a web page.**
+**OneZion Connect — stitch your phone and computer into one body, from a web page.**
 
 This is the **ZionConnect / PhoneClip** idea reborn for the browser: phone and computer
 join as one creature, and the lab is the interface. One side is the **Brain** (usually
@@ -37,9 +37,9 @@ BroadcastChannel for an instant demo. The Frankenstein creature is how the conne
 is shown; the transfers are the product.
 
 Why it matters: PhoneClip proved people want a phone↔computer clipboard and file
-bridge, but it needs an Android app and a Mac app. Ultimate Connect does the same job
-between **any** two devices with a browser — iPhone to Windows, Android to Mac — and
-adds camera, links and pings. The creature makes an invisible data channel visible.
+bridge, but it needs an Android app and a Mac app. OneZion Connect's web body does the
+same job between **any** two devices with a browser — iPhone to Windows, Android to Mac —
+and adds camera, links and pings. The creature makes an invisible data channel visible.
 
 > Keep the original lab/creature direction below, but the product layer is now the
 > bridge above. The "organs" include **Hand (clipboard + files)** and **Link (URLs)**

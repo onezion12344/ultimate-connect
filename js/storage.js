@@ -1,4 +1,4 @@
-/* ULTIMATE CONNECT — persistence.
+/* OneZion Connect — persistence.
    Namespaced, JSON, never throws. When localStorage is unavailable (private mode,
    file:// with restrictions) this degrades to an in-memory map and says so once. */
 (function (global) {

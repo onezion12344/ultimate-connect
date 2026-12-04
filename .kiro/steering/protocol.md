@@ -1,4 +1,4 @@
-# Protocol steering — ULTIMATE CONNECT
+# Protocol steering — OneZion Connect
 
 Read this before adding a message type, a transport, or a validator branch.
 The numbers and shapes here are taken from `js/protocol.js` and must stay in sync

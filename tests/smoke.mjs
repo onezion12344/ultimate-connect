@@ -1,5 +1,5 @@
 /**
- * ULTIMATE CONNECT — browser smoke test.
+ * OneZion Connect — browser smoke test.
  *
  * Drives real headless Chrome over the DevTools Protocol and asserts on what the
  * page actually does, not on what the source says it should do:

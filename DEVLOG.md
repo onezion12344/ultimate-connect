@@ -258,3 +258,4 @@ closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair
 - 2026-12-04 — story page creature matches the polished lab creature (Kiro CLI)
 - 2026-12-04 — VPN ON? ALLOW CAMERA FIRST on both sides of pairing, so the VPN hint is something a person can press (Kiro CLI)
 - 2026-12-04 — the phone waits up to five minutes for the answer to be carried back, and a late answer still pairs (found on a real phone; Kiro CLI wrote the change, the session hit its time budget, the supervisor ran the gates and committed it unchanged)
+- 2026-12-05 — renamed the product to OneZion Connect everywhere a person reads it; the repo slug, URLs and code identifiers stay `ultimate-connect` / `UC` (owner decision; Kiro CLI)

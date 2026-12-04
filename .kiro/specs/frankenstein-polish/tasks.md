@@ -1,4 +1,4 @@
-# ULTIMATE CONNECT — Tasks (frankenstein-polish)
+# OneZion Connect — Tasks (frankenstein-polish)
 
 Final round before the Kiroween 2026 deadline: **2026-12-05 06:00 HKT**.
 P0 (tasks 1–8) by 21:30 HKT, P1 (tasks 9–14) by 01:00 HKT.
@@ -159,7 +159,7 @@ locally after each ticked task; never `git push`. Requirement IDs in brackets tr
         `DEVLOG.md`. (R9, R10)
 
 - [ ] 11. Top-level README
-  - [ ] First screen: what ULTIMATE CONNECT is, the live demo link, a one-tab judge
+  - [ ] First screen: what OneZion Connect is, the live demo link, a one-tab judge
         quickstart via the Demo Limb, two-device pairing, the two bodies (web, no install;
         native Android + Mac), built with Kiro, MIT license.
   - [ ] Note that `native/` contains our own OneZion Connect code written during the
