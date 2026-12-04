@@ -508,55 +508,95 @@ textarea { max-width: 100%; }
 
 /* ---------- plates ---------- */
 
-/* A patch: see the Patchwork block below. */
+/* ---------- patches ----------
+   Every panel is a fabric patch in its organ's colour, with a running stitch
+   sewn inside its edge. The stitch is an ::after that takes no clicks; content
+   sits above it. On a white patch the stitch is lilac-grey, because white thread
+   on white cloth is invisible. */
+
 .panel {
-  border: 1px solid var(--line);
+  position: relative;
+  border: 0;
   border-radius: var(--radius);
-  background-color: var(--panel);
-  background-image: none;
+  background: var(--surface);
   box-shadow: var(--shadow-patch);
-  padding: 16px;
+  padding: 18px;
   min-width: 0;
+  color: var(--ink);
 }
 
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed var(--thread);
+  border-radius: var(--radius-inner);
+  pointer-events: none;
+}
+
+.panel > * { position: relative; z-index: 1; }
+
+#panel-link     { background: var(--patch-link); }
+#panel-hand     { background: var(--patch-hand); }
+#panel-eye      { background: var(--patch-eye); }
+#panel-voice    { background: var(--patch-voice); }
+#panel-nerve    { background: var(--patch-nerve); }
+#panel-ping     { background: var(--patch-ping); }
+#panel-reflexes { background: var(--patch-reflexes); }
+#panel-log      { background: var(--patch-log); }
+#guide          { background: var(--patch-link); }
+
+/* White cloth, grey-lilac thread. */
+#panel-link, #panel-log, #guide, .stage, .pair, .link-plate, .demo-card, .qr-dialog {
+  --thread: var(--thread-on-white);
+}
+
+/* --ink-2 is 3.7 to 4.3:1 on lilac, sky and rose, under the 4.5 floor, so the
+   quiet text on those three patches is full ink. */
+#panel-eye, #panel-voice, #panel-ping { --muted: var(--ink); --ink-2: var(--ink); }
+
 .panel-title {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 17px;
-  font-weight: 400;
-  letter-spacing: .12em;
-  font-variant: small-caps;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.01em;
   text-transform: none;
   color: var(--ink);
 }
 
-/* The seam: a 1px copper dash, with a short vertical cross tick every 15px,
-   the tick sitting in the gap so the stitches read as stitches. `clear: both`
-   because brain.js floats the sound toggle inside the LAB LOG title. */
-.panel-title::after {
+/* The status dot: dim until the patch is usable. A patch with a disabled
+   control has no live limb behind it, so it stays dim; otherwise it is alive. */
+.panel > .panel-title::before {
   content: "";
-  display: block;
-  clear: both;
-  height: 7px;
-  margin-top: 8px;
-  background-image:
-    repeating-linear-gradient(90deg,
-      transparent 0 12px, var(--copper) 12px 13px, transparent 13px 15px),
-    repeating-linear-gradient(90deg,
-      var(--copper) 0 9px, transparent 9px 15px);
-  background-repeat: repeat-x, repeat-x;
-  background-size: 100% 7px, 100% 1px;
-  background-position: left center, left center;
-  opacity: .72;
-  margin-bottom: 10px;
+  flex: none;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: .25;
 }
+.panel:not(:has(.btn[disabled])) > .panel-title::before {
+  background: var(--alive);
+  box-shadow: 0 0 0 3px var(--alive-dim);
+  opacity: 1;
+}
+
+/* A control inside a title (SOUND ON in the log, CLOSE in the demo card) goes to
+   the right edge; the flex row replaces the old float. */
+.panel-title .btn { margin: 0 0 0 auto; float: none; }
 
 .panel-lede {
   margin: 0 0 14px;
   font-family: var(--sans);
   font-size: 14px;
-  line-height: 1.5;
-  color: var(--muted);
+  line-height: 1.4;
+  color: var(--ink);
   max-width: 46ch;
 }
 
@@ -1094,7 +1134,6 @@ textarea { max-width: 100%; }
 
 .guide {
   grid-column: 1 / -1;
-  border-color: var(--line-2);
 }
 
 .guide .panel-title { max-width: 100%; }
