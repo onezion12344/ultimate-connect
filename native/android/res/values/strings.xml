@@ -47,4 +47,8 @@
     <string name="transcribe_audio">音频</string>
     <string name="transcribe_text_section">转写文本</string>
     <string name="transcribe_recent_section">最近结果</string>
+    <!-- Referenced by res/xml/screentime_accessibility.xml. The service is not registered
+         in AndroidManifest.xml: screen-content capture is on hold in this build. -->
+    <string name="screentime_accessibility_summary">Screen-time content capture (on hold, not enabled in this build)</string>
+    <string name="screentime_accessibility_description">Reserved for a future capture path that the system asks you to approve per app. This build does not register this service and captures no screen content.</string>
 </resources>
