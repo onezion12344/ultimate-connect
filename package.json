@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "serve": "python3 tools/serve.py 8811",
-    "test": "node --test tests/protocol.test.mjs tests/protocol.pbt.test.mjs tests/reflexes.test.mjs tests/hand.test.mjs",
+    "test": "node --test tests/protocol.test.mjs tests/protocol.pbt.test.mjs tests/reflexes.test.mjs tests/hand.test.mjs tests/creature.test.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "test:pairing": "node tests/pairing.mjs",
     "check": "node tools/dev-check.mjs"
