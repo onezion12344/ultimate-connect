@@ -1,75 +1,81 @@
-/* OneZion Connect — the lab: bone, brass, one alive green. No external assets,
-   no web fonts, every colour consumed through a token in :root. */
+@import url("fonts/bricolagegrotesque/fonts.css");
+@import url("fonts/figtree/fonts.css");
+
+/* OneZion Connect: Patchwork. A light ground with fabric patches, one per organ,
+   each with a running stitch inside its edge. Fonts are bundled in fonts/, no
+   request leaves the page. Every colour, font and radius is read from :root. */
 
 :root {
-  /* ground */
-  --bg: #0b0f0c;
-  --panel: #141a15;
-  --panel-hi: #1a2119;
+  /* palette */
+  --ground: #ecebf4;
+  --ink: #241b3d;
+  --ink-2: #5b5475;
+  --surface: #ffffff;
+  --thread: rgba(255, 255, 255, .85);
+  --thread-on-white: #d9d3ea;
 
-  /* ink */
-  --ink: #e8e2d0;
-  --muted: #9aa39a;
+  /* one patch per organ */
+  --patch-link: #ffffff;
+  --patch-eye: #c9b8f2;
+  --patch-voice: #a9cbff;
+  --patch-hand: #f6cf5a;
+  --patch-ping: #f4a7b9;
+  --patch-nerve: #9fdccf;
+  --patch-reflexes: #c4d79b;
+  --patch-log: #ffffff;
 
-  /* metal — frames, bolts, borders, seams, focus */
-  --copper: #b87333;
-  --copper-hi: #d6924f;
-  --copper-lo: #6e4420;
-  --line: rgba(184, 115, 51, .38);
-
-  /* states: green means alive and nothing else; rust is borders and marks,
-     the error TEXT itself is --bad-ink so contrast never depends on rust */
-  --alive: #7cff6b;
-  --alive-dim: rgba(124, 255, 107, .16);
-  --bad: #a8433a;
-  --bad-ink: #e8998a;
+  /* states. --alive is a fill (dots, strokes); --alive-ink is the same state as
+     text, dark enough for 4.5:1 on white. */
+  --alive: #15a34a;
+  --alive-dim: rgba(21, 163, 74, .18);
+  --alive-ink: #0f6b31;
+  --bad: #b42318;
+  --bad-ink: #8f1d14;
+  --bad-dim: rgba(180, 35, 24, .18);
+  --warn: #6b3f00;
+  --warn-dim: rgba(107, 63, 0, .18);
 
   /* type */
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* geometry */
-  --radius: 12px;
+  --radius: 22px;
+  --radius-inner: 16px;
+  --radius-pill: 999px;
+  --radius-sm: 12px;
+  --radius-xs: 6px;
   --pad: clamp(12px, 1.6vw, 20px);
 
-  /* aliases — the old names keep their meaning so no rule loses its colour */
-  --lab: var(--bg);
+  /* derived from the palette */
+  --white-soft: rgba(255, 255, 255, .72);
+  --shadow-patch: 0 1px 0 rgba(36, 27, 61, .06);
+  --shadow-ink: rgba(36, 27, 61, .22);
+  --scrim: rgba(36, 27, 61, .55);
+  --flash: #ffffff;               /* the pupil on a flash frame */
+  --ping-flash: var(--patch-hand); /* the page flash when the computer pings */
+
+  /* aliases: the old names keep their meaning so no rule loses its colour */
+  --bg: var(--ground);
+  --panel: var(--surface);
+  --panel-hi: var(--white-soft);
+  --lab: var(--ground);
   --bone: var(--ink);
-  --bg-2: var(--panel-hi);
-  --panel-2: var(--panel-hi);
-  --line-2: rgba(184, 115, 51, .55);
-  --ink-2: var(--muted);
-  --ink-3: #7f8a80;
-  --accent: var(--copper);
-  --accent-dim: var(--copper-lo);
-  --warn: var(--copper-hi);
-
-  /* four brass rivets, 9px in from each corner: a copper highlight over an
-     oxidised head, so the plate reads as a riveted sheet of metal */
-  --rivets:
-    radial-gradient(circle at 9px 9px,
-      var(--copper) 0 .7px, var(--copper-lo) .7px 1.5px, transparent 1.6px),
-    radial-gradient(circle at calc(100% - 9px) 9px,
-      var(--copper) 0 .7px, var(--copper-lo) .7px 1.5px, transparent 1.6px),
-    radial-gradient(circle at 9px calc(100% - 9px),
-      var(--copper) 0 .7px, var(--copper-lo) .7px 1.5px, transparent 1.6px),
-    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),
-      var(--copper) 0 .7px, var(--copper-lo) .7px 1.5px, transparent 1.6px);
-
-  /* derived surfaces and metals, named so no rule carries a literal */
-  --bg-hi: #172019;        /* lamp core */
-  --bg-lo: #080b09;        /* the far dark */
-  --plate-a: #171e18;
-  --plate-b: #121812;
-  --brass-a: #c98543;      /* primary button, top of the bevel */
-  --brass-b: #8f5524;      /* primary button, bottom */
-  --btn-hover: #222b20;
-  --ink-on-brass: #0b0f0c;
-  --flash: #ffffff;        /* the pupil on a flash frame */
-  --pupil-lit: #b6ffe0;    /* an open, glowing pupil — an alive state */
-
-  --plate-ground: linear-gradient(180deg, var(--plate-a), var(--plate-b));
+  --bg-2: var(--white-soft);
+  --panel-2: var(--white-soft);
+  --muted: var(--ink-2);
+  --ink-3: var(--ink-2);
+  --line: var(--thread-on-white);
+  --line-2: var(--thread-on-white);
+  --copper: var(--ink);
+  --copper-hi: var(--ink);
+  --copper-lo: var(--ink-2);
+  --accent: var(--ink);
+  --accent-dim: var(--ink-2);
+  --serif: var(--display);
+  --btn-hover: var(--white-soft);
+  --pupil-lit: var(--surface);
 
   /* A warning triangle as a mask, so the error mark takes its colour from
      --bad-ink at the point of use instead of carrying a hex of its own. Stroke is
@@ -80,7 +86,7 @@
 * { box-sizing: border-box; }
 
 html {
-  background: var(--bg);
+  background: var(--ground);
 }
 
 html, body {
@@ -93,9 +99,8 @@ html, body {
   -webkit-text-size-adjust: 100%;
 }
 
-/* The room: a lamp above and to the left, falling off into near-black. */
 body {
-  background: radial-gradient(120% 80% at 25% 10%, var(--bg-hi) 0%, var(--bg) 55%, var(--bg-lo) 100%);
+  background: var(--ground);
 }
 
 .sr-only {
@@ -114,7 +119,7 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--pad); padding: 14px var(--pad);
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(26, 33, 25, .9) 0%, rgba(11, 15, 12, .9) 100%);
+  background: var(--ground);
   flex-wrap: wrap;
 }
 
@@ -125,7 +130,7 @@ body {
   width: 10px; height: 10px; border-radius: 50%;
   align-self: center; flex: none;
   background: var(--copper);
-  box-shadow: 0 0 0 4px rgba(184, 115, 51, .12), 0 0 16px rgba(184, 115, 51, .38);
+  box-shadow: 0 0 0 4px var(--alive-dim);
 }
 
 .title {
@@ -155,7 +160,7 @@ body {
 .room, .stat {
   display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 0 10px;
   min-height: 44px;
   background: var(--panel-hi);
@@ -185,8 +190,8 @@ body {
 /* state classes follow .stat-value so equal specificity resolves to the state.
    Only the live link value is green: it means the body is connected. */
 .stat-idle { color: var(--muted); }
-.stat-live { color: var(--alive); }
-.stat-warn { color: var(--copper-hi); }
+.stat-live { color: var(--alive-ink); }
+.stat-warn { color: var(--warn); }
 .stat-bad  { color: var(--bad-ink); }
 
 /* ---------- layout ----------
@@ -239,46 +244,13 @@ textarea { max-width: 100%; }
 
 .stage {
   position: relative;
-  isolation: isolate;          /* keeps the lamp's z-index local to the stage */
+  isolation: isolate;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background:
-    radial-gradient(620px 420px at 50% 18%, rgba(214, 146, 79, .06) 0%, transparent 72%),
-    linear-gradient(180deg, var(--panel-hi) 0%, var(--bg-lo) 100%);
-  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .04);
+  background: var(--surface);
+  box-shadow: var(--shadow-patch);
   padding: var(--pad);
   min-width: 0;
-}
-
-/* The lamp: one warm pool at the top of the plate, breathing on an irregular
-   eight-second cycle. It is the only animated ambient region on the page. */
-.stage::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 50%;
-  width: min(680px, 96%);
-  height: 240px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(closest-side, rgba(214, 146, 79, .10), rgba(214, 146, 79, 0) 74%);
-  border-radius: inherit;
-  opacity: .85;
-  animation: lampFlicker 8s ease-in-out infinite;
-}
-
-@keyframes lampFlicker {
-  0%    { opacity: .80; }
-  11%   { opacity: .96; }
-  12.5% { opacity: .75; }   /* dip */
-  14%   { opacity: .98; }
-  23%   { opacity: .84; }
-  41%   { opacity: 1; }
-  42.5% { opacity: .76; }   /* dip */
-  44%   { opacity: .99; }
-  63%   { opacity: .86; }
-  79%   { opacity: 1; }
-  100%  { opacity: .80; }
 }
 
 .stage-inner {
@@ -296,7 +268,7 @@ textarea { max-width: 100%; }
   max-height: 300px;
   display: block;
   overflow: visible;
-  filter: drop-shadow(0 24px 46px rgba(0, 0, 0, .6));
+  filter: drop-shadow(0 10px 16px var(--shadow-ink));
 }
 
 @media (min-width: 700px) {
@@ -390,7 +362,7 @@ textarea { max-width: 100%; }
    greener: the green belongs to the arcs and to the eyes. */
 .creature.is-strike .coil ellipse,
 .creature.is-strike .coil circle {
-  filter: drop-shadow(0 0 6px rgba(214, 146, 79, .8));
+  filter: drop-shadow(0 0 6px var(--patch-hand));
 }
 
 /* Arms hang from the shoulders on the slab, down the side of the torso and into
@@ -452,7 +424,7 @@ textarea { max-width: 100%; }
 }
 .slot.attached text { fill: var(--ink); }
 .slot.remembered circle {
-  stroke: var(--copper); fill: rgba(214, 146, 79, .10); stroke-dasharray: 2.4 2;
+  stroke: var(--ink); fill: var(--patch-hand); stroke-dasharray: 2.4 2;
 }
 .slot.remembered text { fill: var(--copper-hi); }
 
@@ -460,16 +432,16 @@ textarea { max-width: 100%; }
   position: absolute; top: 12px; right: 8px;
   width: min(38%, 190px);
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--bg);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  box-shadow: 0 6px 18px var(--shadow-ink);
 }
 .camera-view img { display: block; width: 100%; height: auto; }
 .camera-tag {
   position: absolute; left: 6px; bottom: 5px;
   font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
-  color: var(--ink); background: rgba(11, 15, 12, .78); padding: 1px 5px; border-radius: 3px;
+  color: var(--surface); background: var(--ink); padding: 1px 5px; border-radius: var(--radius-xs);
 }
 
 .stage-foot {
@@ -495,7 +467,7 @@ textarea { max-width: 100%; }
   color: var(--ink);
   background: var(--panel-hi);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 0 18px;
   min-height: 44px;
   cursor: pointer;
@@ -512,13 +484,13 @@ textarea { max-width: 100%; }
    darkens at the bottom edge, so the 13px label keeps AA against the ground it is
    actually drawn on (the two-stop version dropped to 3.2:1 under the text). */
 .btn-primary {
-  background: linear-gradient(180deg, var(--brass-a) 0%, var(--brass-a) 55%, var(--brass-b) 100%);
+  background: var(--patch-hand);
   border: 0;
-  color: var(--ink-on-brass);
+  color: var(--ink);
   font-weight: 700;
 }
 .btn-primary:hover {
-  background: linear-gradient(180deg, var(--copper-hi) 0%, var(--copper-hi) 55%, var(--brass-b) 100%);
+  background: var(--patch-hand);
   border: 0;
 }
 
@@ -526,7 +498,7 @@ textarea { max-width: 100%; }
    the only green outside the creature, the link value and the organ slots.
    `is-glow` is held for the length of the alive sequence by creature.js. */
 .creature.is-glow ~ .stage-foot #btn-alive {
-  box-shadow: 0 0 0 1px rgba(124, 255, 107, .35), 0 0 20px var(--alive-dim);
+  box-shadow: 0 0 0 3px var(--alive-dim);
 }
 
 .btn-ghost { background: transparent; border-color: var(--line); color: var(--muted); }
@@ -536,13 +508,13 @@ textarea { max-width: 100%; }
 
 /* ---------- plates ---------- */
 
-/* A specimen plate: brass frame, four rivets, a stitched seam under the title. */
+/* A patch: see the Patchwork block below. */
 .panel {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background-color: var(--panel);
-  background-image: var(--rivets), var(--plate-ground);
-  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .05), 0 10px 28px rgba(0, 0, 0, .4);
+  background-image: none;
+  box-shadow: var(--shadow-patch);
   padding: 16px;
   min-width: 0;
 }
@@ -601,11 +573,11 @@ textarea { max-width: 100%; }
 }
 .limb-empty {
   font-family: var(--sans); font-size: 13px; color: var(--muted);
-  padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px;
+  padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
 }
 .limb-row {
   display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
-  padding: 4px 6px 4px 10px; border: 1px solid var(--line); border-radius: 7px;
+  padding: 4px 6px 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: var(--panel-hi);
   font-family: var(--mono); font-size: 11px;
   min-width: 0;
@@ -617,7 +589,7 @@ textarea { max-width: 100%; }
 .limb-kill {
   background: none; border: 1px solid transparent; color: var(--muted); cursor: pointer;
   font-family: var(--mono); font-size: 14px; padding: 0;
-  min-width: 44px; min-height: 44px; border-radius: 6px;
+  min-width: 44px; min-height: 44px; border-radius: var(--radius-sm);
   display: inline-flex; align-items: center; justify-content: center;
   flex: none;
 }
@@ -633,7 +605,7 @@ textarea { max-width: 100%; }
   display: flex; align-items: center;
 }
 .rtc > summary::-webkit-details-marker, .builder > summary::-webkit-details-marker { display: none; }
-.rtc > summary::before, .builder > summary::before { content: "+ "; color: var(--copper-hi); }
+.rtc > summary::before, .builder > summary::before { content: "+ "; color: var(--warn); }
 .rtc[open] > summary::before, .builder[open] > summary::before { content: "\2212 "; }
 
 .rtc-block { margin: 10px 0 14px; display: grid; gap: 7px; min-width: 0; }
@@ -646,14 +618,14 @@ textarea { max-width: 100%; }
   width: 100%; box-sizing: border-box; resize: vertical;
   font-family: var(--mono); font-size: 11px; line-height: 1.5;
   color: var(--ink); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 7px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
   padding: 9px;
   overflow-wrap: anywhere; word-break: break-word;
 }
 .code:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 1px; }
 .code[aria-invalid="true"] {
   border-color: var(--bad);
-  box-shadow: inset 0 0 0 1px rgba(168, 67, 58, .28);
+  box-shadow: inset 0 0 0 1px var(--bad-dim);
 }
 
 .rtc-status {
@@ -677,41 +649,41 @@ textarea { max-width: 100%; }
   width: 100%; box-sizing: border-box; min-height: 66px; resize: vertical;
   font-family: var(--mono); font-size: 12px;
   color: var(--ink); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 7px; padding: 9px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px;
   overflow-wrap: anywhere;
 }
 .hand-input:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 1px; }
 
 .hand-buffer {
   font-family: var(--mono); font-size: 11px; color: var(--ink);
-  background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
   padding: 8px; max-height: 130px; overflow: auto; white-space: pre-wrap;
   overflow-wrap: anywhere; word-break: break-word;
 }
 .hand-buffer.empty { color: var(--muted); font-style: italic; }
-.hand-buffer.flagged { border-color: var(--copper-hi); box-shadow: inset 0 0 0 1px rgba(214, 146, 79, .2); }
+.hand-buffer.flagged { border-color: var(--copper-hi); box-shadow: inset 0 0 0 1px var(--warn-dim); }
 
 .drop {
-  border: 1px solid var(--line-2); border-radius: 8px;
+  border: 1px solid var(--line-2); border-radius: var(--radius-sm);
   padding: 16px 10px; text-align: center; cursor: pointer;
   font-family: var(--sans); font-size: 13px; color: var(--muted);
-  background: rgba(184, 115, 51, .04);
+  background: var(--white-soft);
   transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
   min-height: 44px;
 }
 .drop:hover, .drop:focus-visible { border-color: var(--copper-hi); color: var(--ink); }
-.drop.hot { border-color: var(--copper-hi); color: var(--ink); background: rgba(184, 115, 51, .12); }
+.drop.hot { border-color: var(--copper-hi); color: var(--ink); background: var(--surface); }
 
 .transfers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
 .transfer {
-  border: 1px solid var(--line); border-radius: 7px; background: var(--panel-hi);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-hi);
   padding: 8px 9px; font-family: var(--mono); font-size: 10.5px;
   display: grid; gap: 5px; min-width: 0;
 }
 .transfer-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .transfer-kind {
   font-size: 9px; letter-spacing: .12em; color: var(--muted);
-  border: 1px solid var(--line); border-radius: 3px; padding: 0 4px;
+  border: 1px solid var(--line); border-radius: var(--radius-xs); padding: 0 4px;
 }
 .transfer-name {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -719,10 +691,10 @@ textarea { max-width: 100%; }
 }
 .transfer-state { font-size: 9.5px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
 .transfer-state.ok { color: var(--ink); }
-.transfer-state.warn { color: var(--copper-hi); }
+.transfer-state.warn { color: var(--warn); }
 .transfer-state.bad { color: var(--bad-ink); }
 
-.bar-track { height: 3px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+.bar-track { height: 3px; background: var(--bg); border-radius: var(--radius-xs); overflow: hidden; }
 .bar-fill { height: 100%; width: 0%; background: var(--copper-hi); transition: width 160ms linear; }
 .bar-fill.warn { background: var(--copper); }
 .bar-fill.bad { background: var(--bad); }
@@ -733,7 +705,7 @@ textarea { max-width: 100%; }
 
 .hand-empty {
   font-family: var(--sans); font-size: 13px; color: var(--muted);
-  padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px;
+  padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
 }
 
 /* ---------- reflexes ---------- */
@@ -743,7 +715,7 @@ textarea { max-width: 100%; }
 .rule {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center; gap: 9px;
-  padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px;
+  padding: 8px 9px; border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: var(--panel-hi);
 }
 .rule-text { min-width: 0; }
@@ -764,7 +736,7 @@ textarea { max-width: 100%; }
 }
 .switch::before {
   content: ""; position: absolute; left: 6px; top: 13px;
-  width: 32px; height: 18px; border-radius: 9px;
+  width: 32px; height: 18px; border-radius: var(--radius-pill);
   background: var(--bg); border: 1px solid var(--line-2);
   transition: background 140ms ease, border-color 140ms ease;
 }
@@ -776,7 +748,7 @@ textarea { max-width: 100%; }
 }
 .switch:checked::before { background: var(--copper-lo); border-color: var(--copper); }
 .switch:checked::after { transform: translateX(14px); background: var(--copper-hi); }
-.switch:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 0; border-radius: 8px; }
+.switch:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 0; border-radius: var(--radius-sm); }
 
 .rule-fire {
   font-family: var(--mono); font-size: 9.5px; color: var(--muted);
@@ -798,7 +770,7 @@ textarea { max-width: 100%; }
   width: 100%; box-sizing: border-box;
   font-family: var(--mono); font-size: 12px;
   color: var(--ink); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 6px; padding: 9px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px;
   min-height: 44px;
 }
 .input:focus-visible, .range:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 1px; }
@@ -818,14 +790,14 @@ textarea { max-width: 100%; }
 }
 .log-row {
   display: flex; gap: 8px; padding: 3px 0;
-  border-bottom: 1px solid rgba(184, 115, 51, .16);
+  border-bottom: 1px solid var(--line);
   min-width: 0;
 }
 .log-time { color: var(--muted); flex: none; font-size: 10px; padding-top: 1px; }
 .log-text { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
 .log-row.sys .log-text { color: var(--muted); }
 .log-row.ok .log-text { color: var(--ink); }
-.log-row.warn .log-text { color: var(--copper-hi); }
+.log-row.warn .log-text { color: var(--warn); }
 .log-row.bad .log-text { color: var(--bad-ink); }
 
 /* ---------- demo limb ---------- */
@@ -837,7 +809,7 @@ textarea { max-width: 100%; }
   position: fixed; inset: 0; z-index: 60;
   display: grid; place-items: center;
   padding: 18px;
-  background: rgba(6, 9, 7, .78);
+  background: var(--scrim);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   overflow: auto;
@@ -855,8 +827,8 @@ textarea { max-width: 100%; }
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--rivets), var(--plate-ground);
-  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .05), 0 30px 80px rgba(0, 0, 0, .82);
+  background: var(--surface);
+  box-shadow: 0 24px 60px var(--shadow-ink);
   padding: 16px;
   animation: demoRise 200ms cubic-bezier(.34,1.3,.5,1);
   min-width: 0;
@@ -917,8 +889,8 @@ textarea { max-width: 100%; }
 .limb-cam-toggle {
   position: absolute; inset: auto 10px 10px auto;
   font-family: var(--sans); font-size: 12px; letter-spacing: .1em;
-  background: rgba(11, 15, 12, .86); color: var(--ink);
-  border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px;
+  background: var(--ink); color: var(--surface);
+  border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 8px 10px;
   cursor: pointer; min-height: 44px;
 }
 
@@ -928,7 +900,7 @@ textarea { max-width: 100%; }
 }
 
 .meter {
-  height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden;
+  height: 4px; background: var(--bg); border-radius: var(--radius-xs); overflow: hidden;
 }
 .meter-fill { height: 100%; width: 0%; background: var(--copper-hi); transition: width 90ms linear; }
 
@@ -940,7 +912,7 @@ textarea { max-width: 100%; }
 
 .pad {
   aspect-ratio: 1 / 1; border: 1px solid var(--line); border-radius: var(--radius);
-  background: radial-gradient(circle at 50% 50%, rgba(184, 115, 51, .08), transparent 70%);
+  background: radial-gradient(circle at 50% 50%, var(--white-soft), transparent 70%);
   position: relative; touch-action: none; cursor: crosshair;
 }
 .pad-dot {
@@ -962,7 +934,7 @@ textarea { max-width: 100%; }
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  background: var(--flash);
+  background: var(--ping-flash);
   animation: pingFade 300ms ease-out forwards;
 }
 
@@ -976,7 +948,7 @@ textarea { max-width: 100%; }
   z-index: 5;
   border-radius: inherit;
   pointer-events: none;
-  background: var(--flash);
+  background: var(--ping-flash);
   animation: pingFade 300ms ease-out forwards;
 }
 
@@ -990,7 +962,7 @@ textarea { max-width: 100%; }
   .is-ping::after, .demo-card.is-ping::after {
     animation: none !important;
     background: transparent;
-    box-shadow: inset 0 0 0 4px var(--copper-hi);
+    box-shadow: inset 0 0 0 4px var(--ink);
     opacity: 1;
   }
 }
@@ -1003,8 +975,8 @@ textarea { max-width: 100%; }
 .link-plate {
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
-  background: var(--rivets), var(--plate-ground);
-  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .05), 0 10px 28px rgba(0, 0, 0, .4);
+  background: var(--surface);
+  box-shadow: var(--shadow-patch);
   padding: 14px;
   display: grid;
   gap: 8px;
@@ -1015,7 +987,7 @@ textarea { max-width: 100%; }
   letter-spacing: .1em; color: var(--ink);
 }
 .link-plate-host {
-  margin: 0; font-family: var(--mono); font-size: 13px; color: var(--copper-hi);
+  margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink);
   overflow-wrap: anywhere;
 }
 .link-plate .btn { min-height: 44px; }
@@ -1025,7 +997,7 @@ textarea { max-width: 100%; }
 .noscript {
   max-width: 520px; margin: 12vh auto; padding: 24px;
   border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--rivets), var(--plate-ground);
+  background: var(--surface);
   font-family: var(--sans); font-size: 14px; color: var(--muted);
 }
 .noscript h1 {
@@ -1042,9 +1014,6 @@ textarea { max-width: 100%; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  /* the lamp keeps its light and loses its flicker */
-  .stage::before { animation: none !important; opacity: .92; }
-
   /* The creature keeps every state and loses all motion. The strike becomes a
      single lit arc, the awake body a single static glow: the operator still sees
      that something happened, which is the information the animation carried. */
@@ -1063,7 +1032,7 @@ textarea { max-width: 100%; }
 .hand-buffer::-webkit-scrollbar, .code::-webkit-scrollbar { width: 8px; height: 8px; }
 .log::-webkit-scrollbar-thumb, .demo-root::-webkit-scrollbar-thumb,
 .hand-buffer::-webkit-scrollbar-thumb, .code::-webkit-scrollbar-thumb {
-  background: var(--copper-lo); border-radius: 4px;
+  background: var(--copper-lo); border-radius: var(--radius-xs);
 }
 
 /* ---------- limb pairing plate ----------
@@ -1073,8 +1042,8 @@ textarea { max-width: 100%; }
 .pair {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--rivets), var(--plate-ground);
-  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .05), 0 10px 28px rgba(0, 0, 0, .4);
+  background: var(--surface);
+  box-shadow: var(--shadow-patch);
   padding: 14px;
   display: grid;
   gap: 10px;
@@ -1149,7 +1118,7 @@ textarea { max-width: 100%; }
   color: var(--ink);
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   padding: 0 4px;
 }
 
@@ -1198,9 +1167,9 @@ textarea { max-width: 100%; }
 }
 
 .qr-mount {
-  background: var(--ink);
+  background: var(--surface);
   border: 1px solid var(--line-2);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   padding: 6px;
   width: min(100%, 360px);
   line-height: 0;              /* an inline SVG leaves a baseline gap otherwise */
@@ -1256,8 +1225,8 @@ textarea { max-width: 100%; }
 .qr-dialog {
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
-  background: var(--rivets), var(--plate-ground);
-  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .05), 0 30px 80px rgba(0, 0, 0, .82);
+  background: var(--surface);
+  box-shadow: 0 24px 60px var(--shadow-ink);
   padding: 12px;
   max-width: 96vw;
   max-height: 96vh;
@@ -1280,7 +1249,7 @@ textarea { max-width: 100%; }
 }
 
 .qr-dialog::backdrop {
-  background: rgba(6, 9, 7, .88);
+  background: var(--scrim);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -1316,8 +1285,8 @@ textarea { max-width: 100%; }
   width: var(--qr-d);
   height: var(--qr-d);
   padding: calc(var(--qr-d) * var(--qr-quiet, 0.08));
-  background: var(--ink);
-  border-radius: 7px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
   line-height: 0;
 }
 
@@ -1359,7 +1328,7 @@ textarea { max-width: 100%; }
   font-family: var(--sans);
   font-size: 12px;
   letter-spacing: .12em;
-  color: var(--copper-hi);
+  color: var(--ink);
   text-decoration: none;
   border-bottom: 1px solid var(--line);
 }
@@ -1376,9 +1345,9 @@ textarea { max-width: 100%; }
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: var(--bg-lo);
+  background: var(--ink);
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   object-fit: cover;
   /* The preview is a mirror, because a person lining up a code in front of a
      camera expects a mirror. The decoder reads the video, not the CSS. */
@@ -1423,7 +1392,7 @@ textarea { max-width: 100%; }
    only ever "it talked to us and stopped", grey is "nothing has ever attached".
    These follow .stat-value so the state wins on equal specificity. */
 .is-waiting { color: var(--muted); }
-.is-live { color: var(--alive); }
+.is-live { color: var(--alive-ink); }
 .is-lost { color: var(--bad-ink); }
 
 /* ---------- icon button ----------
@@ -1438,7 +1407,7 @@ textarea { max-width: 100%; }
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--panel-hi);
   color: var(--ink);
   font: 600 12px/1 var(--sans);
