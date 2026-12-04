@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">发送剪贴板</string>
+    <string name="send_label">发送剪贴板到 Mac</string>
+
+    <!-- 音视频转文字 -->
+    <string name="transcribe_label">转文字</string>
+    <string name="transcribe_title">音视频转文字</string>
+    <string name="transcribe_back">返回</string>
+    <string name="transcribe_pick">选择音频/视频</string>
+    <string name="transcribe_none">还没有转写结果</string>
+    <string name="transcribe_copy">复制全文</string>
+    <string name="transcribe_share">分享文本</string>
+    <string name="transcribe_mac">发到 Mac</string>
+    <string name="transcribe_cancel">取消</string>
+    <string name="transcribe_retry">重试失败段</string>
+    <string name="transcribe_not_configured">未配置转写服务</string>
+    <string name="transcribe_open_settings">打开转写设置</string>
+    <string name="transcribe_progress_decoded">已解码 %1$s / %2$s · 已转写 %3$d/%4$d</string>
+    <string name="transcribe_progress_record">已转写 %1$d/%2$d · 共 %3$s</string>
+    <string name="transcribe_confirm_title">开始转写？</string>
+    <string name="transcribe_confirm_file">文件：%1$s</string>
+    <string name="transcribe_confirm_size">大小：%1$s</string>
+    <string name="transcribe_confirm_duration">时长：%1$s</string>
+    <string name="transcribe_confirm_dest">去向：%1$s</string>
+    <string name="transcribe_confirm_unknown">未知</string>
+    <string name="transcribe_confirm_start">开始转写</string>
+    <string name="transcribe_dest_relay">经 Mac 转发到云端转写（Groq）</string>
+    <string name="transcribe_dest_direct">发送到 %1$s 转写</string>
+    <string name="transcribe_dest_chat">发送到 %1$s 转写（chat-audio）</string>
+    <string name="transcribe_rate_limited">服务限流，%1$d 秒后继续</string>
+    <string name="transcribe_source_unreadable">原文件已不可读，请重新分享后重试</string>
+    <string name="transcribe_retry_mismatch">原文件与上次不一致，请重新分享后重试</string>
+    <string name="transcribe_probing">正在读取文件…</string>
+    <string name="transcribe_source_unsupported">仅支持系统文件选择器分享的音视频文件</string>
+    <string name="transcribe_running">正在转写…</string>
+    <string name="transcribe_done">转写完成</string>
+    <string name="transcribe_partial">部分完成：失败时间段 %1$s</string>
+    <string name="transcribe_failed">转写失败</string>
+    <string name="transcribe_cancelled">已取消</string>
+    <string name="transcribe_interrupted">上次运行已中断</string>
+    <string name="transcribe_copied">已复制全文</string>
+    <string name="transcribe_mac_sent">已发送到 Mac</string>
+    <string name="transcribe_mac_failed">发送到 Mac 失败：%1$s</string>
+    <string name="transcribe_empty_text">还没有文字</string>
+    <string name="transcribe_error">失败：%1$s</string>
+    <string name="transcribe_audio">音频</string>
+    <string name="transcribe_text_section">转写文本</string>
+    <string name="transcribe_recent_section">最近结果</string>
+</resources>

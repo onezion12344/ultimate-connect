@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Content-aware screen time: app-switch events only. Window content is NOT
+     retrieved; screenshots are the content source and takeScreenshot() fails
+     closed on protected windows. No text-change/keystroke events. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
+    android:notificationTimeout="250"
+    android:description="@string/screentime_accessibility_description"
+    android:summary="@string/screentime_accessibility_summary" />
