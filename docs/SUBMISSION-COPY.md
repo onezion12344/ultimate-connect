@@ -128,7 +128,7 @@ route a message can take is the WebRTC channel built from two carried codes.
   DeepSeek V4.1 Flash through a local model gateway, one task brief per session. The
   owner's orchestration prepared the briefs, ran the two headless-Chrome suites outside
   Kiro's shell sandbox (which blocks network, even localhost) and reviewed the screenshots.
-  Kiro wrote the specs, the code, the tests and the docs.
+  Kiro wrote the specs and almost all of the code, tests and docs. A handful of commits came from the orchestrator instead (merges, the pairing harness's permission fix, the README screenshots, and committing one Kiro diff whose session hit its time budget), and `DEVLOG.md` labels each one.
 
 ---
 
