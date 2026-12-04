@@ -115,6 +115,17 @@
             </intent-filter>
         </service>
 
+        <!-- Read-only notification feed. Inert unless the user grants Notification
+             access AND turns the in-app switch on (Config.notifFeedOn). -->
+        <service
+            android:name=".NotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name=".ClipProvider"
             android:authorities="ai.onezion.phoneclip.files"

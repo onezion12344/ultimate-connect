@@ -367,6 +367,15 @@ final class Config {
         prefs(c).edit().putBoolean("mcpOn", on).apply();
     }
 
+    // ---- notification feed (off by default) ----------------------------------
+    static boolean notifFeedOn(Context c) {
+        return prefs(c).getBoolean("notifFeedOn", false);
+    }
+
+    static void setNotifFeedOn(Context c, boolean on) {
+        prefs(c).edit().putBoolean("notifFeedOn", on).apply();
+    }
+
     private static ApiToken.Store apiTokenStore(Context c) {
         return new ApiToken.Store() {
             @Override public String read() {
