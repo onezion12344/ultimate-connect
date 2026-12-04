@@ -124,9 +124,7 @@ route a message can take is the WebRTC channel built from two carried codes.
   `.kiro/agents/lab-reviewer.md`: a read-only reviewer that checks a diff for
   accessibility, protocol safety and test coverage, and writes nothing.
 - **Property-based tests** — `tests/protocol.pbt.test.mjs`.
-- **This final round** ran as Kiro CLI sessions, headless with `--no-interactive`, on
-  DeepSeek V4.1 Flash through a local model gateway, one task brief per session. The
-  owner's orchestration prepared the briefs, ran the two headless-Chrome suites outside
+- **This final round** ran as Kiro CLI sessions, headless with `--no-interactive`, on DeepSeek V4.1 Flash and, for the Patchwork redesign and the notification feed, Claude Sonnet 5.5, both through a local model gateway, one task brief per session. An orchestrating agent outside Kiro prepared the briefs, ran the two headless-Chrome suites outside
   Kiro's shell sandbox (which blocks network, even localhost) and reviewed the screenshots.
   Kiro wrote the specs and almost all of the code, tests and docs. A handful of commits came from the orchestrator instead (merges, the pairing harness's permission fix, the README screenshots, and committing one Kiro diff whose session hit its time budget), and `DEVLOG.md` labels each one.
 
@@ -243,3 +241,5 @@ The web body (`index.html`, `app.js`, `styles.css`, `js/`, `tests/`, `tools/` an
 `.kiro/` record) is the Kiro build. Judges should read the web body as the Kiro build and
 `native/` as the chimera's second half: the body the two devices carried before this
 project stitched them into one.
+
+`native/android` also adapts one open-source file: the notification listener from Phone-MCP (https://github.com/Mirochill/Phone-MCP, MIT, Copyright (c) 2026 Mirochill), made read-only and filtered so verification codes never leave the phone. The licence and the list of adapted files are in `native/android/THIRD_PARTY_NOTICES.md`.
