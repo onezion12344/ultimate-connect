@@ -302,7 +302,7 @@ code {
 .story-hero .creature .slot text { fill: var(--ink); font-weight: 700; }
 
 /* the aura glows lilac, not green: green is kept for the pupils and the arcs */
-#s-glow stop { stop-color: var(--patch-eye); }
+#s-glow stop { stop-color: var(--patch-eye); stop-opacity: .55; }
 #s-glow stop:last-child { stop-opacity: 0; }
 
 /* ---------- the connect moment ----------
@@ -566,17 +566,17 @@ body.story .panel-title::after { display: none; }
 
 .organ { display: grid; align-content: start; gap: 0; padding: 22px 22px 24px; }
 
-/* Each organ is sewn from its own cloth. The stitch on a coloured patch is the
-   white thread; Demo Limb is the white patch, so it keeps the quiet stitch. */
+/* Each organ is sewn from its own cloth, with the white thread. Demo Limb is
+   not one of the six organs, so it takes the ground colour: a white patch on the
+   white section would have no edge. */
 body.story .organ--hand     { background-color: var(--patch-hand); }
 body.story .organ--eye      { background-color: var(--patch-eye); }
 body.story .organ--voice    { background-color: var(--patch-voice); }
 body.story .organ--nerve    { background-color: var(--patch-nerve); }
 body.story .organ--ping     { background-color: var(--patch-ping); }
 body.story .organ--reflexes { background-color: var(--patch-reflexes); }
-body.story .organ--link     { background-color: var(--patch-link); }
+body.story .organ--demo     { background-color: var(--ground); }
 body.story .organ::after { border-color: var(--thread); }
-body.story .organ--link::after { border-color: var(--thread-on-white); }
 
 /* Body copy on coloured cloth is ink, not --ink-2: the lighter ink drops under
    4.5:1 on the sun and rose patches. */
