@@ -923,10 +923,55 @@
         self.note("pairing: answer code ready", "ok");
         self.showAnswerQr(result.code, ui);
 
-        return withTimeout(result.channelReady, 25000,
-          "The answer did not connect. Both devices must be on the same Wi-Fi. " +
-          "If either one runs a VPN, pause it, or allow the camera once with EYE " +
-          "so the browser uses the Wi-Fi address. Then paste it again on the computer.")
+        /* Carrying the answer back is a human step: copy it here, walk to the
+           computer, paste it there. Twenty-five seconds was shorter than that walk,
+           so the phone stopped listening while the person was still crossing the
+           room — the computer said "Paired" to nobody, and the limb never joined.
+           The phone now says it is still waiting and keeps listening; only after
+           five minutes does it say the link failed, and even then it stays armed,
+           because an answer pasted late is still a good answer. */
+        return new Promise(function (resolve) {
+          var settled = false;
+          var stillTimer = null;
+          var giveUpTimer = null;
+
+          function clearTimers() {
+            if (stillTimer) { global.clearTimeout(stillTimer); stillTimer = null; }
+            if (giveUpTimer) { global.clearTimeout(giveUpTimer); giveUpTimer = null; }
+          }
+
+          stillTimer = global.setTimeout(function () {
+            stillTimer = null;
+            if (settled) return;
+            // Not an error: the operator is mid-carry. So no "bad" class, and the
+            // ACCEPT ANSWER instruction names the step that is actually missing.
+            ui.status.textContent = "Still waiting for the computer. Paste the answer there " +
+              "and press ACCEPT ANSWER.";
+            ui.status.className = "rtc-status";
+          }, 25000);
+
+          giveUpTimer = global.setTimeout(function () {
+            giveUpTimer = null;
+            if (settled) return;
+            // The commonest cause is two devices that cannot see each other, and on
+            // a phone behind a VPN the fix is a control this page actually has.
+            // The listener below stays armed: a late paste still pairs.
+            ui.status.textContent = "The answer did not connect. Both devices must be on the same " +
+              "Wi-Fi. If either one runs a VPN, press VPN ON? ALLOW CAMERA FIRST on that device, " +
+              "or pause the VPN. Then paste the answer again on the computer.";
+            ui.status.className = "rtc-status bad";
+            self.note("pairing: no channel after five minutes", "warn");
+          }, 300000);
+
+          Promise.resolve(result.channelReady).then(function (channel) {
+            if (settled) return;       // one channel, one attach
+            settled = true;
+            clearTimers();
+            ui.status.textContent = "Answer received. Opening the link\u2026";
+            ui.status.className = "rtc-status";
+            resolve(channel);
+          });
+        })
           .then(function (channel) {
             return UC.rtc.whenOpen(channel, 25000);
           }).then(function (channel) {
@@ -1126,33 +1171,6 @@
     if (!target || !target.addEventListener) return function () {};
     target.addEventListener(type, handler);
     return function () { target.removeEventListener(type, handler); };
-  }
-
-  /**
-   * A promise that rejects instead of hanging. ICE can fail in ways that never
-   * settle ondatachannel, and a phone showing "pairing..." forever is worse than
-   * an honest error with a retry path.
-   */
-  function withTimeout(promise, ms, message) {
-    return new Promise(function (resolve, reject) {
-      var settled = false;
-      var timer = global.setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        reject(new Error(message || "timed out"));
-      }, ms);
-      Promise.resolve(promise).then(function (value) {
-        if (settled) return;
-        settled = true;
-        global.clearTimeout(timer);
-        resolve(value);
-      }, function (err) {
-        if (settled) return;
-        settled = true;
-        global.clearTimeout(timer);
-        reject(err);
-      });
-    });
   }
 
   LimbApp.prototype.stop = function () {
