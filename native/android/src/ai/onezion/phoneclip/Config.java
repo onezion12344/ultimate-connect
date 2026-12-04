@@ -272,6 +272,42 @@ final class Config {
         return t;
     }
 
+    // ---- read-only MCP / API -------------------------------------------------
+    static boolean mcpOn(Context c) {
+        return prefs(c).getBoolean("mcpOn", false);
+    }
+
+    static void setMcpOn(Context c, boolean on) {
+        prefs(c).edit().putBoolean("mcpOn", on).apply();
+    }
+
+    private static ApiToken.Store apiTokenStore(Context c) {
+        return new ApiToken.Store() {
+            @Override public String read() {
+                return prefs(c).getString("apiToken", "");
+            }
+
+            @Override public boolean write(String value) {
+                // commit(), not apply(): rotation must not report success before
+                // the new value is durable.
+                return prefs(c).edit().putString("apiToken", value).commit();
+            }
+        };
+    }
+
+    /** 32-byte token, generated on first use; never equal to the inference token. */
+    static String apiToken(Context c) {
+        String t = ApiToken.ensure(apiTokenStore(c),
+                prefs(c).getString("inferToken", ""));
+        return t == null ? "" : t;
+    }
+
+    /** Replace the token at once; false means the old token is still the valid one. */
+    static boolean rotateApiToken(Context c) {
+        return ApiToken.rotate(apiTokenStore(c),
+                prefs(c).getString("inferToken", ""));
+    }
+
     private static String clean(String s) {
         return s == null ? "" : s.trim();
     }

@@ -23,7 +23,7 @@ a bottom-tab UI.
 | Voice transcription relay | Share or pick audio/video → "transcribe" | Chunked upload; the Mac relays to the owner's loopback OpenAI-compatible ASR gateway, so the phone holds no provider key |
 | Video / audio compression | Share a video → 720p; share audio → AAC 96 kbps | MediaCodec only, no bundled ffmpeg; the audio track is copied as-is when it is already AAC |
 | On-device model | "Devices" tab → inference service | Gemma 4 E2B via LiteRT-LM, OpenAI-compatible listener on port 8765 |
-| Read-only MCP server | `POST /mcp` on the Mac app | Lets an agent list devices, read presence, search photos, browse the phone and read the clipboard; writes are absent |
+| Read-only MCP server | Plugins tab → "MCP / API (read-only)"; `POST /mcp` on the phone | Runs on the phone inside its own HTTP server on `:8765`, off by default. Seven read-only tools (status, files, photos, transcripts) plus a GET mirror under `/v1/phone/*`; every peer needs the API token, loopback included |
 | Device registry and owner presence | "Devices" tab, menu bar, `/v1/devices`, `/v1/presence` | Every request carries identity and a `busy`/`idle` presence sample; online means a heartbeat within 8 minutes |
 | Controlled shell exec | `POST /v1/sidecar/exec`, or `tools/phone.sh exec` | argv only — never a shell string — run as the shell user through Shizuku, checked against an allowlist on the phone, 30/min. **Off by default** |
 

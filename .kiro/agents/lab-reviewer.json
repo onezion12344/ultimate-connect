@@ -3,9 +3,9 @@
   "description": "Read-only reviewer for a diff in this repository. Checks accessibility (contrast tokens, accessible names, 44 px targets, reduced motion), protocol safety (every new message type validated in js/protocol.js, http(s)-only links, no third-party requests) and test coverage (a unit or property test for new pure logic). Reports findings and a verdict; writes nothing.",
   "prompt": "file://./lab-reviewer.md",
   "tools": [
-    "fs_read",
+    "glob",
     "grep",
-    "glob"
+    "read"
   ],
   "allowedTools": [
     "fs_read",
@@ -14,5 +14,22 @@
   ],
   "resources": [
     "file://.kiro/steering/*.md"
-  ]
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:9e3fe6dd6026606bea7d2c10bfdc7aef63672552fdcd62b31c407e725372eaaf",
+    "source": "sha256:8817cc7bb0adccf929fcf27048303bdfadbeeb67b0e962fbf0fcf60fa2f60f97"
+  }
 }

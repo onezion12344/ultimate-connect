@@ -28,7 +28,9 @@ no STUN, no TURN, no signalling service.
 - **Web body** — this repository's static page: Brain and Limb, WebRTC or
   BroadcastChannel, every organ, nothing to install.
 - **Native body** — `native/`: OneZion Connect, an Android app and a macOS menu-bar app
-  that put a phone photo on the Mac clipboard and move files both ways. Build and
+  that put a phone photo on the Mac clipboard and move files both ways. The phone also
+  runs a read-only MCP server (`POST /mcp` on `:8765`, off by default) that lets an agent
+  read phone status, files, photos and transcripts — never the clipboard. Build and
   capabilities in [`native/README.md`](native/README.md).
 
 ## Built with Kiro
