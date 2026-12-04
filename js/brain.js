@@ -84,6 +84,7 @@
     this.creature = new UC.Creature(this.util.$("creature"));
     this.creature.graft([], this.remembered);
     this.mountHand();
+    this.mountOrganPlates();
     this.renderRules();
     this.renderLimbs();
     this.syncStatBar();
@@ -367,6 +368,100 @@
     this.hand.attachDrain(function () { return self.bus.drain(); });
   };
 
+  /**
+   * mountOrganPlates — the four organ plates that drive one limb each.
+   *
+   * Every button here is a command the protocol already defines, sent to the
+   * limb that owns the organ. Nothing is done locally: a plate that acted in
+   * this tab would prove nothing about the link, which is the whole point of
+   * pressing it. With no live limb the plates are inert and say so.
+   */
+  BrainApp.prototype.mountOrganPlates = function () {
+    var util = this.util;
+    var self = this;
+
+    this.nodes.eyeShot = util.$("eye-shot");
+    this.nodes.eyeSave = util.$("eye-save");
+    this.nodes.voiceText = util.$("voice-text");
+    this.nodes.nerveUrl = util.$("nerve-url");
+
+    this.organButtons = [
+      util.$("btn-eye-snap"),
+      util.$("btn-voice"),
+      util.$("btn-nerve"),
+      util.$("btn-ping-buzz"),
+      util.$("btn-ping-flash")
+    ];
+    this.organHints = [
+      util.$("hint-eye"),
+      util.$("hint-voice"),
+      util.$("hint-nerve"),
+      util.$("hint-ping")
+    ];
+
+    var flash = function () { if (self.creature) self.creature.flash(); };
+
+    util.on(util.$("btn-eye-snap"), "click", function () {
+      self.bus.emit("command:snapshot", {});
+      self.log("sys", "eye: asked the phone for a snapshot");
+      flash();
+    });
+
+    util.on(util.$("btn-voice"), "click", function () {
+      var text = self.nodes.voiceText ? self.nodes.voiceText.value : "";
+      text = typeof text === "string" ? text.slice(0, 400) : "";
+      if (!text) text = "It's alive!";
+      self.bus.emit("command:voice", { kind: "speak", text: text });
+      self.log("sys", "voice: the phone will say \u201c" + text + "\u201d");
+      flash();
+    });
+
+    util.on(util.$("btn-nerve"), "click", function () {
+      var url = self.nodes.nerveUrl ? String(self.nodes.nerveUrl.value || "").trim() : "";
+      if (!self.protocol.isUrl(url)) {
+        self.log("warn", "Use an address that starts with http:// or https://.");
+        return;
+      }
+      self.bus.emit("command:link", { url: url });
+      self.log("sys", "nerve: sent " + url + " to the phone");
+      flash();
+    });
+
+    util.on(util.$("btn-ping-buzz"), "click", function () {
+      self.bus.emit("command:pulse", { pattern: [180, 90, 180, 90, 320] });
+      self.log("sys", "ping: buzz sent to the phone");
+      flash();
+    });
+
+    util.on(util.$("btn-ping-flash"), "click", function () {
+      self.bus.emit("command:ping", {});
+      self.log("sys", "ping: flash sent to the phone");
+      flash();
+    });
+
+    this.refreshOrganPlates();
+  };
+
+  /**
+   * refreshOrganPlates — a plate with no limb behind it is inert and says why.
+   * Called from syncStatBar, which every path that can change the limb set
+   * already runs through.
+   */
+  BrainApp.prototype.refreshOrganPlates = function () {
+    if (!this.organButtons) return;
+    var live = this.organs().length > 0;
+    var i;
+    for (i = 0; i < this.organButtons.length; i++) {
+      var btn = this.organButtons[i];
+      if (!btn) continue;
+      btn.disabled = !live;
+    }
+    for (i = 0; i < this.organHints.length; i++) {
+      if (this.organHints[i]) this.util.show(this.organHints[i], !live);
+    }
+    return live;
+  };
+
   /* ================= limbs ================= */
 
   BrainApp.prototype.attachLimb = function (msg, transport) {
@@ -546,6 +641,10 @@
       this.nodes.linkState.textContent = state;
       this.nodes.linkState.className = cls;
     }
+
+    // Every path that can change the limb set ends here, so the organ plates
+    // learn about it here too rather than from five separate call sites.
+    this.refreshOrganPlates();
   };
 
   /* ================= messages ================= */
@@ -660,6 +759,17 @@
     if (this.nodes.cameraFrame) {
       this.nodes.cameraFrame.src = payload.jpeg;
       this.util.show(this.nodes.cameraView, true);
+    }
+
+    // The same frame, kept on the EYE plate: the still and the way to save it
+    // appear together, because a snapshot you cannot keep is a flash.
+    if (this.nodes.eyeShot) {
+      this.nodes.eyeShot.src = payload.jpeg;
+      this.util.show(this.nodes.eyeShot, true);
+    }
+    if (this.nodes.eyeSave) {
+      this.nodes.eyeSave.href = payload.jpeg;
+      this.util.show(this.nodes.eyeSave, true);
     }
     this.graftAndWake();
     this.evaluate("dark", payload.brightness);
@@ -1572,6 +1682,16 @@
     this.syncStatBar();
     this.telemetry.eye.jpeg = null;
     this.util.show(this.nodes.cameraView, false);
+    // The plate's still came from the same frame, so it goes with it. A body
+    // reset that left a snapshot on screen would be the only surviving claim.
+    if (this.nodes.eyeShot) {
+      this.nodes.eyeShot.removeAttribute("src");
+      this.util.show(this.nodes.eyeShot, false);
+    }
+    if (this.nodes.eyeSave) {
+      this.nodes.eyeSave.setAttribute("href", "#");
+      this.util.show(this.nodes.eyeSave, false);
+    }
     if (this.hand) this.hand.destroy();
     this.mountHand();
     this.reflexState = { lastFired: {}, organCount: 0 };

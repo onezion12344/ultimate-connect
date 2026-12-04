@@ -344,6 +344,51 @@
         <div id="hand-mount" class="hand-mount"></div>
       </article>
 
+      <article class="panel" id="panel-eye">
+        <h2 class="panel-title">EYE</h2>
+        <p class="panel-lede">See through the phone's camera.</p>
+        <button id="btn-eye-snap" class="btn btn-wide" type="button">SNAPSHOT</button>
+        <img id="eye-shot" class="eye-shot" alt="Latest snapshot from the phone" hidden>
+        <p class="eye-save-row">
+          <a id="eye-save" class="link-save" href="#" download="snapshot.jpg" hidden>SAVE IMAGE</a>
+        </p>
+        <p id="hint-eye" class="plate-hint">Attach a phone or press DEMO LIMB first.</p>
+      </article>
+
+      <article class="panel" id="panel-voice">
+        <h2 class="panel-title">VOICE</h2>
+        <p class="panel-lede">Make the phone speak.</p>
+        <label class="field">
+          <span>Words to speak</span>
+          <input id="voice-text" class="input" type="text" value="It's alive!"
+                 autocomplete="off" spellcheck="false">
+        </label>
+        <button id="btn-voice" class="btn btn-wide" type="button">SPEAK ON THE PHONE</button>
+        <p id="hint-voice" class="plate-hint">Attach a phone or press DEMO LIMB first.</p>
+      </article>
+
+      <article class="panel" id="panel-nerve">
+        <h2 class="panel-title">NERVE</h2>
+        <p class="panel-lede">Send a web address to the other body.</p>
+        <label class="field">
+          <span>Web address</span>
+          <input id="nerve-url" class="input" type="url" placeholder="https://"
+                 autocomplete="off" spellcheck="false">
+        </label>
+        <button id="btn-nerve" class="btn btn-wide" type="button">OPEN ON THE PHONE</button>
+        <p id="hint-nerve" class="plate-hint">Attach a phone or press DEMO LIMB first.</p>
+      </article>
+
+      <article class="panel" id="panel-ping">
+        <h2 class="panel-title">PING</h2>
+        <p class="panel-lede">Make the phone buzz and flash, to find it.</p>
+        <div class="btn-row">
+          <button id="btn-ping-buzz" class="btn" type="button">BUZZ</button>
+          <button id="btn-ping-flash" class="btn" type="button">FLASH</button>
+        </div>
+        <p id="hint-ping" class="plate-hint">Attach a phone or press DEMO LIMB first.</p>
+      </article>
+
       <article class="panel" id="panel-reflexes">
         <h2 class="panel-title">REFLEXES</h2>
         <p class="panel-lede">Teach the creature what to do when the phone feels something.</p>

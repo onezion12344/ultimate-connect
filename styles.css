@@ -1155,6 +1155,45 @@ textarea { max-width: 100%; }
   gap: 7px;
 }
 
+/* ---------- organ plates (EYE, VOICE, NERVE, PING) ----------
+   Each plate sends one command to the limb. With no live limb the button is
+   disabled and the hint says so, so an inert control is never silent. */
+
+.plate-hint {
+  margin: 10px 0 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+#panel-voice .field,
+#panel-nerve .field { margin-bottom: 10px; }
+
+.eye-shot {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-hi);
+}
+
+.eye-save-row { margin: 8px 0 0; }
+
+.link-save {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: var(--copper-hi);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.link-save:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 2px; }
+
 /* ---------- camera answer scan ----------
    Reuses .demo-root as its backdrop (same modal reasons), so only the card and
    the preview need rules. */
