@@ -304,6 +304,12 @@
                 </figcaption>
               </figure>
 
+              <!-- Standing back from the screen is how someone actually scans a
+                   code off a laptop, so the same symbol is also offered at
+                   monitor size. Only present while a QR exists, so it is never a
+                   control that cannot do anything. -->
+              <button id="btn-qr-large" class="btn btn-wide" type="button" hidden>SHOW LARGE QR</button>
+
               <div class="btn-row">
                 <button id="btn-rtc-copy-offer" class="btn btn-ghost" type="button">COPY OFFER CODE</button>
                 <button id="btn-rtc-copy-link" class="btn btn-ghost" type="button">COPY PHONE LINK</button>
@@ -444,6 +450,19 @@
        by js/brain.js only when a scan is asked for, so nothing here is a dead
        control on a browser without BarcodeDetector. -->
   <div id="scan-root" class="demo-root scan-root" hidden></div>
+
+  <!-- The same pairing symbol at monitor size. A laptop QR at plate width needs
+       the camera almost against the screen; this one is meant to be scanned from
+       arm's length, so the symbol fills the viewport. Native <dialog>, so Escape
+       closes it without a key handler, focus is trapped by the browser, and the
+       rest of the page is inert while it is open. js/brain.js fills the field. -->
+  <dialog id="qr-dialog" class="qr-dialog" aria-label="Pairing QR code">
+    <div class="qr-dialog-head">
+      <p class="qr-dialog-lede">Scan this with your phone's camera.</p>
+      <button id="btn-qr-close" class="btn btn-ghost" type="button">CLOSE</button>
+    </div>
+    <div id="qr-dialog-field" class="qr-dialog-field"></div>
+  </dialog>
 </div>
 
 <div id="limb-root" class="app app-limb" hidden></div>

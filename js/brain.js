@@ -216,6 +216,10 @@
       });
     });
     util.on(util.$("btn-rtc-copy-link"), "click", function () { self.copyPhoneLink(); });
+
+    /* the monitor-size pairing symbol */
+    util.on(util.$("btn-qr-large"), "click", function () { self.openLargeQr(); });
+    util.on(util.$("btn-qr-close"), "click", function () { self.closeLargeQr(); });
     util.on(util.$("btn-rtc-accept"), "click", function () { self.acceptAnswer(); });
 
     /* rules */
@@ -1303,6 +1307,82 @@
   };
 
   /**
+   * mountLargeQr: put the plate's own symbol in the dialog, or take the offer away.
+   *
+   * It is the same SVG string the plate shows, not a second encoding, so the two
+   * can never disagree about what the camera will read. The quiet zone around it
+   * is four modules, and a module is not a fixed number of pixels — it depends on
+   * how many cells the link needed — so the padding is derived from the symbol's
+   * own viewBox instead of being a guessed length that fits one window size.
+   * The encoder emits `viewBox="0 0 W H"` in cellSize units, so cells = W /
+   * cellSize and four modules is 4 / cells of the symbol box.
+   *
+   * Called with null on every path where the plate QR is not drawn, so SHOW LARGE
+   * QR is only ever present while there is something to show, and the dialog is
+   * closed rather than left holding a stale symbol.
+   */
+  BrainApp.prototype.mountLargeQr = function (svg, cellSize) {
+    var util = this.util;
+    var field = util.$("qr-dialog-field");
+    var button = util.$("btn-qr-large");
+    if (!field || !button) return;
+
+    util.clear(field);
+    if (!svg) {
+      field.style.removeProperty("--qr-quiet");
+      util.show(button, false);
+      this.closeLargeQr();
+      return;
+    }
+
+    try {
+      util.mountSvg(field, svg);
+    } catch (err) {
+      util.clear(field);
+      util.show(button, false);
+      this.closeLargeQr();
+      return;
+    }
+
+    /* A ratio of the square field's own size, worked out so the padding equals
+       four modules of the symbol rather than four "modules" of the padded box.
+       The encoder's viewBox is in cellSize units and already counts its own
+       margin, so `M = W / cellSize` is every module in the drawing including that
+       margin. With `p` the padding, `D` the field and `B = D - 2p` the symbol's
+       rendered width, one module is `cellSize * B / W`, so `p = 4 * cellSize * B
+       / W` solves to `p / D = 4 / (M + 8)` — the ratio below. Writing it the
+       naive way (`4 / M`) would make the quiet zone too wide on a dense symbol
+       and too narrow on a sparse one. */
+    var quiet = "0.08";
+    var box = /viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/.exec(String(svg));
+    var modules = box ? Number(box[1]) / (cellSize || 4) : 0;
+    if (modules > 0) quiet = (4 / (modules + 8)).toFixed(4);
+    field.style.setProperty("--qr-quiet", quiet);
+
+    util.show(button, true);
+  };
+
+  /** openLargeQr: showModal, so Escape, focus trapping and the inert page behind
+      the card are the browser's behaviour rather than three handlers of ours. */
+  BrainApp.prototype.openLargeQr = function () {
+    var dialog = this.util.$("qr-dialog");
+    if (!dialog || !this.phoneLink) return;
+    if (typeof dialog.showModal !== "function") return;
+    if (dialog.open) return;
+    try {
+      dialog.showModal();
+    } catch (err) {
+      return;
+    }
+    this.log("sys", "large pairing QR opened");
+  };
+
+  BrainApp.prototype.closeLargeQr = function () {
+    var dialog = this.util.$("qr-dialog");
+    if (dialog && dialog.open && typeof dialog.close === "function") dialog.close();
+  };
+
+  /**
    * showOfferQr: render the phone link as a QR, or say in one sentence why not.
    *
    * A QR fails in two ways worth naming separately: the encoder is missing (a
@@ -1325,6 +1405,7 @@
     if (!link) {
       caption.textContent = "This page's address could not be read, so there is no QR code. Use COPY OFFER CODE instead.";
       util.show(mount, false);
+      this.mountLargeQr(null);
       return;
     }
 
@@ -1341,6 +1422,7 @@
     if (!svg) {
       caption.textContent = "This code is too long for a QR code. Use COPY instead.";
       util.show(mount, false);
+      this.mountLargeQr(null);
       return;
     }
 
@@ -1351,8 +1433,14 @@
       util.clear(mount);
       util.show(mount, false);
       caption.textContent = "The QR code could not be drawn. Use COPY OFFER CODE instead.";
+      this.mountLargeQr(null);
       return;
     }
+
+    /* The large symbol is the plate's own SVG, copied into the dialog, so the two
+       can never disagree about what the camera will read. Only the framing
+       differs: four modules of quiet zone, computed in mountLargeQr. */
+    this.mountLargeQr(svg);
 
     caption.textContent = "Scan with your phone's camera. It opens the limb and accepts this code.";
     this.log("sys", "phone link QR drawn, " + link.length + " chars");
@@ -1364,6 +1452,10 @@
     var mount = util.$("qr-offer-mount");
     if (mount) util.clear(mount);
     if (figure) util.show(figure, false);
+    /* The large symbol is the same offer, so it goes with it: the button that
+       opens the dialog disappears and an open dialog is closed rather than left
+       showing a code the plate no longer backs. */
+    this.mountLargeQr(null);
     this.phoneLink = null;
   };
 

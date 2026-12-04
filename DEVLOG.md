@@ -212,3 +212,38 @@ node tests/pairing.mjs       28/28 assertions, two isolated profiles, WebRTC onl
 - session ended
 - 2026-12-04 — limb and demo limb answer every organ (Kiro CLI)
 - 2026-12-04 — link chip states, reflex remove buttons, header button, one label style (Kiro CLI)
+- session ended
+
+## Dead-control audit, 2026-12-04
+
+Loop: `grep -o -E 'id="btn-[a-z-]+"' index.html` for the id list, then
+`grep -c "\"<id>\"" js/*.js app.js` summed per id. Hit count per control:
+
+```
+btn-alive            1
+btn-demo             3
+btn-eye-snap         2
+btn-guide            1
+btn-guide-dismiss    1
+btn-nerve            2
+btn-open-limb        1
+btn-ping-buzz        2
+btn-ping-flash       2
+btn-qr-close         1
+btn-qr-large         2
+btn-reset            1
+btn-rtc-accept       2
+btn-rtc-copy-link    1
+btn-rtc-copy-offer   1
+btn-rtc-offer        4
+btn-rtc-scan         1
+btn-voice            2
+```
+
+No id came back with zero hits, so nothing in `index.html` is an unwired control and no
+`disabled` / "(coming soon)" label was needed. The two ids new in this commit —
+`btn-qr-large` and `btn-qr-close` — landed wired in the same change, which is why they
+show 1 and 2 rather than 0.
+
+Fixed: added the monitor-size pairing QR (`SHOW LARGE QR` -> `<dialog id="qr-dialog">`,
+closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair.

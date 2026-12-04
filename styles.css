@@ -1175,7 +1175,8 @@ textarea { max-width: 100%; }
 /* ---------- QR ----------
    Bone light field, lab-dark modules: scanners expect dark-on-light, and a QR is
    one of the few places an inverse palette is the correct answer rather than a
-   style choice. Capped at 280px so it never dominates the plate it sits in. */
+   style choice. Capped at 360px, and never wider than the plate it sits in, so it
+   reads from arm's length without pushing the controls off the panel. */
 
 .qr {
   margin: 4px 0 2px;
@@ -1190,7 +1191,7 @@ textarea { max-width: 100%; }
   border: 1px solid var(--line-2);
   border-radius: 7px;
   padding: 6px;
-  width: min(280px, 100%);
+  width: min(100%, 360px);
   line-height: 0;              /* an inline SVG leaves a baseline gap otherwise */
 }
 
@@ -1209,7 +1210,7 @@ textarea { max-width: 100%; }
   font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
-  max-width: 280px;
+  max-width: 360px;
 }
 
 /* The answer QR on the limb sits under the answer box. An answer code carries a
@@ -1226,6 +1227,88 @@ textarea { max-width: 100%; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 7px;
+}
+
+/* ---------- large pairing QR ----------
+   The plate symbol is capped so it cannot dominate the panel, which means a
+   laptop camera has to be almost against the glass. Standing back is how someone
+   actually scans, so the same symbol is offered at viewport size in a native
+   <dialog>: Escape, focus trapping and inertness behind the card are the
+   browser's job, not a hand-rolled overlay's.
+
+   The bone field is --ink. The padding around the symbol is four modules,
+   computed in mountLargeQr from the symbol's viewBox so it is four modules of the
+   *rendered* symbol rather than a fixed length that only matches at one window
+   size. The encoder's own margin stays inside the SVG, so the drawing is
+   unchanged and the added bone is the padding. */
+
+.qr-dialog {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--rivets), var(--plate-ground);
+  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .05), 0 30px 80px rgba(0, 0, 0, .82);
+  padding: 12px;
+  max-width: 96vw;
+  max-height: 96vh;
+  /* The symbol is a full 92vh tall on a short window, so the head above it can
+     push the card past the viewport. Scroll rather than clip: CLOSE sits at the
+     top of the card, so the way out is never scrolled away. */
+  overflow: auto;
+  color: var(--ink);
+}
+
+/* Only layout the dialog while it is open: an author `display` rule would
+   otherwise beat the user agent's `dialog:not([open]) { display: none }` and
+   leave an empty card on the page. No fixed row template — the field must be
+   allowed to be as tall as it is (92vh) rather than be squeezed into a fraction
+   of the card. */
+.qr-dialog[open] {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.qr-dialog::backdrop {
+  background: rgba(6, 9, 7, .88);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.qr-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.qr-dialog-lede {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* The symbol box: exactly the stated min(92vw, 92vh), square. `box-sizing:
+   border-box` is global here, so the box is that size and the padding is taken
+   out of it: the symbol renders at D - 2p and the bone ground fills the rest.
+
+   `--qr-quiet` is written by mountLargeQr from the symbol's own viewBox, and the
+   ratio is solved for this exact model — see the comment there. */
+.qr-dialog-field {
+  width: min(92vw, 92vh);
+  height: min(92vw, 92vh);
+  padding: calc(min(92vw, 92vh) * var(--qr-quiet, 0.08));
+  background: var(--ink);
+  border-radius: 7px;
+  line-height: 0;
+}
+
+.qr-dialog-field svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ---------- organ plates (EYE, VOICE, NERVE, PING) ----------
