@@ -588,6 +588,36 @@ textarea { max-width: 100%; }
   box-shadow: 0 0 0 4px var(--alive-dim);
 }
 
+/* IT'S ALIVE is the signature control: an ink pill with sun-yellow text, ringed
+   in sun-yellow, and a slow pulse that says "press me". DEMO LIMB stays the plain
+   ink pill and RESET BODY the white soft one. */
+#btn-alive {
+  min-height: 52px;
+  padding: 0 28px;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--patch-hand);
+  outline: 3px solid var(--patch-hand);
+  outline-offset: 3px;
+  animation: alivePulse 2.4s ease-out infinite;
+}
+#btn-alive:hover { background: var(--ink); border-color: var(--ink); box-shadow: none; }
+/* The sun ring is the resting outline; a keyboard ring has to read as a change. */
+#btn-alive:focus-visible { outline-color: var(--ink); }
+
+@keyframes alivePulse {
+  0%   { box-shadow: 0 0 0 0 var(--patch-hand); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #btn-alive { animation: none; }
+}
+
 .btn-ghost { background: var(--white-soft); border-color: var(--thread-on-white); color: var(--ink); }
 .btn-ghost:hover { background: var(--surface); border-color: var(--ink); color: var(--ink); }
 .btn-ghost[disabled]:hover { background: var(--white-soft); border-color: var(--thread-on-white); }
