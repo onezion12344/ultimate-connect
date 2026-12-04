@@ -188,7 +188,12 @@
     if (!isNum(message.ts)) return fail("bad ts");
     if (message.id !== undefined && !isId(message.id)) return fail("bad id");
 
-    var spec = TYPES[message.type];
+    // Own keys only: TYPES is an object literal, so `TYPES["constructor"]` and
+    // `TYPES["__proto__"]` resolve to members of Object.prototype and would let an
+    // unregistered type through the registry check with no payload rules at all.
+    var spec = Object.prototype.hasOwnProperty.call(TYPES, message.type)
+      ? TYPES[message.type]
+      : null;
     if (!spec) return fail("unknown type " + String(message.type).slice(0, 40));
 
     var payload = message.payload;

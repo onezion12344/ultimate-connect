@@ -119,15 +119,18 @@
 
   /**
    * decodeCode(text) -> {ok:true, payload} | {ok:false, reason}
-   * Whitespace, line breaks and a stray prefix are tolerated because people paste
-   * from chat apps that re-wrap text.
+   * Whitespace and line breaks are tolerated because people paste from chat apps
+   * that re-wrap text. The `UC1.` prefix is not optional: it is the only thing
+   * that distinguishes a pairing code from any other blob of base64 the page might
+   * be handed, so a code without it is refused rather than guessed at.
    */
   function decodeCode(text) {
     if (typeof text !== "string") return { ok: false, reason: "empty code" };
     var clean = text.replace(/\s+/g, "").trim();
     if (!clean) return { ok: false, reason: "empty code" };
     if (clean.length > MAX_CODE) return { ok: false, reason: "code too long" };
-    if (clean.indexOf(CODE_PREFIX) === 0) clean = clean.slice(CODE_PREFIX.length);
+    if (clean.indexOf(CODE_PREFIX) !== 0) return { ok: false, reason: "not a pairing code" };
+    clean = clean.slice(CODE_PREFIX.length);
 
     var json;
     try {
