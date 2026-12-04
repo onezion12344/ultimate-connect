@@ -757,7 +757,7 @@
     answerQr.hidden = true;
     var answerQrMount = util.el("div", "qr-mount");
     var answerQrCaption = util.el("figcaption", "qr-caption",
-      "Or hold this up to the computer's camera");
+      "Hold this up to the computer's camera. If it cannot read it, press COPY ANSWER and paste it there.");
     answerQr.appendChild(answerQrMount);
     answerQr.appendChild(answerQrCaption);
     answerRow.appendChild(answerQr);
@@ -1010,7 +1010,7 @@
     }
     util.show(ui.answerQrMount, true);
     util.mountSvg(ui.answerQrMount, svg);
-    ui.answerQrCaption.textContent = "Or hold this up to the computer's camera";
+    ui.answerQrCaption.textContent = "Hold this up to the computer's camera. If it cannot read it, press COPY ANSWER and paste it there.";
     util.show(ui.answerQr, true);
   };
 
