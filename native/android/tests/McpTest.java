@@ -35,7 +35,8 @@ public class McpTest {
     static final String INIT = "notif" + "ications/initialized";
     static final String[] TOOL_NAMES = {
             "get_phone_status", "list_files", "get_file", "list_recent_photos",
-            "get_photo", "list_transcripts", "get_transcript"};
+            "get_photo", "list_transcripts", "get_transcript",
+            "list_recent_notifications"};
     static final String STATUS_ARGS = "{\"name\":\"get_phone_status\",\"arguments\":{}}";
 
     interface Section {
@@ -524,7 +525,14 @@ public class McpTest {
 
     static void schemas() throws Exception {
         JSONArray tools = McpHandler.toolList();
-        eq("exactly 7 tools", tools.length(), 7);
+        eq("exactly 8 tools", tools.length(), 8);
+        boolean listed = false;
+        for (int i = 0; i < tools.length(); i++) {
+            if ("list_recent_notifications".equals(tools.getJSONObject(i).getString("name"))) {
+                listed = true;
+            }
+        }
+        check("list_recent_notifications is listed", listed);
         for (int i = 0; i < TOOL_NAMES.length; i++) {
             JSONObject t = tools.getJSONObject(i);
             eq("tool order " + i, t.getString("name"), TOOL_NAMES[i]);
@@ -585,6 +593,13 @@ public class McpTest {
         JSONObject getTranscript = tools.getJSONObject(6).getJSONObject("inputSchema");
         eq("get_transcript requires id",
                 getTranscript.getJSONArray("required").getString(0), "id");
+
+        JSONObject notifs = tools.getJSONObject(7).getJSONObject("inputSchema");
+        JSONObject nLimit = notifs.getJSONObject("properties").getJSONObject("limit");
+        eq("notifications limit min", nLimit.getInt("minimum"), 1);
+        eq("notifications limit max", nLimit.getInt("maximum"), 50);
+        eq("notifications limit default", nLimit.getInt("default"), 20);
+        check("notifications has no required args", !notifs.has("required"));
     }
 
     // ---- tool calls ---------------------------------------------------------
@@ -625,6 +640,28 @@ public class McpTest {
             r = post(h, rpc("3", "tools/call",
                     "{\"name\":\"delete_file\",\"arguments\":{}}"));
             eq("unknown tool -32602", errCode(r), "-32602");
+
+            r = post(h, rpc("3a", "tools/call",
+                    "{\"name\":\"list_recent_notifications\",\"arguments\":{}}"));
+            check("notifications call is not an error", !isError(r));
+            eq("notifications default limit", f.lastLimit, 20);
+            r = post(h, rpc("3b", "tools/call",
+                    "{\"name\":\"list_recent_notifications\",\"arguments\":{\"limit\":51}}"));
+            eq("notifications limit above max -32602", errCode(r), "-32602");
+            r = post(h, rpc("3c", "tools/call",
+                    "{\"name\":\"list_recent_notifications\",\"arguments\":{\"limit\":0}}"));
+            eq("notifications limit below min -32602", errCode(r), "-32602");
+            f.notifOff = true;
+            r = post(h, rpc("3d", "tools/call",
+                    "{\"name\":\"list_recent_notifications\",\"arguments\":{}}"));
+            check("notifications off is an error result", isError(r));
+            eq("notifications off text", resultText(r),
+                    "Notification feed is off. Turn it on in the app's settings.");
+            f.notifOff = false;
+            LocalApi.HttpResponse noAuth = h.handle(req("POST", "/mcp", "127.0.0.1", null,
+                    rpc("\"3e\"", "tools/call",
+                            "{\"name\":\"list_recent_notifications\",\"arguments\":{}}")));
+            eq("notifications needs the Bearer token", noAuth.status, 403);
 
             r = post(h, rpc("4", "tools/call",
                     "{\"name\":\"get_file\",\"arguments\":{}}"));
@@ -1276,6 +1313,18 @@ public class McpTest {
             gate();
             lastLimit = limit;
             return new JSONObject().put("transcripts", new JSONArray()).put("count", 0);
+        }
+
+        volatile boolean notifOff;
+
+        @Override public JSONObject listNotifications(int limit) throws Exception {
+            gate();
+            lastLimit = limit;
+            if (notifOff) {
+                throw new IllegalStateException(
+                        "Notification feed is off. Turn it on in the app's settings.");
+            }
+            return new JSONObject().put("notifications", new JSONArray()).put("count", 0);
         }
 
         @Override public JSONObject transcript(String id) throws Exception {

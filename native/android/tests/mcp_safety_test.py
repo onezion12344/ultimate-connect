@@ -108,9 +108,9 @@ check("file listing uses a read-only MediaStore query",
 # --- 3. tool surface ------------------------------------------------------
 TOOL_NAMES = ("get_phone_status", "list_files", "get_file",
               "list_recent_photos", "get_photo", "list_transcripts",
-              "get_transcript")
+              "get_transcript", "list_recent_notifications")
 hits = [n for n in TOOL_NAMES if n not in files["McpHandler.java"]]
-check("all seven read-only tools are declared", not hits, ", ".join(hits))
+check("all eight read-only tools are declared", not hits, ", ".join(hits))
 FORBIDDEN_TOOL_WORDS = ("clipboard", "sms", "screen", "exec", "delete",
                         "write", "run_", "shell")
 declared_names = re.findall(r'tool\("([A-Za-z0-9_]+)"', files["McpHandler.java"])

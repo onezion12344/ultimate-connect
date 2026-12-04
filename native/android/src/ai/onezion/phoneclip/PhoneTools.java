@@ -249,6 +249,21 @@ final class PhoneTools implements McpHandler.Backend {
                 .put("truncated", text.length() < full.length());
     }
 
+    @Override public JSONObject listNotifications(int limit) throws Exception {
+        if (!Config.notifFeedOn(ctx)) {
+            throw new IllegalStateException(
+                    "Notification feed is off. Turn it on in the app's settings.");
+        }
+        JSONArray out = new JSONArray();
+        for (NotificationFeed.Entry e : NotificationFeed.shared().recent(limit)) {
+            JSONObject o = new JSONObject().put("app", e.app).put("pkg", e.pkg);
+            if (e.title != null) o.put("title", e.title);
+            if (e.text != null) o.put("text", e.text);
+            out.put(o.put("at", e.at));
+        }
+        return new JSONObject().put("notifications", out).put("count", out.length());
+    }
+
     @Override public McpHandler.StreamPayload stream(String path) throws Exception {
         File f = PhoneFiles.resolve(root(), path);
         if (!f.isFile()) throw new FileNotFoundException("not found: " + path);

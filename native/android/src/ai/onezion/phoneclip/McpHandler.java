@@ -47,9 +47,11 @@ final class McpHandler {
             + "Nothing can be written, deleted, or executed, and Android/data and "
             + "Android/obb are hidden. There is no clipboard tool because Android 13 "
             + "and later forbid background clipboard reads. SMS, one-time codes, "
-            + "contacts, call logs, notifications, and screen content are never "
-            + "exposed. Every request needs the API token; rotate it in the phone's "
-            + "plugins tab.";
+            + "contacts, call logs, and screen content are never exposed. The "
+            + "owner can switch on a filtered, in-memory notification list "
+            + "(list_recent_notifications); it excludes any message with a "
+            + "verification code. Every request needs the API token; rotate it in "
+            + "the phone's plugins tab.";
 
     interface Gate {
         boolean enabled();
@@ -87,6 +89,8 @@ final class McpHandler {
         JSONObject listTranscripts(int limit) throws Exception;
 
         JSONObject transcript(String id) throws Exception;
+
+        JSONObject listNotifications(int limit) throws Exception;
 
         StreamPayload stream(String path) throws Exception;
     }
@@ -315,6 +319,12 @@ final class McpHandler {
                     only(args, "id");
                     String transcriptId = str(args, "id", null, false);
                     out = run(() -> Outcome.of(backend.transcript(transcriptId)));
+                    break;
+                }
+                case "list_recent_notifications": {
+                    only(args, "limit");
+                    int limit = integer(args, "limit", 20, 1, 50);
+                    out = run(() -> Outcome.of(backend.listNotifications(limit)));
                     break;
                 }
                 default:
@@ -730,6 +740,13 @@ final class McpHandler {
             tools.put(tool("get_transcript", "Get a transcript",
                     "Return one transcript's text, capped at 256 KB with a truncated flag.",
                     schema(obj("id", strProp(null)), arr("id"))));
+            tools.put(tool("list_recent_notifications", "List recent notifications",
+                    "List the last notifications the phone kept in memory, newest "
+                    + "first. Returns an error unless the owner turned the notification "
+                    + "feed on. Verification-code messages are never included; messaging "
+                    + "apps carry only the app name and time (title and text omitted); "
+                    + "other text is shortened and long digit runs are masked.",
+                    schema(obj("limit", intProp(1, 50, 20)), null)));
             return tools;
         } catch (JSONException e) {
             throw new IllegalStateException(e);
