@@ -150,6 +150,13 @@ async function openIn(instance, url, viewport) {
   await page.send("Runtime.enable");
   await page.send("Log.enable");
   await page.send("Page.enable");
+  // Chrome gathers ICE candidates on every interface only for a page that holds
+  // camera or microphone permission. Without it, it offers just the default-route
+  // address, and on a machine whose default route is a VPN tunnel the two profiles
+  // never meet. A phone that has granted the camera for EYE behaves the same way.
+  await page.send("Browser.grantPermissions", {
+    origin: new URL(url).origin, permissions: ["audioCapture", "videoCapture"]
+  });
   if (viewport) {
     await page.send("Emulation.setDeviceMetricsOverride", {
       width: viewport.width,
