@@ -244,6 +244,92 @@ final class Config {
         prefs(c).edit().putString("lastRecName", name).apply();
     }
 
+    // ---- screen time plugin -------------------------------------------------
+    // Master switch. Off by default: the plugin reads the window tree and can
+    // take silent screenshots through the accessibility service.
+    static boolean stOn(Context c) { return prefs(c).getBoolean("stOn", false); }
+    static void setStOn(Context c, boolean on) {
+        prefs(c).edit().putBoolean("stOn", on).apply();
+    }
+
+    /** Seconds between fallback frame captures. Dayflow defaults to 10 s on a
+     *  Mac; a phone pays for every wake-up and every JPEG, so 30 s is the
+     *  default while accessibility text remains the primary signal. */
+    static int stInterval(Context c) {
+        int v = prefs(c).getInt("stInterval", 30);
+        return v >= 5 && v <= 300 ? v : 30;
+    }
+    static void setStInterval(Context c, int seconds) {
+        prefs(c).edit().putInt("stInterval", seconds).apply();
+    }
+
+    /**
+     * Content capture is a separate, explicit opt-in. While it is off the
+     * plugin only reads Android's usage metadata: app durations, unlocks and
+     * screen-on time. No window tree, no window titles, no screenshots.
+     */
+    static boolean stContent(Context c) {
+        return prefs(c).getBoolean("stContent", false);
+    }
+    static void setStContent(Context c, boolean on) {
+        prefs(c).edit().putBoolean("stContent", on).apply();
+    }
+
+    /**
+     * Versioned screenshot consent. 0 means never consented. Legacy
+     * stContent/stFrames are intentionally ignored, so a stale preference from
+     * an older build cannot arm capture. Bump the version when the disclosure
+     * changes.
+     */
+    static int stShotConsent(Context c) {
+        return prefs(c).getInt("stShotConsent", 0);
+    }
+
+    static void setStShotConsent(Context c, int version) {
+        prefs(c).edit().putInt("stShotConsent", version).apply();
+    }
+
+    /** PoC: when takeScreenshot fails on a secure window, read accessibility
+     *  text instead. Text only, not pixels; default off. */
+    static boolean stSecureText(Context c) {
+        return prefs(c).getBoolean("stSecureText", false);
+    }
+    static void setStSecureText(Context c, boolean on) {
+        prefs(c).edit().putBoolean("stSecureText", on).apply();
+    }
+
+    /** Screenshots are off by default even after content tracking is enabled. */
+    static boolean stFrames(Context c) { return prefs(c).getBoolean("stFrames", false); }
+    static void setStFrames(Context c, boolean on) {
+        prefs(c).edit().putBoolean("stFrames", on).apply();
+    }
+
+    /** OCR only runs when the accessibility tree gave little text (screenpipe's
+     *  accessibility-first, OCR-fallback rule). Off by default. */
+    static boolean stOcr(Context c) { return prefs(c).getBoolean("stOcr", false); }
+    static void setStOcr(Context c, boolean on) {
+        prefs(c).edit().putBoolean("stOcr", on).apply();
+    }
+
+    /** Days of frame images to keep. Text events live much longer. */
+    static int stRetention(Context c) {
+        int v = prefs(c).getInt("stRetention", 2);
+        return v >= 1 && v <= 30 ? v : 2;
+    }
+    static void setStRetention(Context c, int days) {
+        prefs(c).edit().putInt("stRetention", days).apply();
+    }
+
+    /** Absolute frame-directory budget; oldest frames are dropped first. */
+    static int stBudgetMb(Context c) {
+        int v = prefs(c).getInt("stBudgetMb", 256);
+        return v >= 32 && v <= 2048 ? v : 256;
+    }
+    static void setStBudgetMb(Context c, int mb) {
+        prefs(c).edit().putInt("stBudgetMb", mb).apply();
+    }
+
+
     // ---- local inference server ---------------------------------------------
     static boolean inferOn(Context c) { return prefs(c).getBoolean("inferOn", false); }
     // LitertLmBackend tries the GPU delegate only when this is on. Off by default:
