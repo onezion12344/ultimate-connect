@@ -24,6 +24,12 @@
   var FRAME_MIN_GAP = 120;      // never paint frames faster than ~8 fps
   var CAMERA_IDLE_MS = 6000;
 
+  /** The copy shortcut this device actually has, for a "copy by hand" hint. */
+  function copyHint() {
+    var ua = String((global.navigator && global.navigator.userAgent) || "");
+    return /Mac|iPhone|iPad/i.test(ua) ? "\u2318C" : "Ctrl+C";
+  }
+
   function BrainApp(options) {
     var opts = options || {};
     this.root = opts.root;
@@ -62,6 +68,11 @@
     this.muted = false;
 
     this.remembered = [];
+
+    // The first-run guide is remembered in storage; the scan dialog owns a camera
+    // and a timer, so both are held here and torn down by stop().
+    this.scan = null;
+    this.phoneLink = null;
   }
 
   /* ================= boot ================= */
@@ -78,6 +89,8 @@
     this.syncStatBar();
     this.startTimers();
     this.bindGlobalEvents();
+    this.bootGuide();
+    this.bootScanControl();
     this.log("sys", "brain awake, room " + this.room);
     if (this.remembered.length) {
       this.log("sys", "remembered organs: " + this.remembered.join(", "));
@@ -102,10 +115,10 @@
       try {
         this.bus.add(new transportApi.BroadcastTransport(this.room));
       } catch (err) {
-        this.log("bad", "tab link failed: " + (err && err.message || err));
+        this.log("bad", "the two tabs could not be linked: " + (err && err.message || err));
       }
     } else {
-      this.log("warn", "this browser has no BroadcastChannel; pairing only");
+      this.log("warn", "this browser cannot link two tabs on its own; pairing codes still work");
     }
 
     // The transport must be forwarded: the limb list prints which wire a limb
@@ -195,10 +208,12 @@
           self.setRtcStatus("Offer code copied. Paste it on the phone.", "ok");
         } else {
           self.nodes.rtcOfferOut.select();
-          self.setRtcStatus("Copy is blocked. Select the code and copy it by hand.", "bad");
+          self.setRtcStatus("This browser will not let the page copy. The code is selected: press " +
+            copyHint() + " to copy it, then paste it on the phone.", "bad");
         }
       });
     });
+    util.on(util.$("btn-rtc-copy-link"), "click", function () { self.copyPhoneLink(); });
     util.on(util.$("btn-rtc-accept"), "click", function () { self.acceptAnswer(); });
 
     /* rules */
@@ -263,6 +278,80 @@
     } catch (err) { /* ignored */ }
   };
 
+  /* ================= first-run guide =================
+
+     A plate, not a banner: it sits in the column with the organ plates so it
+     cannot cover one, and it is the first thing in that column so step 2 can
+     point down at LINK. Three states matter and nothing else:
+
+       first visit          -> shown
+       dismissed by hand    -> hidden, remembered forever
+       first limb welcomed  -> hidden for this session, not remembered
+
+     That last distinction is the point. Someone who paired once does not need the
+     guide again today, but someone who pressed DISMISS has told us to stop. The
+     header button is the way back, and it does not clear the stored choice —
+     otherwise DISMISS would be a one-way door. */
+
+  var GUIDE_KEY = "uc.guide.dismissed";
+
+  BrainApp.prototype.bootGuide = function () {
+    var util = this.util;
+    var self = this;
+
+    this.nodes.guide = util.$("guide");
+    if (!this.nodes.guide) return;
+
+    /* Two stores, on purpose. The literal key `uc.guide.dismissed` is what the
+       brief names and what someone inspecting the browser will look for, so it is
+       written directly. The namespaced copy through UC.storage is what keeps the
+       choice working where localStorage throws (private mode, file://), because
+       the wrapper falls back to memory. Reading checks the literal key first and
+       the wrapper second, so either one being present is enough. */
+    function dismissedNow() {
+      try {
+        if (global.localStorage && global.localStorage.getItem(GUIDE_KEY) === "1") return true;
+      } catch (err) { /* private mode: fall through to the wrapper */ }
+      return self.storage.get(GUIDE_KEY, 0) === 1;
+    }
+
+    function rememberDismissal() {
+      try {
+        if (global.localStorage) global.localStorage.setItem(GUIDE_KEY, "1");
+      } catch (err) { /* the wrapper below still remembers it for this session */ }
+      self.storage.set(GUIDE_KEY, 1);
+    }
+
+    var dismissed = dismissedNow();
+    util.show(this.nodes.guide, !dismissed && !this.guideHiddenThisSession);
+
+    util.on(util.$("btn-guide-dismiss"), "click", function () {
+      rememberDismissal();
+      util.show(self.nodes.guide, false);
+      self.log("sys", "guide dismissed; How to connect brings it back");
+    });
+
+    util.on(util.$("btn-guide"), "click", function () {
+      self.guideHiddenThisSession = false;
+      util.show(self.nodes.guide, true);
+      var title = util.$("guide-title");
+      if (title) {
+        title.setAttribute("tabindex", "-1");
+        try { title.focus(); } catch (err) { /* not focusable here */ }
+      }
+      self.log("sys", "guide reopened");
+    });
+  };
+
+  /** Called on the first welcome: the guide has done its job for this session. */
+  BrainApp.prototype.hideGuideForSession = function () {
+    // The flag is set even when the guide has not been built yet, so a hello that
+    // arrives during boot cannot be undone by bootGuide showing it a moment later.
+    this.guideHiddenThisSession = true;
+    if (!this.nodes.guide || this.nodes.guide.hasAttribute("hidden")) return;
+    this.util.show(this.nodes.guide, false);
+  };
+
   BrainApp.prototype.mountHand = function () {
     var self = this;
     if (!this.nodes.handMount) return;
@@ -303,7 +392,10 @@
       if (UC.audio) UC.audio.blip(660);
     }
 
-    this.creature.graft(this.organs(), this.rememberedLeft());
+    // The guide has been followed; it is no longer the first thing to read.
+    this.hideGuideForSession();
+
+    this.graftAndWake();
     this.saveAssembly();
     this.renderLimbs();
     this.syncStatBar();
@@ -331,7 +423,7 @@
     if (changed) {
       this.renderLimbs();
       this.syncStatBar();
-      this.creature.graft(this.organs(), this.rememberedLeft());
+      this.graftAndWake();
       this.reflexState.organCount = this.organs().length;
     }
   };
@@ -352,6 +444,34 @@
   BrainApp.prototype.rememberedLeft = function () {
     var live = this.organs();
     return this.remembered.filter(function (organ) { return live.indexOf(organ) === -1; });
+  };
+
+  /**
+   * graftAndWake — the one place that decides what a graft means for the body.
+   *
+   * Every path that can change the organ count (attach, reap, detach by hand,
+   * a limb leaving, the demo limb stopping, boot) ends here, because the rule is
+   * the same for all of them: an organ appearing is the connect moment, and the
+   * last organ leaving is the disconnect. Keeping it in one helper is what stops
+   * the six call sites from drifting into six slightly different stories.
+   */
+  BrainApp.prototype.graftAndWake = function () {
+    if (!this.creature) return this;
+    this.creature.graft(this.organs(), this.rememberedLeft());
+
+    var count = this.organs().length;
+    var awake = this.creature.isAwake();
+
+    if (count > 0 && !awake) {
+      this.creature.strike();
+      this.creature.awake(true);
+      this.log("ok", "current through the link: the body wakes");
+    } else if (count === 0 && !this.aliveRunning) {
+      // No organ, no current. An IT'S ALIVE sequence in flight owns the body and
+      // must not be cut short by a graft that happens to be empty.
+      this.creature.awake(false);
+    }
+    return this;
   };
 
   BrainApp.prototype.limbByOrgan = function (organ) {
@@ -393,7 +513,7 @@
         this.limbs.delete(id);
         this.renderLimbs();
         this.syncStatBar();
-        this.creature.graft(this.organs(), this.rememberedLeft());
+        this.graftAndWake();
         this.log("warn", "limb detached by hand: " + limb.organ);
       }.bind(this));
       row.appendChild(kill);
@@ -447,7 +567,7 @@
           this.log("sys", "limb left: " + leaving.organ);
           this.renderLimbs();
           this.syncStatBar();
-          this.creature.graft(this.organs(), this.rememberedLeft());
+          this.graftAndWake();
           this.reflexState.organCount = this.organs().length;
         }
         break;
@@ -520,7 +640,7 @@
     if (limb.stale) {
       limb.stale = false;
       this.renderLimbs();
-      this.creature.graft(this.organs(), this.rememberedLeft());
+      this.graftAndWake();
     }
   };
 
@@ -541,7 +661,7 @@
       this.nodes.cameraFrame.src = payload.jpeg;
       this.util.show(this.nodes.cameraView, true);
     }
-    this.creature.graft(this.organs(), this.rememberedLeft());
+    this.graftAndWake();
     this.evaluate("dark", payload.brightness);
 
     if (this.cameraTimer) global.clearTimeout(this.cameraTimer);
@@ -553,7 +673,10 @@
 
   BrainApp.prototype.openLink = function (url, fromLimb) {
     if (!this.protocol.isUrl(url)) {
-      this.log("warn", "link refused, it is not an http(s) address");
+      // Log only: the pairing status line belongs to the LINK plate's pairing
+      // state, and a refused limb link is not a pairing event. Writing there from
+      // here would erase the progress text of a pairing in flight.
+      this.log("warn", "the link was refused: it is not an http or https address");
       return;
     }
     var limb = fromLimb ? this.limbs.get(fromLimb) : null;
@@ -562,7 +685,8 @@
     var opened = null;
     try { opened = global.open(url, "_blank", "noopener"); } catch (err) { opened = null; }
     if (!opened) {
-      this.log("warn", "popup blocked for the link from " + organ + "; the URL is in the log");
+      this.log("warn", "the browser blocked a new tab for the link from " + organ +
+        "; the address is in the log below");
       this.log("sys", url);
     } else {
       this.log("sys", "opened the link from " + organ);
@@ -787,11 +911,13 @@
       [0, function () {
         if (UC.audio) UC.audio.thunder();
         self.log("sys", "thunder");
+        self.creature.strike();
         self.creature.jolt();
       }],
       [450, function () {
         self.creature.flash(220);
         self.creature.glow(6000);
+        self.creature.awake(true);
         if (UC.audio) UC.audio.blip(660);
       }],
       [900, function () { self.creature.flash(220); }],
@@ -829,6 +955,9 @@
       [6000, function () {
         self.aliveRunning = false;
         self.creature.settle();
+        // The body stays awake on purpose. IT'S ALIVE is the judge's path, and it
+        // has to leave something alive behind even with no limb attached; only a
+        // graft that finds no organs, or RESET BODY, closes the eyes again.
         self.log("ok", "sequence complete");
       }]
     ];
@@ -956,7 +1085,7 @@
     if (btn) btn.setAttribute("aria-pressed", "false");
     this.renderLimbs();
     this.syncStatBar();
-    if (this.creature) this.creature.graft(this.organs(), this.rememberedLeft());
+    this.graftAndWake();
     this.log("sys", "demo limb detached");
   };
 
@@ -967,13 +1096,16 @@
     var util = this.util;
 
     if (!UC.rtc.supported()) {
-      this.setRtcStatus("This browser has no WebRTC, so cross-device pairing is unavailable. " +
-        "Same-browser tabs still work.", "bad");
+      this.setRtcStatus("This browser cannot make a direct link to another device. " +
+        "Two tabs in this same browser will still find each other.", "bad");
       return;
     }
 
     this.setRtcStatus("Gathering this computer's addresses\u2026", "");
     util.$("btn-rtc-offer").disabled = true;
+    // The old QR belongs to the old code; leaving it up would point a phone at a
+    // dead offer while the new one is being made.
+    this.clearOfferQr();
 
     UC.rtc.createOffer(this.room, this.bus.selfId, { iceTimeout: 2500 })
       .then(function (result) {
@@ -982,8 +1114,9 @@
         self.nodes.rtcOfferOut.value = result.code;
         util.$("btn-rtc-offer").disabled = false;
 
-        self.setRtcStatus("Offer ready (" + result.gathering + "). Copy the code to the phone.", "ok");
+        self.setRtcStatus("Offer ready. Point the phone's camera at the QR code, or copy the code across.", "ok");
         self.log("ok", "offer code ready, " + result.code.length + " chars");
+        self.showOfferQr(result.code);
 
         result.channel.addEventListener("open", function () { self.onChannelOpen(result.channel); });
         result.channel.addEventListener("close", function () { self.onChannelClosed(); });
@@ -992,9 +1125,121 @@
       })
       .catch(function (err) {
         util.$("btn-rtc-offer").disabled = false;
-        self.setRtcStatus(err.message || "Could not create an offer.", "bad");
-        self.log("bad", "offer failed: " + (err.message || err));
+        self.setRtcStatus(UC.rtc.explain(err), "bad");
+        self.log("bad", "offer failed: " + (err && err.message || err));
       });
+  };
+
+  /**
+   * phoneLinkFor(code) -> the URL a phone opens to pair itself with this computer.
+   *
+   * `?limb=1` makes the page a limb; `#offer=` carries the code so the phone never
+   * has to have it pasted in. app.js reads that hash, adopts the room inside the
+   * offer, and drops it from the address bar so a reload cannot replay it.
+   *
+   * The code is appended verbatim: its alphabet is base64url plus the `UC1.`
+   * prefix, all of which is safe in a fragment, and percent-encoding it would
+   * make the QR longer for no gain.
+   */
+  BrainApp.prototype.phoneLinkFor = function (code) {
+    if (!code) return null;
+    try {
+      return global.location.origin + global.location.pathname +
+        "?limb=1#offer=" + code;
+    } catch (err) {
+      return null;
+    }
+  };
+
+  /**
+   * showOfferQr: render the phone link as a QR, or say in one sentence why not.
+   *
+   * A QR fails in two ways worth naming separately: the encoder is missing (a
+   * deploy that forgot the vendored file), and the URL is longer than a phone
+   * camera can resolve at plate size. Both fall back to the copy path, which is
+   * why the copy buttons are always present and never conditional.
+   */
+  BrainApp.prototype.showOfferQr = function (code) {
+    var util = this.util;
+    var figure = util.$("qr-offer");
+    var mount = util.$("qr-offer-mount");
+    var caption = util.$("qr-offer-caption");
+    if (!figure || !mount || !caption) return;
+
+    var link = this.phoneLinkFor(code);
+    this.phoneLink = link;
+    util.clear(mount);
+    util.show(figure, true);
+
+    if (!link) {
+      caption.textContent = "This page's address could not be read, so there is no QR code. Use COPY OFFER CODE instead.";
+      util.show(mount, false);
+      return;
+    }
+
+    /* Everything below is wrapped because it runs inside the offer's .then(): an
+       exception here would land in the failure path and report a good offer as
+       failed. The QR is a convenience on top of a code that already works. */
+    var svg = null;
+    try {
+      svg = util.qrSvg(link, { cellSize: 4, margin: 2 });
+    } catch (err) {
+      svg = null;
+    }
+
+    if (!svg) {
+      caption.textContent = "This code is too long for a QR code. Use COPY instead.";
+      util.show(mount, false);
+      return;
+    }
+
+    try {
+      util.show(mount, true);
+      util.mountSvg(mount, svg);
+    } catch (err) {
+      util.clear(mount);
+      util.show(mount, false);
+      caption.textContent = "The QR code could not be drawn. Use COPY OFFER CODE instead.";
+      return;
+    }
+
+    caption.textContent = "Scan with your phone's camera. It opens the limb and accepts this code.";
+    this.log("sys", "phone link QR drawn, " + link.length + " chars");
+  };
+
+  BrainApp.prototype.clearOfferQr = function () {
+    var util = this.util;
+    var figure = util.$("qr-offer");
+    var mount = util.$("qr-offer-mount");
+    if (mount) util.clear(mount);
+    if (figure) util.show(figure, false);
+    this.phoneLink = null;
+  };
+
+  /** COPY PHONE LINK: the same link the QR carries, for a phone with no camera
+      handy or a QR that will not scan, and for sending over a chat app. */
+  BrainApp.prototype.copyPhoneLink = function () {
+    var self = this;
+    var util = this.util;
+    var link = this.phoneLink || this.phoneLinkFor(this.nodes.rtcOfferOut.value);
+
+    if (!link) {
+      this.setRtcStatus("There is no phone link yet. Press CREATE OFFER CODE first.", "bad");
+      this.log("warn", "copy phone link: no offer code yet");
+      return;
+    }
+
+    util.writeClipboard(link).then(function (result) {
+      if (result.ok) {
+        self.setRtcStatus("Phone link copied. Send it to the phone and open it there.", "ok");
+        self.log("ok", "phone link copied");
+        return;
+      }
+      self.nodes.rtcOfferOut.select();
+      self.setRtcStatus("This browser will not let the page copy. The offer code is selected: " +
+        "press " + copyHint() + " and paste it on the phone.", "bad");
+      self.log("warn", "phone link copy blocked");
+    });
   };
 
   BrainApp.prototype.acceptAnswer = function () {
@@ -1002,11 +1247,11 @@
     var code = this.nodes.rtcAnswerIn.value;
 
     if (!this.rtc.pc) {
-      this.setRtcStatus("Create an offer first, then paste the phone's answer.", "bad");
+      this.setRtcStatus("Make an offer code first, then paste the phone's answer here.", "bad");
       return;
     }
     if (!code || !code.trim()) {
-      this.setRtcStatus("Paste the answer code from the phone.", "bad");
+      this.setRtcStatus("Paste the answer code from the phone. It starts with UC1.", "bad");
       return;
     }
 
@@ -1014,7 +1259,7 @@
 
     UC.rtc.acceptAnswer(this.rtc.pc, code.trim(), this.room)
       .then(function () {
-        self.setRtcStatus("Answer accepted. Waiting for the channel to open\u2026", "ok");
+        self.setRtcStatus("Answer accepted. Opening the link\u2026", "ok");
         self.log("ok", "answer accepted");
         return UC.rtc.whenOpen(self.rtc.channel, 20000);
       })
@@ -1022,9 +1267,210 @@
         self.onChannelOpen(channel);
       })
       .catch(function (err) {
-        self.setRtcStatus(err.message || "The answer was refused.", "bad");
-        self.log("bad", "pairing failed: " + (err.message || err));
+        self.setRtcStatus(UC.rtc.explain(err), "bad");
+        self.log("bad", "pairing failed: " + (err && err.message || err));
       });
+  };
+
+  /* ================= camera answer scan =================
+
+     Browsers without BarcodeDetector never see this control at all, because a
+     button that always fails is worse than no button. Where it exists, the shape
+     is fixed: a live preview, a detect loop on a 300 ms tick, and one teardown
+     path that both CANCEL and Escape and success all go through, so the camera
+     light can never be left on by a code path that forgot to stop the track. */
+
+  var SCAN_TICK_MS = 300;
+
+  BrainApp.prototype.bootScanControl = function () {
+    var util = this.util;
+    var self = this;
+    var button = util.$("btn-rtc-scan");
+    if (!button) return;
+
+    // Not rendered unless the browser can actually decode a QR. The attribute is
+    // already on the element, so this only ever removes it.
+    if (!("BarcodeDetector" in global)) {
+      util.show(button, false);
+      return;
+    }
+
+    util.show(button, true);
+    util.on(button, "click", function () { self.scanAnswer(); });
+
+    /* The backdrop and Escape are wired once, not per dialog. They live longer
+       than any one scan, so attaching them inside scanAnswer() would leave one
+       stale handler behind per attempt. */
+    var root = util.$("scan-root");
+    if (root) {
+      util.on(root, "click", function (event) {
+        if (event.target === root) self.stopScan();
+      });
+    }
+    util.on(global.document, "keydown", function (event) {
+      if (!self.scan) return;
+      if (event.key === "Escape") self.stopScan();
+    });
+  };
+
+  /**
+   * scanAnswer: open the camera, read a QR, and hand the value to ACCEPT.
+   *
+   * The first value starting with `UC1.` wins and the camera stops immediately —
+   * a detect loop that keeps running after a hit is a privacy problem, not an
+   * optimisation. Permission refusal is a normal outcome, not an exception: it
+   * gets the sentence that names the blocked camera and the paste fallback.
+   */
+  BrainApp.prototype.scanAnswer = function () {
+    var util = this.util;
+    var self = this;
+    if (this.scan) return;                 // one dialog at a time
+
+    var root = util.$("scan-root");
+    if (!root) return;
+
+    util.clear(root);
+    util.show(root, true);
+
+    var card = util.el("div", "demo-card scan-card");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    card.setAttribute("aria-label", "Scan the answer code with this camera");
+
+    var head = util.el("div", "panel-title", "SCAN THE ANSWER");
+    var cancel = util.el("button", "btn btn-ghost", "CANCEL");
+    cancel.type = "button";
+    cancel.style.float = "right";
+    cancel.style.marginTop = "-6px";
+    head.appendChild(cancel);
+    card.appendChild(head);
+
+    card.appendChild(util.el("p", "limb-hint",
+      "Hold the phone's QR code up to this camera. It is read on this device; no picture leaves it."));
+
+    var video = util.el("video", "scan-video");
+    video.autoplay = true;
+    video.muted = true;
+    video.setAttribute("playsinline", "");
+    card.appendChild(video);
+
+    var status = util.el("p", "rtc-status", "Asking for the camera\u2026");
+    status.setAttribute("role", "status");
+    card.appendChild(status);
+
+    root.appendChild(card);
+
+    var state = {
+      stream: null,
+      timer: null,
+      detector: null,
+      done: false
+    };
+    this.scan = state;
+
+    function setStatus(text, level) {
+      status.textContent = text;
+      status.className = "rtc-status" + (level ? " " + level : "");
+    }
+
+    function stop() {
+      if (state.timer) { global.clearInterval(state.timer); state.timer = null; }
+      if (state.stream) {
+        try {
+          state.stream.getTracks().forEach(function (track) { track.stop(); });
+        } catch (err) { /* already ended */ }
+        state.stream = null;
+      }
+      try { video.srcObject = null; } catch (err) { /* not attached */ }
+      // Only tear down the DOM the dialog built, and only if it is still current;
+      // the backdrop and the Escape handler are shared and stay wired.
+      if (self.scan === state) {
+        util.clear(root);
+        util.show(root, false);
+        self.scan = null;
+      }
+    }
+
+    state.stop = stop;
+
+    function succeed(value) {
+      if (state.done) return;
+      state.done = true;
+      stop();
+      self.nodes.rtcAnswerIn.value = value;
+      self.nodes.rtcAnswerIn.removeAttribute("aria-invalid");
+      self.setRtcStatus("Answer read from the camera.", "ok");
+      self.log("ok", "answer code read by the camera");
+      self.acceptAnswer();
+    }
+
+    function failToPaste() {
+      if (state.done) return;
+      state.done = true;
+      stop();
+      self.setRtcStatus("The camera is blocked. Paste the answer code instead, or allow the camera in the address bar.", "bad");
+      self.log("warn", "camera scan refused or failed");
+    }
+
+    util.on(cancel, "click", function () { stop(); });
+
+    cancel.focus();
+
+    var media = global.navigator && global.navigator.mediaDevices;
+    if (!media || typeof media.getUserMedia !== "function") {
+      setStatus("This browser cannot open the camera here. Paste the answer code instead.", "bad");
+      return;
+    }
+
+    media.getUserMedia({ video: { facingMode: "user" }, audio: false })
+      .then(function (stream) {
+        if (state.done) {
+          // Cancel was pressed while the prompt was up; do not leave a camera on.
+          stream.getTracks().forEach(function (track) { track.stop(); });
+          return;
+        }
+        state.stream = stream;
+        video.srcObject = stream;
+        var played = video.play();
+        if (played && typeof played.catch === "function") played.catch(function () {});
+
+        try {
+          state.detector = new global.BarcodeDetector({ formats: ["qr_code"] });
+        } catch (err) {
+          setStatus("This browser cannot read QR codes from the camera. Paste the answer code instead.", "bad");
+          stop();
+          return;
+        }
+
+        setStatus("Looking for the QR code\u2026", "");
+        state.timer = global.setInterval(function () {
+          if (state.done || !state.detector) return;
+          var pending;
+          try {
+            pending = state.detector.detect(video);
+          } catch (err) {
+            // A frame that is not ready yet throws in Chrome; skip it and retry.
+            return;
+          }
+          Promise.resolve(pending).then(function (codes) {
+            if (state.done || !codes || !codes.length) return;
+            for (var i = 0; i < codes.length; i++) {
+              var value = String(codes[i].rawValue || "");
+              if (value.indexOf("UC1.") === 0) { succeed(value); return; }
+            }
+            setStatus("That QR code is not an answer code. Point the camera at the phone's code.", "warn");
+          }).catch(function () { /* one bad frame is not a failure */ });
+        }, SCAN_TICK_MS);
+      })
+      .catch(function () {
+        failToPaste();
+      });
+  };
+
+  /** Stop the scan dialog and its camera. Called by stop() and nothing else. */
+  BrainApp.prototype.stopScan = function () {
+    if (this.scan && this.scan.stop) this.scan.stop();
+    this.scan = null;
   };
 
   BrainApp.prototype.onChannelOpen = function (channel) {
@@ -1039,7 +1485,7 @@
     this.rtc.transport = transport;
     this.bus.add(transport);
 
-    this.setRtcStatus("Paired. The phone is a limb now.", "ok");
+    this.setRtcStatus("Paired. The phone is part of the body now.", "ok");
     this.log("ok", "webrtc channel open, pairing complete");
     if (UC.audio) UC.audio.chord();
     this.syncStatBar();
@@ -1055,7 +1501,7 @@
       this.rtc.pc = null;
     }
     this.rtc.channel = null;
-    this.setRtcStatus("The phone disconnected. Create a new offer to pair again.", "bad");
+    this.setRtcStatus("The phone lost the link. Press CREATE OFFER CODE and pair it again.", "bad");
     this.log("warn", "webrtc channel closed");
     this.syncStatBar();
   };
@@ -1100,9 +1546,12 @@
     var win = null;
     try { win = global.open(url, "_blank", "noopener"); } catch (err) { win = null; }
     if (!win) {
-      this.log("warn", "popup blocked. Open " + url + " by hand.");
-      this.setRtcStatus("The popup was blocked. Allow popups, or copy the address from the log.",
-        "bad");
+      this.log("warn", "the popup was blocked; the address is in the log below.");
+      this.log("sys", url);
+      // This one does go to the status line: OPEN A LIMB is on the LINK plate, so
+      // its failure is the plate's failure and there is a next action to name.
+      this.setRtcStatus("The new tab was blocked, so the limb did not open. Allow popups for " +
+        "this page, or copy the address from the log below.", "bad");
     } else {
       this.log("sys", "opened a limb tab in room " + this.room);
     }
@@ -1112,6 +1561,7 @@
   BrainApp.prototype.resetBody = function () {
     this.creature.settle();
     this.creature.ungraft();
+    this.creature.awake(false);
     this.remembered = [];
     this.storage.remove("assembly");
     this.limbs.forEach(function (limb) { limb.stale = true; }, this);
@@ -1169,6 +1619,9 @@
     if (this.cameraTimer) global.clearTimeout(this.cameraTimer);
     if (this.demoTicker) global.clearInterval(this.demoTicker);
     if (this.demoLimb) this.demoLimb.stop();
+    // The scan dialog owns a camera track and a detect timer; both must die here
+    // or a closed brain leaves a camera light on.
+    this.stopScan();
     if (this.hand) this.hand.destroy();
     this.unsubs.forEach(function (off) { try { off(); } catch (err) { /* ignored */ } });
     if (this.creature) this.creature.destroy();

@@ -51,6 +51,10 @@
     this.standalone = !!opts.standalone;
     this.injectedTransport = opts.transport || null;
     this.demo = !!opts.demo;
+    // An offer handed over in the link (the QR path). It is accepted as soon as
+    // the pairing plate exists, so scanning the code is the whole gesture.
+    this.offer = typeof opts.offer === "string" && opts.offer.indexOf("UC1.") === 0
+      ? opts.offer : null;
 
     this.bus = null;
     this.limbId = null;
@@ -81,6 +85,9 @@
     this.build();
     this.connect();
     this.bindUnload();
+    // After connect(): accepting an offer needs this.bus for its self id. build()
+    // only created the plate the answer will be written into.
+    this.autoAcceptOffer();
     return this;
   };
 
@@ -99,7 +106,7 @@
     } else if (transportApi.BroadcastTransport.supported()) {
       this.bus.add(new transportApi.BroadcastTransport(this.room));
     } else {
-      this.setState("No same-browser link available. Use a pairing code.", "bad");
+      this.setState("This browser cannot link two tabs on its own. Use a pairing code.", "bad");
     }
 
     this.bus.onMessage(function (msg) { self.onMessage(msg); });
@@ -112,8 +119,8 @@
     if (this.closed) return;
     if (this.welcomed) return;
     if (this.helloCount >= HELLO_TRIES) {
-      this.setState("No brain heard the hello. Is the computer tab open in room " +
-        this.room + "?", "bad");
+      this.setState("No computer answered. Check that the computer's page is open and " +
+        "on room " + this.room + ", then pair with a code.", "bad");
       return;
     }
     this.helloCount++;
@@ -132,7 +139,7 @@
       label: this.demo ? "demo" : this.deviceLabel()
     });
 
-    this.setState(this.helloCount === 1 ? "Calling the brain\u2026" : "Still calling\u2026", "");
+    this.setState(this.helloCount === 1 ? "Calling the computer\u2026" : "Still calling\u2026", "");
     if (this.helloTimer) global.clearTimeout(this.helloTimer);
     this.helloTimer = global.setTimeout(function () { self.announce(); }, REPLY_TIMEOUT);
   };
@@ -156,7 +163,7 @@
         this.limbId = msg.payload.limbId;
         if (this.helloTimer) { global.clearTimeout(this.helloTimer); this.helloTimer = null; }
         this.bus.selfId = msg.payload.limbId || this.bus.selfId;
-        this.setState("Attached to the brain as " + ORGAN_LABEL[this.organ] + ".", "ok");
+        this.setState("Attached to the computer as " + ORGAN_LABEL[this.organ] + ".", "ok");
         if (msg.payload.organ && msg.payload.organ !== this.organ) {
           this.setOrgan(msg.payload.organ);
         }
@@ -277,7 +284,7 @@
       this.note("organ modules did not load; hand only", "warn");
       if (this.organ !== "hand") {
         this.organActive = false;
-        this.showFallback(true, "This organ did not load. Use the hand, or reload.");
+        this.showFallback(true, "This organ did not load. Use the hand, or reload the page.");
       }
       return;
     }
@@ -291,7 +298,7 @@
         this.eye.start().then(function (ok) {
           self.organActive = ok;
           self.bus.emit("organ:state", { organ: "eye", on: ok });
-          self.showFallback(!ok, "Camera denied or absent. Use the brightness slider to feed the eye.");
+          self.showFallback(!ok, "The camera did not open, or was blocked. Use the brightness slider to feed the eye instead.");
         });
         break;
 
@@ -303,7 +310,7 @@
         this.ear.start().then(function (ok) {
           self.organActive = ok;
           self.bus.emit("organ:state", { organ: "ear", on: ok });
-          self.showFallback(!ok, "Microphone denied. Use CLAP to send a synthetic peak.");
+          self.showFallback(!ok, "The microphone was blocked. Use CLAP to send a test sound instead.");
         });
         break;
 
@@ -315,7 +322,7 @@
         this.arm.start().then(function (ok) {
           self.organActive = ok;
           self.bus.emit("organ:state", { organ: "arm", on: ok });
-          self.showFallback(!ok, "No motion sensors. Use the pad or the arrow keys.");
+          self.showFallback(!ok, "This device has no motion sensor. Use the pad or the arrow keys instead.");
         });
         break;
 
@@ -485,7 +492,8 @@
     section.appendChild(summary);
 
     section.appendChild(util.el("p", "limb-hint",
-      "On the computer: CREATE OFFER CODE. Paste it here, then paste the answer back."));
+      "On the computer: CREATE OFFER CODE, then scan the code with this phone's camera " +
+      "or paste it below. This phone then shows an answer to carry back."));
 
     /* step 1: paste the offer */
     var offerRow = util.el("div", "pair-row");
@@ -518,6 +526,19 @@
     mailBtn.type = "button";
     mailBtn.hidden = true;
     answerRow.appendChild(mailBtn);
+
+    /* The answer as a QR: holding the phone up to the computer's camera is the
+       same gesture the computer offers in reverse, and it skips the copy-paste
+       step that a phone is worst at. Hidden until there is a code to encode. */
+    var answerQr = util.el("figure", "qr pair-qr");
+    answerQr.hidden = true;
+    var answerQrMount = util.el("div", "qr-mount");
+    var answerQrCaption = util.el("figcaption", "qr-caption",
+      "Or hold this up to the computer's camera");
+    answerQr.appendChild(answerQrMount);
+    answerQr.appendChild(answerQrCaption);
+    answerRow.appendChild(answerQr);
+
     section.appendChild(answerRow);
 
     var status = util.el("p", "rtc-status", "Not paired.");
@@ -527,6 +548,23 @@
 
     /* --- actions --- */
 
+    var ui = {
+      acceptBtn: acceptBtn,
+      offerIn: offerIn,
+      answerOut: answerOut,
+      copyBtn: copyBtn,
+      status: status,
+      mailBtn: mailBtn,
+      answerQr: answerQr,
+      answerQrMount: answerQrMount,
+      answerQrCaption: answerQrCaption
+    };
+    this.pairUI = ui;
+
+    function acceptNow(code) {
+      self.acceptPairingOffer(code, ui);
+    }
+
     util.on(acceptBtn, "click", function () {
       var code = offerIn.value;
       if (!code || !code.trim()) {
@@ -534,13 +572,7 @@
         offerIn.focus();
         return;
       }
-      self.acceptPairingOffer(code.trim(), {
-        acceptBtn: acceptBtn,
-        answerOut: answerOut,
-        copyBtn: copyBtn,
-        status: status,
-        mailBtn: mailBtn
-      });
+      acceptNow(code.trim());
     });
 
     util.on(copyBtn, "click", function () {
@@ -578,6 +610,24 @@
   };
 
   /**
+   * If the link carried an offer, run it now. Called from start(), after connect()
+   * has given this instance a bus self id — build() only created the plate the
+   * answer is written into. Guarded so a second call cannot start a second
+   * handshake against a peer that has already answered.
+   */
+  LimbApp.prototype.autoAcceptOffer = function () {
+    if (!this.offer || !this.pairUI) return false;
+    var code = this.offer;
+    this.offer = null;                 // spent, whether or not it works
+
+    this.pairUI.offerIn.value = code;
+    this.pairSetStatus("Offer came from the link. Building an answer\u2026", "");
+    this.note("pairing: offer arrived in the link", "sys");
+    this.acceptPairingOffer(code, this.pairUI);
+    return true;
+  };
+
+  /**
    * acceptPairingOffer: the phone's half of the handshake.
    * Adds the resulting data channel to the bus, then re-announces so the Brain
    * registers this limb over the new transport.
@@ -587,8 +637,17 @@
     var transportApi = UC.transport;
 
     if (!UC.rtc.supported()) {
-      ui.status.textContent = "This browser has no WebRTC, so it cannot pair. " +
-        "Same-browser tabs still work.";
+      ui.status.textContent = "This browser cannot make a direct link to another device. " +
+        "Two tabs in this same browser will still find each other.";
+      ui.status.className = "rtc-status bad";
+      return;
+    }
+
+    if (!this.bus) {
+      // The offer arrived before connect() finished wiring the bus. That is a
+      // boot-order bug, not an operator error, so it says so and stops rather
+      // than throwing into a handler with nothing to catch it.
+      ui.status.textContent = "The page is still starting. Wait a second, then press ACCEPT OFFER.";
       ui.status.className = "rtc-status bad";
       return;
     }
@@ -613,10 +672,11 @@
         ui.status.className = "rtc-status ok";
         ui.acceptBtn.disabled = false;
         self.note("pairing: answer code ready", "ok");
+        self.showAnswerQr(result.code, ui);
 
         return withTimeout(result.channelReady, 25000,
-          "The computer did not open the channel. Check that both devices are on the " +
-          "same network and that the answer code was pasted back.")
+          "The computer did not open the link in time. Both devices must be on the " +
+          "same Wi-Fi, and the answer code has to be pasted back on the computer.")
           .then(function (channel) {
             return UC.rtc.whenOpen(channel, 25000);
           }).then(function (channel) {
@@ -625,10 +685,38 @@
       })
       .catch(function (err) {
         ui.acceptBtn.disabled = false;
-        ui.status.textContent = err.message || "That offer code was refused.";
+        ui.status.textContent = UC.rtc.explain(err);
         ui.status.className = "rtc-status bad";
         self.note("pairing failed: " + (err && err.message || err), "bad");
       });
+  };
+
+  /**
+   * showAnswerQr: put the answer code up as a QR, or say in one sentence why not.
+   *
+   * A long answer code is the normal case over WebRTC (the code carries the whole
+   * session description), so "too long for a QR" is not an error — it is the
+   * reason the COPY button is the primary path, and it is stated, not implied.
+   */
+  LimbApp.prototype.showAnswerQr = function (code, ui) {
+    if (!ui || !ui.answerQr) return;
+    var util = this.util;
+
+    util.clear(ui.answerQrMount);
+    var svg = util.qrSvg(code, { cellSize: 4, margin: 2 });
+    if (!svg) {
+      // The caption is the one sentence the operator gets, so it is replaced
+      // rather than joined by a second one. The mount is hidden too: an empty
+      // bone-coloured box under a "no QR" sentence reads as a broken image.
+      ui.answerQrCaption.textContent = "This code is too long for a QR code. Use COPY ANSWER instead.";
+      util.show(ui.answerQrMount, false);
+      util.show(ui.answerQr, true);
+      return;
+    }
+    util.show(ui.answerQrMount, true);
+    util.mountSvg(ui.answerQrMount, svg);
+    ui.answerQrCaption.textContent = "Or hold this up to the computer's camera";
+    util.show(ui.answerQr, true);
   };
 
   LimbApp.prototype.onPairingChannel = function (channel, ui) {
@@ -646,7 +734,7 @@
       ui.status.textContent = "Paired with the computer.";
       ui.status.className = "rtc-status ok";
     }
-    this.setState("Attached over WebRTC.", "ok");
+    this.setState("Attached over the direct link.", "ok");
     this.note("pairing: channel open", "ok");
 
     // Re-announce over the new transport; the Brain's welcome then starts the organ.
@@ -663,10 +751,10 @@
     }
     this.welcomed = false;
     if (ui) {
-      ui.status.textContent = "The computer disconnected. Paste a new offer code to pair again.";
+      ui.status.textContent = "The computer lost the link. Make a new offer code on the computer, then paste it here.";
       ui.status.className = "rtc-status bad";
     }
-    this.setState("Link closed.", "bad");
+    this.setState("The link to the computer closed.", "bad");
     this.note("pairing: channel closed", "warn");
   };
 
