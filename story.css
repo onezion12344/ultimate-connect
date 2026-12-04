@@ -75,8 +75,8 @@ body.story { min-height: 100vh; }
   top: -64px;
   z-index: 20;
   padding: 10px 16px;
-  border: 1px solid var(--copper-hi);
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
   background: var(--panel);
   color: var(--ink);
   font-family: var(--sans);
@@ -87,7 +87,7 @@ body.story { min-height: 100vh; }
   transition: top 120ms ease;
 }
 .story-skip:focus { top: 12px; }
-.story-skip:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 2px; }
+.story-skip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Long paths, codes and URLs break rather than push the page sideways. */
 .story-section, .story-hero, .organs > *, .steps > *, .bodies > *, .kiro-list > * {
@@ -98,20 +98,21 @@ code, .story-link { overflow-wrap: anywhere; }
 /* ---------- links ---------- */
 
 .story-link {
-  color: var(--copper-hi);
+  color: var(--ink);
+  font-weight: 700;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
-  text-decoration-color: var(--copper-lo);
+  text-decoration-color: var(--patch-hand);
 }
-.story-link:hover { color: var(--ink); text-decoration-color: var(--copper-hi); }
+.story-link:hover { color: var(--ink); text-decoration-color: var(--ink); }
 .story-link:focus-visible {
-  outline: 2px solid var(--copper-hi);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 /* A visited story link stays the same colour: this is a narrative, not a wiki. */
-.story-link:visited { color: var(--copper-hi); }
+.story-link:visited { color: var(--ink); }
 
 code {
   font-family: var(--mono);
@@ -353,9 +354,9 @@ code {
 
 @keyframes storyCoil {
   0%, 3%   { filter: none; }
-  14%      { filter: drop-shadow(0 0 8px rgba(214, 146, 79, .85)); }
-  34%      { filter: drop-shadow(0 0 5px rgba(214, 146, 79, .45)); }
-  52%      { filter: drop-shadow(0 0 3px rgba(214, 146, 79, .18)); }
+  14%      { filter: drop-shadow(0 0 8px rgba(246, 207, 90, .95)); }
+  34%      { filter: drop-shadow(0 0 5px rgba(246, 207, 90, .55)); }
+  52%      { filter: drop-shadow(0 0 3px rgba(246, 207, 90, .25)); }
   70%, 100% { filter: none; }
 }
 
@@ -389,23 +390,78 @@ code {
 
 /* ---------- shared section furniture ---------- */
 
+/* A patch: a rounded piece of cloth with a running stitch sewn inside its edge.
+   The stitch is ::after, inset 7px, and ignores the pointer; whatever the patch
+   holds is lifted above it. A white patch takes the quieter stitch colour. */
+.story-section,
+.story-hero-art,
+body.story .organ,
+body.story .step,
+body.story .body-plate {
+  position: relative;
+  border: 0;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  background-image: none;
+  box-shadow: none;
+}
+.story-section::after,
+.story-hero-art::after,
+body.story .organ::after,
+body.story .step::after,
+body.story .body-plate::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed var(--thread-on-white);
+  border-radius: var(--radius-inner);
+  pointer-events: none;
+}
+.story-section > *,
+.story-hero-art > *,
+body.story .organ > *,
+body.story .step > *,
+body.story .body-plate > * {
+  position: relative;
+  z-index: 1;
+}
+
 .story-section {
-  margin: 0 0 clamp(44px, 7vw, 76px);
+  margin: 0 0 clamp(24px, 4vw, 40px);
+  padding: clamp(24px, 3.4vw, 40px);
   scroll-margin-top: 20px;
 }
 
+/* Cards inside a white section sit on the ground colour, so they read as
+   patches sewn onto the section and not as outlines drawn on it. */
+body.story .step,
+body.story .body-plate { background-color: var(--ground); }
+body.story .step::after,
+body.story .body-plate::after { border-color: var(--thread); }
+
+/* The old lab plate title: no small-caps, no copper seam under it. */
+body.story .panel-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variant: normal;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+body.story .panel-title::after { display: none; }
+
 .story-h2 {
-  font-size: clamp(20px, 2.6vw, 24px);
-  letter-spacing: .1em;
-  margin: 0;
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.05;
+  letter-spacing: -.025em;
+  margin: 0 0 12px;
 }
 
 .story-lede {
   margin: 0 0 clamp(18px, 2.4vw, 26px);
   max-width: 66ch;
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
 }
 
 /* ---------- 2. the film ---------- */
@@ -416,10 +472,8 @@ code {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-lo);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+  border-radius: var(--radius-inner);
+  background: var(--ground);
 }
 
 .film-poster {
@@ -449,27 +503,26 @@ code {
   gap: 10px;
   min-height: 48px;
   padding: 0 22px 0 18px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--brass-a) 0%, var(--brass-a) 55%, var(--brass-b) 100%);
-  color: var(--ink-on-brass);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #ffffff;
   font-family: var(--sans);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  letter-spacing: .06em;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .85);
   transition: background 140ms ease, transform 140ms ease;
 }
 
 .film-play:hover .film-play-pill {
-  background: linear-gradient(180deg, var(--copper-hi) 0%, var(--copper-hi) 55%, var(--brass-b) 100%);
+  background: var(--ink-2);
   transform: translateY(-1px);
 }
 
 .film-play:focus-visible { outline: none; }
 .film-play:focus-visible .film-play-pill {
-  outline: 2px solid var(--copper-hi);
-  outline-offset: 4px;
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
 }
 
 .film-play-glyph { width: 14px; height: 14px; flex: none; }
@@ -511,7 +564,23 @@ code {
   gap: 14px;
 }
 
-.organ { display: grid; align-content: start; gap: 0; }
+.organ { display: grid; align-content: start; gap: 0; padding: 22px 22px 24px; }
+
+/* Each organ is sewn from its own cloth. The stitch on a coloured patch is the
+   white thread; Demo Limb is the white patch, so it keeps the quiet stitch. */
+body.story .organ--hand     { background-color: var(--patch-hand); }
+body.story .organ--eye      { background-color: var(--patch-eye); }
+body.story .organ--voice    { background-color: var(--patch-voice); }
+body.story .organ--nerve    { background-color: var(--patch-nerve); }
+body.story .organ--ping     { background-color: var(--patch-ping); }
+body.story .organ--reflexes { background-color: var(--patch-reflexes); }
+body.story .organ--link     { background-color: var(--patch-link); }
+body.story .organ::after { border-color: var(--thread); }
+body.story .organ--link::after { border-color: var(--thread-on-white); }
+
+/* Body copy on coloured cloth is ink, not --ink-2: the lighter ink drops under
+   4.5:1 on the sun and rose patches. */
+body.story .organ .organ-what { color: var(--ink); }
 
 /* One line weight, no fill: the glyph is a schematic, not an illustration. */
 .organ-glyph {
@@ -519,13 +588,13 @@ code {
   height: 26px;
   margin-bottom: 10px;
   fill: none;
-  stroke: var(--copper-hi);
-  stroke-width: 1.4;
+  stroke: var(--ink);
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.organ-name { font-size: 16px; }
+.organ-name { font-size: 22px; line-height: 1.05; margin-bottom: 6px; }
 
 .organ-what {
   margin: 0;
@@ -548,55 +617,56 @@ code {
   counter-reset: step;
 }
 
-.step { position: relative; padding-top: 18px; }
+.step { position: relative; padding: 22px; }
 
 .step-num {
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  margin-bottom: 10px;
-  border: 1px solid var(--copper);
+  width: 30px;
+  height: 30px;
+  margin-bottom: 12px;
   border-radius: 50%;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--copper-hi);
+  background: var(--ink);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
 }
 
+/* The pairing diagram sits on a white tile of its own, so the line drawing is
+   ink on white whatever the card behind it is. */
 .step-art {
   display: block;
   width: 100%;
-  max-width: 180px;
+  max-width: 200px;
   height: auto;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
+  padding: 10px;
+  border-radius: var(--radius-inner);
+  background: var(--surface);
   fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.6;
+  stroke: var(--ink);
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .step-name {
   margin: 0 0 6px;
-  font-family: var(--serif);
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: .04em;
-  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.1;
 }
 
 .step p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.55;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 .step strong {
   color: var(--ink);
-  font-weight: 600;
-  letter-spacing: .04em;
+  font-weight: 700;
 }
 
 /* ---------- 5. two bodies ---------- */
@@ -607,23 +677,23 @@ code {
   gap: 14px;
 }
 
-.body-plate { display: grid; align-content: start; }
+.body-plate { display: grid; align-content: start; padding: 22px; }
 
-.body-plate-name { font-size: 16px; }
+.body-plate-name { font-size: 22px; line-height: 1.1; margin-bottom: 8px; }
 
 .body-plate p {
   margin: 0 0 12px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
-.body-plate-link { margin: 0; font-size: 14px; }
+.body-plate-link { margin: 0; font-size: 15px; }
 
 .body-plate-note {
   margin-left: 6px;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--ink-2);
 }
 
 /* ---------- 6. built with Kiro ---------- */
@@ -632,28 +702,27 @@ code {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
+  border-top: 2px dashed var(--thread-on-white);
 }
 
 .kiro-list li {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  border-bottom: 2px dashed var(--thread-on-white);
 }
 
 .kiro-list .story-link {
   font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: .02em;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .kiro-what {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 /* ---------- 7. footer ---------- */
@@ -664,21 +733,21 @@ code {
   padding: 0 clamp(16px, 4vw, 40px) clamp(32px, 5vw, 56px);
   display: grid;
   gap: 8px;
-  border-top: 1px solid var(--line);
+  border-top: 2px dashed var(--thread-on-white);
   padding-top: 20px;
 }
 
 .story-footer-row {
   margin: 0;
-  font-size: 13px;
-  color: var(--muted);
+  font-size: 14px;
+  color: var(--ink-2);
 }
 
 .story-footer-made {
   font-family: var(--mono);
   font-size: 12px;
-  letter-spacing: .08em;
-  color: var(--muted);
+  letter-spacing: .06em;
+  color: var(--ink-2);
 }
 
 /* ---------- breakpoints ---------- */
@@ -714,7 +783,7 @@ code {
   #story-main { padding-left: 16px; padding-right: 16px; }
   .story-hero { gap: 22px; }
   .story-hero .creature { max-height: 260px; }
-  .story-name { letter-spacing: .03em; }
+  .story-section { padding: 22px 18px; }
   .story-actions { gap: 10px; }
   .story-btn { width: 100%; }
   .steps { gap: 12px; }
