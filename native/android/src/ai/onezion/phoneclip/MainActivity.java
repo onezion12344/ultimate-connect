@@ -114,6 +114,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView inferRowStatus;
     private MaterialButton inferDownload;
     private TextInputLayout inferTokenBox;
+    private TextView mcpRowStatus;
+    private android.widget.Switch mcpSwitch;
     private volatile boolean downloadPaused;
     private Thread downloadThread;
     private int inferTicks;
@@ -754,6 +756,9 @@ public class MainActivity extends AppCompatActivity {
         card.content.addView(rowDivider());
         inferRowStatus = text(inferRowSummary(), 13, MUTED);
         card.content.addView(expandableRow("推理服务", inferRowStatus, inferenceBody, false));
+        card.content.addView(rowDivider());
+        mcpRowStatus = text(mcpRowSummary(), 13, MUTED);
+        card.content.addView(expandableRow("MCP / API（只读）", mcpRowStatus, mcpCard(), false));
         card.content.addView(rowDivider());
         card.content.addView(expandableRow("远程控制",
                 text(remoteControlSummary(), 13, MUTED), remoteBody, false));
@@ -1994,6 +1999,128 @@ public class MainActivity extends AppCompatActivity {
         return content;
     }
 
+    // ---- read-only MCP / API -------------------------------------------------
+
+    /** Body of the collapsible MCP / API row. */
+    private View mcpCard() {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(16), dp(4), dp(16), dp(8));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text("启用 MCP / API（只读）", 14, TEXT));
+        labels.addView(text("Token 与推理服务分开；本机访问同样需要 Token", 12, MUTED));
+        row.addView(labels, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        mcpSwitch = new android.widget.Switch(this);
+        mcpSwitch.setChecked(Config.mcpOn(this));
+        mcpSwitch.setOnCheckedChangeListener((b, on) -> {
+            Config.setMcpOn(this, on);
+            if (on) Config.apiToken(this);
+            mcpAction(on ? "mcpon" : "mcpoff");
+            refreshMcp();
+        });
+        row.addView(mcpSwitch);
+        content.addView(row);
+
+        content.addView(fieldLabel("端点"));
+        java.util.List<String> ips = Devices.nonLoopbackIpv4();
+        if (ips.isEmpty()) {
+            TextView none = text("No LAN or Tailscale address", 12, MUTED);
+            none.setPadding(dp(4), dp(6), dp(4), dp(6));
+            content.addView(none);
+        } else {
+            for (String ip : ips) {
+                endpointRow(content, "http://" + ip + ":" + LocalApi.PORT + "/mcp");
+            }
+        }
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        MaterialButton copy = button("复制 MCP 配置", false, v -> copyMcpConfig());
+        MaterialButton regen = button("重新生成 Token", false,
+                v -> confirmRegenerateApiToken());
+        LinearLayout.LayoutParams c1 = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        c1.topMargin = dp(12);
+        actions.addView(copy, c1);
+        LinearLayout.LayoutParams c2 = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        c2.topMargin = dp(12);
+        c2.leftMargin = dp(8);
+        actions.addView(regen, c2);
+        content.addView(actions);
+
+        TextView note = text("只读。不开放短信、验证码、通讯录、通话记录、通知和屏幕内容；"
+                + "Android 13+ 禁止后台读剪贴板，所以没有剪贴板工具。", 12, MUTED);
+        note.setPadding(0, dp(10), 0, 0);
+        content.addView(note);
+        return content;
+    }
+
+    /** One-line state for the MCP / API plugin row. */
+    private String mcpRowSummary() {
+        if (!Config.mcpOn(this)) return "关闭";
+        java.util.List<String> ips = Devices.nonLoopbackIpv4();
+        if (ips.isEmpty()) return "No LAN or Tailscale address";
+        return "http://" + ips.get(0) + ":" + LocalApi.PORT + "/mcp";
+    }
+
+    private void refreshMcp() {
+        if (mcpRowStatus != null) mcpRowStatus.setText(mcpRowSummary());
+        if (mcpSwitch != null && mcpSwitch.isChecked() != Config.mcpOn(this)) {
+            mcpSwitch.setChecked(Config.mcpOn(this));
+        }
+    }
+
+    private void copyMcpConfig() {
+        java.util.List<String> ips = Devices.nonLoopbackIpv4();
+        if (ips.isEmpty()) {
+            toast("No LAN or Tailscale address");
+            return;
+        }
+        String ip = ips.get(0);
+        try {
+            org.json.JSONObject cfg = new org.json.JSONObject()
+                    .put("type", "http")
+                    .put("url", "http://" + ip + ":" + LocalApi.PORT + "/mcp")
+                    .put("headers", new org.json.JSONObject()
+                            .put("Authorization", "Bearer " + Config.apiToken(this)));
+            copyText(cfg.toString());
+            toast("MCP 配置已复制");
+        } catch (Exception e) {
+            toast("无法生成 MCP 配置");
+        }
+    }
+
+    private void confirmRegenerateApiToken() {
+        new android.app.AlertDialog.Builder(this,
+                android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("重新生成 Token")
+                .setMessage("旧 Token 会立即失效，已连接的客户端需要更新配置。")
+                .setPositiveButton("重新生成", (d, w) -> {
+                    if (Config.rotateApiToken(this)) {
+                        refreshMcp();
+                        toast("MCP Token 已更新");
+                    } else {
+                        toast("Token 更新失败，旧 Token 仍然有效");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void mcpAction(String action) {
+        Intent i = new Intent(this, ClipService.class);
+        i.putExtra("action", action);
+        ShareActivity.startServiceSafely(this, i);
+    }
+
     private void endpointRow(LinearLayout content, String url) {
         TextView t = text(url, 12, MUTED);
         t.setTypeface(Typeface.MONOSPACE);
@@ -2842,6 +2969,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void refresh() {
         if (inferSwitch != null) refreshInference();
+        refreshMcp();
         boolean running = Config.enabled(this) && ClipService.isRunning(this);
         boolean photos = canReadPhotos();
         String status = !running ? "已停止"

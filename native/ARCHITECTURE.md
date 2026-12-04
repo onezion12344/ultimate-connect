@@ -107,19 +107,60 @@ the backend rebuilds once on CPU for the rest of the run.
 
 ## Read-only MCP server
 
-`POST /mcp` speaks the Streamable HTTP shape with no SSE, no session id and no
-server-initiated message: `initialize` → `notifications/initialized` →
-`tools/list` → `tools/call`, plus `ping`; `GET`/`DELETE` answer 405.
+The MCP server runs **on the phone**, not on the Mac, inside the same local HTTP
+server that carries inference (`:8765`, `LocalApi`). The Mac app has no MCP code.
+It is off by default: `Config.mcpOn` starts false and the Plugins tab row
+"MCP / API (read-only)" turns it on. While it is off, `/mcp` and `/v1/phone/*`
+answer 404, so a disabled server does not advertise itself.
 
-The phone pairing token is refused here. A separate API token is accepted on
-`/mcp` and the read-only GETs only; elsewhere it answers `403 read-only token` and
-never acts as a heartbeat. A bad token is 403 **without** `WWW-Authenticate` (no
-OAuth discovery), and a non-loopback `Origin` is refused. Tools — `list_devices`,
-`get_presence`, `search_photos`, `list_phone_files`, `get_phone_file`,
-`get_clipboard` — are read-only, take a closed argument object and return
-`structuredContent`. A phone the registry shows offline fails fast with `isError`
-instead of spending the sidecar timeout. Unreachable by design: setting the
-clipboard, uploads, `exec`, album indexing, the update routes, registry writes.
+`POST /mcp` speaks the Streamable HTTP shape, version `2025-06-18` or
+`2025-11-25`, with no SSE, no session id, no server-initiated message and no
+batch: `initialize` → `notifications/initialized` → `tools/list` → `tools/call`,
+plus `ping`. Replies are `application/json` only; `GET` and `DELETE` answer 405.
+Any message without an `id` is accepted as a notification and answered 202.
+
+Tools, all read-only and confined to `/storage/emulated/0`:
+
+| Tool | Returns |
+|---|---|
+| `get_phone_status` | Model, Android and app version, battery, charging, presence, network, whether the clip service runs, whether all-files access is granted |
+| `list_files` | A directory listing; directories first, then by name |
+| `get_file` | Image ≤ 4 MB inline, UTF-8 text ≤ 256 KB inline, otherwise metadata plus a `download_url` that needs the same header |
+| `list_recent_photos` | MediaStore images, newest first; the Mac's own receive folders excluded |
+| `get_photo` | Downscaled JPEG (long edge `max_px`, 256–2048) with EXIF date and size, decoded with `inSampleSize` |
+| `list_transcripts` | The phone app's own transcription records, newest first |
+| `get_transcript` | One transcript's text, capped at 256 KB with a truncated flag |
+
+The same seven calls have a GET-only mirror: `GET /v1/phone/status`, `/files`,
+`/file`, `/photos`, `/photo`, `/transcripts`, `/transcript`. `/v1/phone/file` is
+the one route that owns its thread for the whole transfer.
+
+**Access rules.** An API token separate from the inference token is required from
+every source, loopback included — another app on the phone must not read the
+owner's files just because it shares the device. The token is 32 `SecureRandom`
+bytes hex encoded, and it is compared in constant time (`MessageDigest.isEqual`).
+A missing or wrong token is 403 **without** `WWW-Authenticate`, because a 401
+challenge sends Claude Code and Codex into OAuth discovery this static-token
+server has none of. Peers are classified before that: loopback, Tailscale
+(`100.64/10`) and RFC1918 are served, anything else gets `403 source_forbidden`,
+and an `Origin` header that is present but not allowed gets
+`403 origin_forbidden`.
+
+**Confinement.** `PhoneFiles` reuses the sidecar's rules: everything resolves
+inside `/storage/emulated/0`, `..` is refused before canonicalisation, a symlink
+resolving outside the root is refused, and `Android/data` and `Android/obb` are
+hidden from both listing and direct access. Nothing writes, deletes or executes.
+
+**Deliberately absent:** SMS and one-time codes, contacts, call log,
+notifications, screen content and `exec`. There is also **no clipboard tool** —
+Android 13 and later forbid background clipboard reads, so the clipboard stays
+the Quick Settings tile's deliberate tap, never an MCP call.
+
+**Load shape.** Every call runs off the HTTP thread on a fixed pool with at most
+two in flight, under a 20 s cap, and replies are capped at 8 MB. A third
+concurrent call gets a `busy` result rather than queueing without limit, and any
+failure from a tool — including OOM — becomes an `isError` result rather than a
+dead pool thread.
 
 ## Wiki feed
 

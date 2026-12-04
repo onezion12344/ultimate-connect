@@ -108,24 +108,30 @@ final class Devices {
     }
 
     static String bestAddress() {
-        String lan = null;
+        return PhoneAddresses.best(nonLoopbackIpv4());
+    }
+
+    /**
+     * The IPv4 addresses the API would actually serve: Tailscale 100.64/10
+     * first, then RFC1918. Public, loopback and IPv6 addresses are dropped so the
+     * MCP / API row never shows an endpoint a computer cannot reach.
+     */
+    static List<String> nonLoopbackIpv4() {
+        List<String> all = new ArrayList<>();
         try {
             for (java.net.NetworkInterface ni
                     : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
                 if (!ni.isUp() || ni.isLoopback()) continue;
                 for (java.net.InterfaceAddress ia : ni.getInterfaceAddresses()) {
                     java.net.InetAddress a = ia.getAddress();
-                    if (a == null || a.isLoopbackAddress()) continue;
+                    if (!(a instanceof java.net.Inet4Address)) continue;
                     String h = a.getHostAddress();
                     if (h == null) continue;
-                    int p = h.indexOf('%');
-                    if (p > 0) h = h.substring(0, p);
-                    if (h.startsWith("100.")) return h; // Tailscale CGNAT first
-                    if (lan == null && !a.isLinkLocalAddress()) lan = h;
+                    if (!all.contains(h)) all.add(h);
                 }
             }
         } catch (Exception ignored) {}
-        return lan == null ? "127.0.0.1" : lan;
+        return PhoneAddresses.filter(all);
     }
 
     /** Reachable address for other devices: inference port only when the API is on. */

@@ -135,9 +135,9 @@ check("presence sampling marks the pair it puts on the wire",
 # --- 5. version pin for the same-version rollback -------------------------
 check("versionCode stays 10431", "versionCode 10431" in build)
 # This overlay keeps its own reviewed versionName (the hotfix used 1.4.31-anrfix,
-# this UI pass uses 1.4.31-ui); the versionCode pin is what makes a same-version
-# rollback installable.
-check("versionName is 1.4.31-ui", "versionName '1.4.31-ui'" in build)
+# the UI pass used 1.4.31-ui, this MCP pass uses 1.4.31-mcp); the versionCode pin
+# is what makes a same-version rollback installable.
+check("versionName is 1.4.31-mcp", "versionName '1.4.31-mcp'" in build)
 
 # --- 6. pure presence class, compiled and executed ------------------------
 check("pure Presence class exists", PRESENCE.is_file())

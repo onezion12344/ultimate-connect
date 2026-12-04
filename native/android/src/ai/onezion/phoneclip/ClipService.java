@@ -58,6 +58,7 @@ public class ClipService extends Service {
     private volatile boolean running = true;
     private Thread pollThread;
     private LocalApi localApi;
+    private McpHandler mcpHandler;
 
     // ---- poll self-healing (2026-12-02 CLOSE_WAIT stall) --------------------
     /** Set when a poll attempt starts and again on every success/exception. */
@@ -170,7 +171,7 @@ public class ClipService extends Service {
         bg.postDelayed(this::checkUpdate, 45000);
         bg.postDelayed(dailyTask, 90000);
 
-        if (Config.inferOn(this)) {
+        if (Config.inferOn(this) || Config.mcpOn(this)) {
             bg.post(this::startInference);
         }
     }
@@ -331,7 +332,19 @@ public class ClipService extends Service {
         });
         if ("inferoff".equals(action)) bg.post(() -> {
             Config.setInferOn(this, false);
-            stopInference();
+            // The API can stay up for MCP even with the inference engine off.
+            if (Config.mcpOn(this)) updateNotification();
+            else stopInference();
+        });
+        if ("mcpon".equals(action)) bg.post(() -> {
+            Config.setMcpOn(this, true);
+            Config.apiToken(this);
+            startInference();
+        });
+        if ("mcpoff".equals(action)) bg.post(() -> {
+            Config.setMcpOn(this, false);
+            if (Config.inferOn(this)) updateNotification();
+            else stopInference();
         });
         if ("inferregen".equals(action)) bg.post(() -> {
             Config.regenerateInferToken(this);
@@ -1362,17 +1375,38 @@ public class ClipService extends Service {
     // ---- local inference ----------------------------------------------------
 
     private void startInference() {
+        if (!Config.inferOn(this) && !Config.mcpOn(this)) {
+            stopInference();
+            return;
+        }
         if (localApi != null && localApi.isRunning()) return;
         try {
+            // The same HTTP server carries inference, MCP and the /v1/phone
+            // mirror. The MCP switch alone must start it even with inference off.
+            mcpHandler = new McpHandler(
+                    new McpHandler.Gate() {
+                        @Override public boolean enabled() {
+                            return Config.mcpOn(ClipService.this);
+                        }
+
+                        @Override public String token() {
+                            return Config.apiToken(ClipService.this);
+                        }
+                    },
+                    new PhoneTools(this), versionName());
             localApi = new LocalApi(Inference.get(this), Config.inferToken(this),
-                    ModelCatalog.S1_ID);
+                    ModelCatalog.S1_ID, mcpHandler);
             localApi.start();
             updateNotification();
-            Log.i(TAG, "inference api listening on " + LocalApi.PORT);
+            Log.i(TAG, "local api listening on " + LocalApi.PORT);
         } catch (Exception e) {
-            Log.w(TAG, "inference start failed: " + e);
+            Log.w(TAG, "local api start failed: " + e);
             localApi = null;
-            note("推理服务启动失败");
+            if (mcpHandler != null) {
+                mcpHandler.close();
+                mcpHandler = null;
+            }
+            note("本地 API 启动失败");
         }
         // Idle-unload watchdog lives with the API. It used to be scheduled once
         // in onCreate, so enabling inference later never unloaded the model.
@@ -1388,8 +1422,20 @@ public class ClipService extends Service {
             localApi.stop();
             localApi = null;
         }
+        if (mcpHandler != null) {
+            mcpHandler.close();
+            mcpHandler = null;
+        }
         try { Inference.get(this).unload(); } catch (Throwable ignored) {}
         updateNotification();
+    }
+
+    private String versionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "1.4.31-mcp";
+        }
     }
 
     /** Unloads the model after 10 idle minutes; backs off while nothing is loaded. */
@@ -1497,8 +1543,8 @@ public class ClipService extends Service {
     }
 
     private void updateNotification() {
-        boolean inf = localApi != null && localApi.isRunning();
-        note(inf ? "Watching camera + clipboard · 推理服务 :" + LocalApi.PORT
+        boolean api = localApi != null && localApi.isRunning();
+        note(api ? "Watching camera + clipboard · 本地 API :" + LocalApi.PORT
                 : "Watching camera + clipboard");
     }
 

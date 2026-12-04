@@ -54,15 +54,15 @@ public class InferenceTest {
         eq("loopback v4", NetPolicy.classify("127.0.0.1"), NetPolicy.Source.LOOPBACK);
         eq("loopback v6", NetPolicy.classify("::1"), NetPolicy.Source.LOOPBACK);
         eq("loopback mapped", NetPolicy.classify("::ffff:127.0.0.1"), NetPolicy.Source.LOOPBACK);
-        eq("tailscale low", NetPolicy.classify("100.64.0.10"), NetPolicy.Source.PRIVATE);
-        eq("tailscale high", NetPolicy.classify("100.64.0.10"), NetPolicy.Source.PRIVATE);
+        eq("tailscale low", NetPolicy.classify("100.64.0.1"), NetPolicy.Source.PRIVATE);
+        eq("tailscale high", NetPolicy.classify("100.127.255.254"), NetPolicy.Source.PRIVATE);
         eq("tailscale below", NetPolicy.classify("100.63.255.254"), NetPolicy.Source.PUBLIC);
         eq("tailscale above", NetPolicy.classify("100.128.0.1"), NetPolicy.Source.PUBLIC);
         eq("rfc1918 10", NetPolicy.classify("10.0.0.5"), NetPolicy.Source.PRIVATE);
         eq("rfc1918 172", NetPolicy.classify("172.16.0.1"), NetPolicy.Source.PRIVATE);
         eq("rfc1918 172 edge", NetPolicy.classify("172.31.255.254"), NetPolicy.Source.PRIVATE);
         eq("rfc1918 172 out", NetPolicy.classify("172.32.0.1"), NetPolicy.Source.PUBLIC);
-        eq("rfc1918 192", NetPolicy.classify("192.168.1.20"), NetPolicy.Source.PRIVATE);
+        eq("rfc1918 192", NetPolicy.classify("192.168.1.10"), NetPolicy.Source.PRIVATE);
         eq("public 8", NetPolicy.classify("8.8.8.8"), NetPolicy.Source.PUBLIC);
         eq("public 1", NetPolicy.classify("1.1.1.1"), NetPolicy.Source.PUBLIC);
         eq("public test", NetPolicy.classify("203.0.113.5"), NetPolicy.Source.PUBLIC);
@@ -484,7 +484,7 @@ public class InferenceTest {
         check("health body", new String(h.body, StandardCharsets.UTF_8)
                 .contains("\"ok\":true"));
 
-        h = LocalApi.dispatch(http("GET", "/v1/models", "100.64.0.10", token, null),
+        h = LocalApi.dispatch(http("GET", "/v1/models", "100.64.0.1", token, null),
                 inf, token, ModelCatalog.S1_ID, t0);
         eq("models 200", h.status, 200);
 
@@ -492,11 +492,11 @@ public class InferenceTest {
                 inf, token, ModelCatalog.S1_ID, t0);
         eq("public 403", h.status, 403);
 
-        h = LocalApi.dispatch(http("GET", "/health", "192.168.1.20", null, null),
+        h = LocalApi.dispatch(http("GET", "/health", "192.168.1.9", null, null),
                 inf, token, ModelCatalog.S1_ID, t0);
         eq("private no token 401", h.status, 401);
 
-        h = LocalApi.dispatch(http("GET", "/health", "192.168.1.20", "wrong", null),
+        h = LocalApi.dispatch(http("GET", "/health", "192.168.1.9", "wrong", null),
                 inf, token, ModelCatalog.S1_ID, t0);
         eq("private wrong token 401", h.status, 401);
 
