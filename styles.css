@@ -118,7 +118,6 @@ body {
 .bar {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--pad); padding: 14px var(--pad);
-  border-bottom: 1px solid var(--line);
   background: var(--ground);
   flex-wrap: wrap;
 }
@@ -126,20 +125,28 @@ body {
 .bar-left { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex-wrap: wrap; }
 .bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 
+/* The brand mark: a lilac rounded square with a dashed ink line through it. */
 .mark {
-  width: 10px; height: 10px; border-radius: 50%;
+  position: relative;
+  width: 30px; height: 30px;
+  border-radius: 8px;
   align-self: center; flex: none;
-  background: var(--copper);
-  box-shadow: 0 0 0 4px var(--alive-dim);
+  background: var(--patch-eye);
+}
+.mark::after {
+  content: "";
+  position: absolute;
+  left: 7px; right: 7px; top: 50%;
+  border-top: 2.5px dashed var(--ink);
+  transform: translateY(-50%);
 }
 
 .title {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 20px;
-  font-weight: 400;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  font-weight: 800;
+  letter-spacing: -.01em;
   text-transform: none;
   color: var(--ink);
 }
@@ -153,29 +160,28 @@ body {
   min-width: 0;
 }
 
-/* ROOM / LIMBS / LINK — small brass tags, label above value */
-/* ROOM / LIMBS / LINK — small brass tags. All three stand 44px tall so the
-   COPY control inside the room tag keeps a full touch target without the row
+/* ROOM / LIMBS / LINK: white rounded chips. All three stand 44px tall so the
+   COPY control inside the room chip keeps a full touch target without the row
    looking ragged. */
 .room, .stat {
   display: inline-flex; align-items: center; gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0 16px;
   min-height: 44px;
-  background: var(--panel-hi);
+  background: var(--surface);
   max-width: 100%;
   min-width: 0;
 }
 
-.room { padding: 0 4px 0 10px; }
-.room .btn { padding: 0 12px; border-color: var(--line-2); flex: none; white-space: nowrap; }
+.room { padding: 0 4px 0 16px; }
+.room .btn { padding: 0 14px; flex: none; white-space: nowrap; }
 .room-code, .stat-value { flex: none; }
 
 .room-label, .stat-label {
-  font-family: var(--sans); font-size: 11px; font-weight: 500;
-  letter-spacing: .1em; color: var(--muted);
-  font-variant: small-caps; text-transform: none;
+  font-family: var(--sans); font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; color: var(--ink-2);
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -455,54 +461,54 @@ textarea { max-width: 100%; }
   line-height: 1.5; position: relative; z-index: 1;
 }
 
-/* ---------- buttons ---------- */
+/* ---------- buttons ----------
+   The default button is an ink pill. Secondary buttons are a translucent white
+   fill with ink text; the sun colour is reserved for the one primary action. */
 
 .btn {
   appearance: none;
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .08em;
+  font-weight: 700;
+  letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--ink);
-  background: var(--panel-hi);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 0 18px;
+  color: var(--surface);
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 0 20px;
   min-height: 44px;
   cursor: pointer;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease,
               box-shadow 200ms ease, transform 100ms ease;
 }
-.btn:hover { background: var(--btn-hover); border-color: var(--copper-hi); }
+.btn:hover { background: var(--ink-2); border-color: var(--ink-2); }
 .btn:active { transform: translateY(1px); }
-.btn:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 2px; }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
-.btn[disabled]:hover { background: var(--panel-hi); border-color: var(--line); }
+.btn[disabled]:hover { background: var(--ink); border-color: var(--ink); }
 
-/* The brass ramp holds its light tone across the band the label sits in and only
-   darkens at the bottom edge, so the 13px label keeps AA against the ground it is
-   actually drawn on (the two-stop version dropped to 3.2:1 under the text). */
+/* One keyboard ring for everything that can take focus. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* IT'S ALIVE and the pairing accept: the sun, with ink text. A 2px ink edge keeps
+   it a button on a white patch, where yellow alone is only 1.5:1. */
 .btn-primary {
   background: var(--patch-hand);
-  border: 0;
+  border-color: var(--ink);
   color: var(--ink);
-  font-weight: 700;
 }
-.btn-primary:hover {
-  background: var(--patch-hand);
-  border: 0;
-}
+.btn-primary:hover { background: var(--patch-hand); border-color: var(--ink); box-shadow: 0 0 0 3px var(--shadow-ink); }
+.btn-primary[disabled]:hover { box-shadow: none; }
 
-/* While the body is alive the primary control may carry a soft green halo —
-   the only green outside the creature, the link value and the organ slots.
+/* While the body is alive the primary control may carry a soft green halo.
    `is-glow` is held for the length of the alive sequence by creature.js. */
 .creature.is-glow ~ .stage-foot #btn-alive {
-  box-shadow: 0 0 0 3px var(--alive-dim);
+  box-shadow: 0 0 0 4px var(--alive-dim);
 }
 
-.btn-ghost { background: transparent; border-color: var(--line); color: var(--muted); }
-.btn-ghost:hover { background: transparent; color: var(--ink); border-color: var(--copper-hi); }
+.btn-ghost { background: var(--white-soft); border-color: var(--thread-on-white); color: var(--ink); }
+.btn-ghost:hover { background: var(--surface); border-color: var(--ink); color: var(--ink); }
+.btn-ghost[disabled]:hover { background: var(--white-soft); border-color: var(--thread-on-white); }
 .btn-wide { width: 100%; }
 .btn-glyph { color: inherit; opacity: .72; font-size: 10px; vertical-align: 1px; }
 
@@ -558,24 +564,24 @@ textarea { max-width: 100%; }
 .panel-title {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0 0 6px;
   font-family: var(--display);
   font-size: 20px;
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -.01em;
-  text-transform: none;
+  text-transform: lowercase;
   color: var(--ink);
 }
+.panel-title::first-letter { text-transform: uppercase; }
+.panel > .panel-title { padding-left: 17px; }
 
 /* The status dot: dim until the patch is usable. A patch with a disabled
    control has no live limb behind it, so it stays dim; otherwise it is alive. */
 .panel > .panel-title::before {
   content: "";
-  flex: none;
+  position: absolute;
+  left: 0; top: .28em;
   width: 9px; height: 9px;
   border-radius: 50%;
   background: var(--ink);
@@ -587,9 +593,8 @@ textarea { max-width: 100%; }
   opacity: 1;
 }
 
-/* A control inside a title (SOUND ON in the log, CLOSE in the demo card) goes to
-   the right edge; the flex row replaces the old float. */
-.panel-title .btn { margin: 0 0 0 auto; float: none; }
+/* A control inside a title (SOUND ON in the log) keeps its own case. */
+.panel-title .btn { text-transform: uppercase; }
 
 .panel-lede {
   margin: 0 0 14px;
@@ -657,12 +662,11 @@ textarea { max-width: 100%; }
 .code {
   width: 100%; box-sizing: border-box; resize: vertical;
   font-family: var(--mono); font-size: 11px; line-height: 1.5;
-  color: var(--ink); background: var(--bg);
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  padding: 9px;
+  color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--thread-on-white); border-radius: var(--radius-sm);
+  padding: 9px 12px;
   overflow-wrap: anywhere; word-break: break-word;
 }
-.code:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 1px; }
 .code[aria-invalid="true"] {
   border-color: var(--bad);
   box-shadow: inset 0 0 0 1px var(--bad-dim);
@@ -688,16 +692,15 @@ textarea { max-width: 100%; }
 .hand-input {
   width: 100%; box-sizing: border-box; min-height: 66px; resize: vertical;
   font-family: var(--mono); font-size: 12px;
-  color: var(--ink); background: var(--bg);
-  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px;
+  color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--thread-on-white); border-radius: var(--radius-sm); padding: 9px 12px;
   overflow-wrap: anywhere;
 }
-.hand-input:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 1px; }
 
 .hand-buffer {
   font-family: var(--mono); font-size: 11px; color: var(--ink);
-  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
-  padding: 8px; max-height: 130px; overflow: auto; white-space: pre-wrap;
+  background: var(--surface); border: 1.5px solid var(--thread-on-white); border-radius: var(--radius-sm);
+  padding: 8px 12px; max-height: 130px; overflow: auto; white-space: pre-wrap;
   overflow-wrap: anywhere; word-break: break-word;
 }
 .hand-buffer.empty { color: var(--muted); font-style: italic; }
@@ -711,7 +714,7 @@ textarea { max-width: 100%; }
   transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
   min-height: 44px;
 }
-.drop:hover, .drop:focus-visible { border-color: var(--copper-hi); color: var(--ink); }
+.drop:hover, .drop:focus-visible { border-color: var(--ink); color: var(--ink); }
 .drop.hot { border-color: var(--copper-hi); color: var(--ink); background: var(--surface); }
 
 .transfers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
@@ -788,7 +791,6 @@ textarea { max-width: 100%; }
 }
 .switch:checked::before { background: var(--copper-lo); border-color: var(--copper); }
 .switch:checked::after { transform: translateX(14px); background: var(--copper-hi); }
-.switch:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 0; border-radius: var(--radius-sm); }
 
 .rule-fire {
   font-family: var(--mono); font-size: 9.5px; color: var(--muted);
@@ -809,11 +811,10 @@ textarea { max-width: 100%; }
 .input, .range {
   width: 100%; box-sizing: border-box;
   font-family: var(--mono); font-size: 12px;
-  color: var(--ink); background: var(--bg);
-  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px;
+  color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--thread-on-white); border-radius: var(--radius-sm); padding: 9px 12px;
   min-height: 44px;
 }
-.input:focus-visible, .range:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 1px; }
 .range {
   padding: 0; min-height: 32px; accent-color: var(--copper);
   border: 0; background: none;
@@ -1155,8 +1156,8 @@ textarea { max-width: 100%; }
   font-family: var(--mono);
   font-size: .92em;
   color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background: var(--surface);
+  border: 1px solid var(--thread-on-white);
   border-radius: var(--radius-xs);
   padding: 0 4px;
 }
@@ -1188,8 +1189,7 @@ textarea { max-width: 100%; }
   cursor: pointer;
   transition: color 140ms ease, border-color 140ms ease;
 }
-.btn-text:hover { color: var(--ink); border-bottom-color: var(--copper-hi); }
-.btn-text:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 3px; }
+.btn-text:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
 /* ---------- QR ----------
    Bone light field, lab-dark modules: scanners expect dark-on-light, and a QR is
@@ -1372,7 +1372,6 @@ textarea { max-width: 100%; }
   border-bottom: 1px solid var(--line);
 }
 
-.link-save:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 2px; }
 
 /* ---------- camera answer scan ----------
    Reuses .demo-root as its backdrop (same modal reasons), so only the card and
@@ -1444,17 +1443,15 @@ textarea { max-width: 100%; }
    thing a new operator reaches for, so it becomes a real 44px control. */
 #btn-guide {
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel-hi);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
   color: var(--ink);
-  font: 600 12px/1 var(--sans);
-  letter-spacing: .1em;
-  font-variant: small-caps;
+  font: 700 13px/1 var(--sans);
+  letter-spacing: .04em;
   cursor: pointer;
 }
-#btn-guide:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 2px; }
 
 /* ---------- one label style ----------
    Form labels, hand labels and rtc steps were three copies of the same rule
