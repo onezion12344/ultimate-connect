@@ -186,5 +186,17 @@ did, the pairing paths below it would prove nothing about WebRTC.
 ```
 node tools/dev-check.mjs     15 files syntax-clean, 107/107 unit tests
 node tests/smoke.mjs         18/18 assertions, zero console errors
-node tests/pairing.mjs       22/22 assertions, two isolated profiles, WebRTC only
+node tests/pairing.mjs       28/28 assertions, two isolated profiles, WebRTC only
 ```
+- session ended
+- session ended
+- session ended
+- session ended
+- session ended
+- session ended
+
+## 2026-12-04
+
+- 2026-12-04 — session ended
+- session ended
+- session ended

@@ -103,9 +103,66 @@
   function boot() {
     try {
       if (isLimb()) bootLimb();
-      else bootBrain();
+      else { bootBrain(); enhancePairingUX(); }
     } catch (err) {
       fail("The page could not start. Check the console for the reason.", err);
+    }
+  }
+
+  /* enhancePairingUX — adds focus recovery and aria-invalid feedback to the two
+     code inputs on the brain side.  Operates purely through the existing DOM;
+     does not call any BrainApp method and does not duplicate any existing control.
+
+     The brain's click handlers run in the bubble phase.  These listeners are
+     registered in the capture phase so they fire first and can redirect focus
+     before the brain produces its status message. */
+  function enhancePairingUX() {
+    var doc = global.document;
+
+    var answerIn = doc.getElementById("rtc-answer-in");
+    var acceptBtn = doc.getElementById("btn-rtc-accept");
+    var offerOut = doc.getElementById("rtc-offer-out");
+
+    if (acceptBtn && answerIn) {
+      /* When the user clicks ACCEPT ANSWER with an empty textarea, move focus
+         to the textarea and mark it invalid so the screen reader announces the
+         problem.  The brain's own handler will then set the status text which
+         the aria-live region (role=status aria-live=assertive) will read out. */
+      acceptBtn.addEventListener("click", function () {
+        var empty = !answerIn.value || !answerIn.value.trim();
+        if (empty) {
+          answerIn.setAttribute("aria-invalid", "true");
+          answerIn.focus();
+        } else {
+          answerIn.removeAttribute("aria-invalid");
+        }
+      }, true /* capture */);
+
+      /* Clear aria-invalid as soon as the user starts typing a code. */
+      answerIn.addEventListener("input", function () {
+        answerIn.removeAttribute("aria-invalid");
+      });
+    }
+
+    /* When the offer code textarea receives a value (the brain populates it
+       after ICE gathering), announce via aria-describedby that it is ready.
+       A MutationObserver on the textarea value would not fire; instead watch
+       for the status node changing to "ok" and update the offer textarea's
+       aria-label accordingly so the new state is surfaced on the next focus. */
+    var rtcStatus = doc.getElementById("rtc-status");
+    if (rtcStatus && offerOut) {
+      var observer = new global.MutationObserver(function () {
+        var ready = rtcStatus.classList.contains("ok");
+        if (ready && offerOut.value) {
+          offerOut.setAttribute("aria-label",
+            "Offer code ready — copy this and paste it on the phone");
+        } else if (!offerOut.value) {
+          offerOut.setAttribute("aria-label",
+            "Offer code — copy this and paste it on the phone");
+        }
+      });
+      observer.observe(rtcStatus, { childList: true, characterData: true,
+                                    subtree: true, attributes: true });
     }
   }
 

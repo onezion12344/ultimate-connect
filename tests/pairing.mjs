@@ -125,6 +125,10 @@ async function launchIsolated(name, port) {
     "--disable-background-networking",
     "--disable-sync",
     "--mute-audio",
+    // Headless Chrome hides host ICE candidates behind mDNS .local names, which
+    // this environment cannot resolve. Real devices on a LAN resolve them through
+    // the OS; the headless harness needs real host addresses to exercise WebRTC.
+    "--disable-features=WebRtcHideLocalIpsWithMdns",
     "--autoplay-policy=no-user-gesture-required",
     `--user-data-dir=${profile}`,
     `--remote-debugging-port=${port}`,
@@ -306,7 +310,66 @@ async function main() {
     check("COPY ANSWER is enabled once the code exists", answer.copyEnabled === true, answer);
     if (!answer.code) throw new Error("no answer code: " + answer.status);
 
-    /* ---------- 6. the computer accepts; the channel opens ---------- */
+    /* ---------- 6. empty answer validation ---------- */
+
+    const emptyValidation = await brainPage.evaluate(`(async () => {
+      const details = document.getElementById('rtc-details');
+      const input = document.getElementById('rtc-answer-in');
+      const btn = document.getElementById('btn-rtc-accept');
+      const status = document.getElementById('rtc-status');
+      const startStatus = status.textContent;
+
+      // Open the disclosure so the input is visible (a real user must open it first)
+      if (!details.open) details.open = true;
+
+      // Clear any previous value and try to click with empty input
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+
+      btn.click();
+
+      await new Promise(r => setTimeout(r, 100));
+
+      return {
+        startStatus,
+        afterStatus: status.textContent,
+        statusRole: status.getAttribute('role'),
+        statusLive: status.getAttribute('aria-live'),
+        inputInvalid: input.getAttribute('aria-invalid'),
+        focusedId: document.activeElement ? document.activeElement.id : null
+      };
+    })()`);
+
+    check("empty answer click sets focus on rtc-answer-in",
+      emptyValidation.focusedId === "rtc-answer-in", emptyValidation);
+    check("empty answer sets aria-invalid=true on input",
+      emptyValidation.inputInvalid === "true", emptyValidation);
+    check("status is accessible live region",
+      emptyValidation.statusRole === "status" && emptyValidation.statusLive === "assertive",
+      { role: emptyValidation.statusRole, live: emptyValidation.statusLive });
+    check("empty answer produces error status",
+      /paste.*answer/i.test(emptyValidation.afterStatus), emptyValidation.afterStatus);
+
+    const invalidClears = await brainPage.evaluate(`(async () => {
+      const input = document.getElementById('rtc-answer-in');
+      const before = input.getAttribute('aria-invalid');
+
+      input.value = 'some-text';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+
+      await new Promise(r => setTimeout(r, 50));
+
+      return {
+        before,
+        after: input.getAttribute('aria-invalid')
+      };
+    })()`);
+
+    check("typing clears aria-invalid",
+      invalidClears.before === "true" && invalidClears.after === null,
+      invalidClears);
+
+    /* ---------- 7. the computer accepts; the channel opens ---------- */
 
     const paired = await brainPage.evaluate(`(async () => {
       const input = document.getElementById('rtc-answer-in');
@@ -342,7 +405,7 @@ async function main() {
     check("limb count is 1", paired.limbCount === "1", paired.limbCount);
     check("limb list shows the paired phone", (paired.rows || []).length === 1, paired.rows);
 
-    /* ---------- 7. the protocol works over the paired channel ---------- */
+    /* ---------- 8. the protocol works over the paired channel ---------- */
 
     const clip = await brainPage.evaluate(`(async () => {
       const input = document.querySelector('#hand-mount textarea.hand-input');
@@ -380,7 +443,7 @@ async function main() {
       !!received.buffer && received.buffer.length > 0 && !/Nothing received/.test(received.buffer),
       received);
 
-    /* ---------- 8. console hygiene on both sides ---------- */
+    /* ---------- 9. console hygiene on both sides ---------- */
 
     const brainErrors = brainPage.errors.filter((e) => !/favicon/i.test(e));
     const phoneErrors = phonePage.errors.filter((e) => !/favicon/i.test(e));

@@ -146,27 +146,40 @@
           <p class="mini">
             Other device, same network. No server, no STUN. Paste codes both ways.
           </p>
-          <details class="rtc" id="rtc-details">
+          <details class="rtc" id="rtc-details"
+                   aria-label="Pair a phone or tablet over WebRTC — no server required">
             <summary>PAIR A PHONE OR TABLET</summary>
 
             <div class="rtc-block">
-              <span class="rtc-step">1 / THIS COMPUTER OFFERS</span>
-              <button id="btn-rtc-offer" class="btn btn-wide" type="button">CREATE OFFER CODE</button>
+              <span id="rtc-step-1" class="rtc-step">1 / THIS COMPUTER OFFERS</span>
+              <button id="btn-rtc-offer" class="btn btn-wide" type="button"
+                      aria-describedby="rtc-step-1 rtc-step-1-hint">CREATE OFFER CODE</button>
+              <p id="rtc-step-1-hint" class="sr-only">
+                Click to generate a pairing code. Copy the code that appears and paste it on the phone.
+              </p>
               <textarea id="rtc-offer-out" class="code" rows="4" readonly
-                        aria-label="Offer code to paste on the phone"
-                        placeholder="Offer code appears here."></textarea>
+                        aria-label="Offer code — copy this and paste it on the phone"
+                        aria-describedby="rtc-step-1 rtc-step-1-hint"
+                        autocomplete="off" spellcheck="false"
+                        placeholder="Offer code appears here. It begins with UC1."></textarea>
               <button id="btn-rtc-copy-offer" class="btn btn-ghost btn-wide" type="button">COPY OFFER CODE</button>
             </div>
 
             <div class="rtc-block">
-              <span class="rtc-step">2 / PHONE ANSWERS, PASTE BACK</span>
+              <span id="rtc-step-2" class="rtc-step">2 / PHONE ANSWERS, PASTE BACK</span>
+              <p id="rtc-step-2-hint" class="sr-only">
+                After the phone generates its answer code (also starting with UC1.), paste it here and click Accept Answer.
+              </p>
               <textarea id="rtc-answer-in" class="code" rows="4"
-                        aria-label="Paste the answer code from the phone"
-                        placeholder="Paste the answer code here."></textarea>
-              <button id="btn-rtc-accept" class="btn btn-wide" type="button">ACCEPT ANSWER</button>
+                        aria-label="Answer code from the phone — paste it here"
+                        aria-describedby="rtc-step-2 rtc-step-2-hint"
+                        autocomplete="off" spellcheck="false"
+                        placeholder="Paste the phone's answer code here. It begins with UC1."></textarea>
+              <button id="btn-rtc-accept" class="btn btn-wide" type="button"
+                      aria-describedby="rtc-step-2">ACCEPT ANSWER</button>
             </div>
 
-            <p id="rtc-status" class="rtc-status" role="status">Not started.</p>
+            <p id="rtc-status" class="rtc-status" role="status" aria-live="assertive" aria-atomic="true">Not started.</p>
           </details>
         </div>
 
