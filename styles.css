@@ -1316,7 +1316,30 @@ textarea { max-width: 100%; }
   min-height: 62px;
 }
 
-.pair .btn { min-height: 44px; }
+.pair .btn { min-height: 44px; font-size: 14px; }
+
+/* Calm plate: nothing under 14px except the 11px step labels. */
+.pair .hand-label { font-size: 11px; }
+.pair .limb-hint,
+.pair .rtc-status { font-size: 14px; }
+.pair .qr-caption { font-family: var(--sans); font-size: 15px; line-height: 1.45; color: var(--ink); }
+
+/* Order on the plate: the offer field and ACCEPT OFFER first, then the answer QR
+   when it exists, then the answer box and COPY ANSWER. The QR is last in the
+   markup, so it is lifted within its row rather than the markup being moved. */
+.pair .pair-qr { order: -1; }
+
+/* A disabled button is its normal ink pill, dimmed; no grey fill. */
+.pair .btn[disabled],
+.pair .btn[disabled]:hover { background: var(--ink); border-color: var(--ink); color: var(--surface); opacity: .45; }
+.pair .btn-ghost[disabled],
+.pair .btn-ghost[disabled]:hover { background: var(--white-soft); border-color: var(--thread-on-white); color: var(--ink); }
+
+/* ACCEPT OFFER keeps the sun with ink text; the generic rule above must not win. */
+.pair .btn-primary,
+.pair .btn-primary:hover { background: var(--patch-hand); color: var(--ink); border-color: var(--ink); }
+.pair .btn-primary[disabled],
+.pair .btn-primary[disabled]:hover { background: var(--patch-hand); color: var(--ink); border-color: var(--ink); opacity: .45; }
 
 @media (max-width: 420px) {
   .app-limb { --pad: 12px; }
