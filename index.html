@@ -35,6 +35,9 @@
         <span class="stat-label">LINK</span>
         <output id="link-state" class="stat-value stat-idle">IDLE</output>
       </div>
+      <!-- The guide is dismissible; this is the way back to it. Text-only, but a
+           full 44px target so it is still a button on a phone. -->
+      <button id="btn-guide" class="btn-text" type="button">How to connect</button>
     </div>
   </header>
 
@@ -243,6 +246,24 @@
 
     <section class="panels" aria-label="Controls">
 
+      <!-- First run only. It is a plate like the others so it cannot read as a
+           banner or an overlay, and it sits above LINK because step 2 points at
+           that plate. Dismissing it stores a flag; the header keeps a way back. -->
+      <section id="guide" class="panel guide" aria-labelledby="guide-title" hidden>
+        <h2 id="guide-title" class="panel-title">Bring it to life in three steps</h2>
+        <ol class="guide-steps">
+          <li>Keep this page open on your computer.</li>
+          <li>On your phone, scan the QR code under LINK &rarr; CREATE OFFER CODE,
+            or open this page with <code>?limb=1</code>.</li>
+          <li>Your phone shows an answer. Copy it here, or let the computer's camera
+            read it. The creature wakes when the link opens.</li>
+        </ol>
+        <p class="guide-note">
+          No phone nearby? Press DEMO LIMB to see every organ work in this tab.
+        </p>
+        <button id="btn-guide-dismiss" class="btn btn-ghost btn-wide" type="button">DISMISS</button>
+      </section>
+
       <article class="panel" id="panel-link">
         <h2 class="panel-title">LINK</h2>
         <p class="panel-lede">Attach a phone or another tab. Nothing leaves your network.</p>
@@ -272,7 +293,21 @@
                         aria-describedby="rtc-step-1 rtc-step-1-hint"
                         autocomplete="off" spellcheck="false"
                         placeholder="Offer code appears here. It begins with UC1."></textarea>
-              <button id="btn-rtc-copy-offer" class="btn btn-ghost btn-wide" type="button">COPY OFFER CODE</button>
+
+              <!-- The QR is the shortest path to a paired phone, so it sits with
+                   the offer rather than behind another disclosure. Filled by
+                   js/brain.js once an offer exists; hidden until then. -->
+              <figure id="qr-offer" class="qr" hidden>
+                <div id="qr-offer-mount" class="qr-mount"></div>
+                <figcaption id="qr-offer-caption" class="qr-caption">
+                  Scan with your phone's camera. It opens the limb and accepts this code.
+                </figcaption>
+              </figure>
+
+              <div class="btn-row">
+                <button id="btn-rtc-copy-offer" class="btn btn-ghost" type="button">COPY OFFER CODE</button>
+                <button id="btn-rtc-copy-link" class="btn btn-ghost" type="button">COPY PHONE LINK</button>
+              </div>
             </div>
 
             <div class="rtc-block">
@@ -287,6 +322,11 @@
                         placeholder="Paste the phone's answer code here. It begins with UC1."></textarea>
               <button id="btn-rtc-accept" class="btn btn-wide" type="button"
                       aria-describedby="rtc-step-2">ACCEPT ANSWER</button>
+              <!-- Rendered only where BarcodeDetector exists, so it is never a
+                   dead control on a browser that cannot scan. js/brain.js unhides. -->
+              <button id="btn-rtc-scan" class="btn btn-ghost btn-wide" type="button" hidden>
+                SCAN ANSWER WITH CAMERA
+              </button>
             </div>
 
             <p id="rtc-status" class="rtc-status" role="status" aria-live="assertive" aria-atomic="true">Not started.</p>
@@ -353,6 +393,12 @@
   </main>
 
   <div id="demo-root" class="demo-root" hidden aria-label="Demo limb"></div>
+
+  <!-- The answer-code reader. A modal like the demo limb, for the same reason:
+       a floating panel would cover the plate the code belongs to. It is created
+       by js/brain.js only when a scan is asked for, so nothing here is a dead
+       control on a browser without BarcodeDetector. -->
+  <div id="scan-root" class="demo-root scan-root" hidden></div>
 </div>
 
 <div id="limb-root" class="app app-limb" hidden></div>
@@ -366,6 +412,10 @@
 
 <script src="js/util.js"></script>
 <script src="js/storage.js"></script>
+<!-- Vendored, unchanged, MIT: qrcode-generator 1.4.4 by Kazuhiko Arase.
+     js/vendor/LICENSE-qrcode.txt carries the licence. It makes no request and
+     touches no DOM; it returns an SVG string that brain.js mounts. -->
+<script src="js/vendor/qrcode.js"></script>
 <script src="js/protocol.js"></script>
 <script src="js/transport.js"></script>
 <script src="js/reflexes.js"></script>

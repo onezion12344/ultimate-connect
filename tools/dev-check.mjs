@@ -27,6 +27,11 @@ function walk(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
     const full = join(dir, entry.name);
+    // js/vendor/ holds third-party code checked in byte-identical to upstream, so
+    // a future diff against the release still means something. Linting it here
+    // would only produce failures we are not allowed to fix. Its header and its
+    // LICENSE-qrcode.txt carry the provenance instead.
+    if (entry.isDirectory() && relative(ROOT, full) === "js/vendor") continue;
     if (entry.isDirectory()) walk(full, out);
     else if (entry.name.endsWith(".js") || entry.name.endsWith(".mjs")) out.push(full);
   }

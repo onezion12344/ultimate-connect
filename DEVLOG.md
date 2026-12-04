@@ -206,3 +206,5 @@ node tests/pairing.mjs       28/28 assertions, two isolated profiles, WebRTC onl
 - 2026-12-04 — lab look pass 1: palette, type, brass plates, layout (Kiro CLI)
 - session ended
 - 2026-12-04 — the creature on the operating table, Tesla coils and the connect moment (Kiro CLI)
+- session ended
+- 2026-12-04 — first-run guide, QR pairing, camera answer scan, plain-English errors (Kiro CLI)

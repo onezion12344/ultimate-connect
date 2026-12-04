@@ -80,20 +80,44 @@ locally after each ticked task; never `git push`. Requirement IDs in brackets tr
   - [ ] `tests/smoke.mjs`: add `scrollWidth <= innerWidth` assertions at 360 px and 1440 px,
         plus a check that no interactive element is under 44 px. (R5)
 
-- [ ] 6. First-run guide and QR
-  - [ ] `index.html` + `js/brain.js`: three-step guide (open on computer → open on phone →
-        connect), gated on `localStorage["uc.guideSeen"]`, hidden on dismiss or first
-        welcome, with a one-tab Demo Limb path in step 3. Never covers a plate.
-  - [ ] `js/vendor/qrcode.min.js`: vendor a small MIT encoder, matrix output only, no DOM,
-        no network; license header intact. `js/vendor/README.md`: name, version, license,
-        purpose.
-  - [ ] `js/brain.js`: QR gate — render only when the encoded URL is ≤ 1200 characters;
-        otherwise print "The pairing link is too long for a QR code — copy it below."
-  - [ ] `js/util.js`: `copyToClipboard()` with clipboard API → textarea fallback → select
-        and advise; 44 px Copy buttons with a 1.6 s `Copied` state and a log line.
-  - [ ] `js/brain.js`: `MESSAGES` table for `bad_room`, `room_expired`, `not_same_net`,
-        `no_camera`, `no_clipboard`, `no_speech`, `offer_stale`; every message names the
-        cause and the next action. (R3, R4)
+- [x] 6. First-run guide and QR
+  - [x] `index.html` + `js/brain.js`: three-step guide (`#guide`, first plate in the
+        column, so it cannot cover a plate), gated on `localStorage["uc.guide.dismissed"]`,
+        hidden on dismiss and on the first welcome, with the Demo Limb path in a note under
+        the steps. The header keeps a "How to connect" text button as the way back; it does
+        not clear the stored choice, so DISMISS is reversible.
+  - [x] `js/vendor/qrcode.js`: qrcode-generator 1.4.4 by Kazuhiko Arase (MIT), copied
+        byte-identical from `.import/vendor/`, loaded by a classic `<script>` after
+        `js/util.js`. `js/vendor/LICENSE-qrcode.txt` carries the MIT text and the copyright
+        line; the header comment already named the version and source URL.
+        `tools/dev-check.mjs` now skips `js/vendor/` — third-party bytes stay identical to
+        upstream so a diff against the release still means something.
+  - [x] `js/util.js`: `qrSvg()` is the seam (nothing else calls `global.qrcode`), plus
+        `mountSvg()` which inserts the symbol as parsed nodes. Budget is **2200 chars**, the
+        brief's number, not the 1200 in design §5. Measured: a realistic offer link is
+        ~1185 chars (QR version 24, 2.4 px per module at 280 px), so it draws; past 2200
+        there is no QR and the caption says "This code is too long for a QR code. Use COPY
+        instead." `js/brain.js` renders the QR under the offer box on bone (`--ink`) with
+        COPY PHONE LINK beside COPY OFFER CODE; `js/limb.js` renders the answer as a QR with
+        "Or hold this up to the computer's camera". A real answer code usually exceeds the
+        budget (a 1.8 KB SDP is ~2959 chars), which is the stated fallback, not a failure.
+  - [x] `js/limb.js` + `app.js`: `?limb=1#offer=UC1.…` fills the offer box and accepts it
+        at once (the link names no room; the offer carries it, so the limb adopts the room
+        inside it). `hashRoom()` no longer reads `#offer=…` as room "OFFE": only `room=` sets
+        the room, and a bare legacy hash still works. `history.replaceState` drops the offer
+        after it is read, so a reload cannot replay a spent code.
+  - [x] `js/brain.js`: SCAN ANSWER WITH CAMERA, rendered only where `"BarcodeDetector" in
+        window`. Modal `<video>` from `facingMode:"user"`, `detect()` every 300 ms, first
+        `UC1.` value fills `rtc-answer-in`, stops the camera, closes and accepts. CANCEL,
+        Escape and the backdrop all go through one `stop()`; a denied permission says so and
+        names the paste fallback.
+  - [x] `js/rtc.js`: one `MESSAGES` table plus `explain()`, used by both roles so the
+        computer and the phone cannot describe the same failure two ways. Every user-visible
+        failure in `rtc.js`, `brain.js`, `limb.js` and `app.js` rewritten to name the cause
+        and the next action with no "SDP", "ICE" or "payload". Error status carries
+        `--bad-ink` and a mask-drawn warning triangle (no hex outside `:root`, no emoji).
+        No unit test pinned an old string, so none needed changing. (R3, R4)
+
 
 - [ ] 7. Link and Ping organs
   - [ ] `js/organs.js` + `index.html`: Link plate and `link` slot — open a URL on the other

@@ -70,6 +70,11 @@
   --pupil-lit: #b6ffe0;    /* an open, glowing pupil — an alive state */
 
   --plate-ground: linear-gradient(180deg, var(--plate-a), var(--plate-b));
+
+  /* A warning triangle as a mask, so the error mark takes its colour from
+     --bad-ink at the point of use instead of carrying a hex of its own. Stroke is
+     white only because a mask reads alpha, not colour. */
+  --warn-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.4 15.2 14.2H.8z' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M8 5.5v4.1' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.8' r='.95' fill='%23fff'/%3E%3C/svg%3E");
 }
 
 * { box-sizing: border-box; }
@@ -1027,4 +1032,177 @@ textarea { max-width: 100%; }
      and the layout appears broken. */
   .code, .hand-input, .input { font-size: 16px; }
   .title { font-size: 18px; letter-spacing: .12em; }
+}
+
+/* ---------- first-run guide ----------
+   A plate in the plate column, not a banner and not an overlay: it is above LINK
+   because step 2 points down at CREATE OFFER CODE, and it must never cover a
+   plate. It disappears for good on DISMISS and for the session on first welcome. */
+
+.guide {
+  grid-column: 1 / -1;
+  border-color: var(--line-2);
+}
+
+.guide .panel-title { max-width: 100%; }
+
+.guide-steps {
+  margin: 0 0 12px;
+  padding-left: 1.35em;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 62ch;
+}
+.guide-steps li + li { margin-top: 7px; }
+
+/* The quoted query string is an identifier, so it is monospaced like every other
+   one on the page — but a hair smaller so it does not tower over the sentence. */
+.guide-steps code {
+  font-family: var(--mono);
+  font-size: .92em;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.guide-note {
+  margin: 0 0 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+/* The way back to a dismissed guide. Text-only so it does not compete with ROOM
+   and LIMBS, but a full 44px target so it is still a button on a phone. */
+.btn-text {
+  appearance: none;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  border-radius: 0;
+  padding: 0 2px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.btn-text:hover { color: var(--ink); border-bottom-color: var(--copper-hi); }
+.btn-text:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 3px; }
+
+/* ---------- QR ----------
+   Bone light field, lab-dark modules: scanners expect dark-on-light, and a QR is
+   one of the few places an inverse palette is the correct answer rather than a
+   style choice. Capped at 280px so it never dominates the plate it sits in. */
+
+.qr {
+  margin: 4px 0 2px;
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+  max-width: 100%;
+}
+
+.qr-mount {
+  background: var(--ink);
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  padding: 6px;
+  width: min(280px, 100%);
+  line-height: 0;              /* an inline SVG leaves a baseline gap otherwise */
+}
+
+/* scalable:true means the encoder emits a viewBox and no fixed width, so the
+   drawing fills the mount and the mount is the only thing with a size. */
+.qr-mount svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.qr-caption {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 280px;
+}
+
+/* The answer QR on the limb sits under the answer box. An answer code carries a
+   whole session description, so it is the long case: when it fits at all it is a
+   dense symbol, and it needs every pixel the phone has. Hence full plate width up
+   to 300px, rather than the computer's 280px cap on a narrower column. */
+.pair-qr { justify-items: stretch; }
+.pair-qr .qr-mount { width: 100%; max-width: 300px; margin: 0 auto; }
+.pair-qr .qr-caption { max-width: none; text-align: center; }
+
+/* Two ghost buttons side by side for COPY OFFER CODE / COPY PHONE LINK; they
+   stack on a narrow plate rather than shrinking below their labels. */
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+}
+
+/* ---------- camera answer scan ----------
+   Reuses .demo-root as its backdrop (same modal reasons), so only the card and
+   the preview need rules. */
+
+.scan-card { width: min(460px, 100%); }
+
+.scan-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--bg-lo);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  object-fit: cover;
+  /* The preview is a mirror, because a person lining up a code in front of a
+     camera expects a mirror. The decoder reads the video, not the CSS. */
+  transform: scaleX(-1);
+}
+
+.scan-card .rtc-status { margin-top: 10px; }
+
+/* ---------- error status: a mark, not an emoji ----------
+   Every failure status gets the same small warning triangle before its text. It is
+   drawn as a mask and filled with --bad-ink, so the colour comes from the palette
+   token rather than a hex buried in a data URL, and it cannot be read as an emoji.
+   There is nothing to add to the markup: the state class draws it. */
+
+.rtc-status.bad::before,
+.limb-state.bad::before,
+.transfer-state.bad::before,
+.transfer-note.bad::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background-color: var(--bad-ink);
+  -webkit-mask: no-repeat center / 12px 12px var(--warn-mark);
+  mask: no-repeat center / 12px 12px var(--warn-mark);
+}
+
+/* The guide must fit a 360px phone with no horizontal scroll and no truncation.
+   Nothing here is clamped; the list marker inset is the only thing that could
+   push out, so it is small. */
+@media (max-width: 420px) {
+  .guide-steps { font-size: 13px; padding-left: 1.2em; }
+  .guide-note { font-size: 12px; }
+  .qr-mount { width: min(240px, 100%); }
+  .btn-row { grid-template-columns: minmax(0, 1fr); }
 }

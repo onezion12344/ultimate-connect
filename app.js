@@ -20,15 +20,77 @@
     }
   }
 
+  /**
+   * The room, from the hash, or null.
+   *
+   * Two shapes are legal: `#room=ABCD` (what the app writes) and the legacy bare
+   * `#ABCD`. What is NOT legal is reading a hash that carries some other key as
+   * a room code — the QR link is `?limb=1#offer=UC1.…`, and `normalizeRoom` on
+   * that string used to produce "OFFE", which then became a real room the phone
+   * shouted into forever. Only `room=` sets the room; anything else is not a room.
+   */
   function hashRoom() {
     var hash = String(global.location.hash || "").replace(/^#/, "");
     if (!hash) return null;
     var pairs = hash.split("&");
     for (var i = 0; i < pairs.length; i++) {
-      var bits = pairs[i].split("=");
-      if (bits[0] === "room") return protocol.normalizeRoom(bits[1] || "");
+      var eq = pairs[i].indexOf("=");
+      if (eq === -1) continue;
+      if (pairs[i].slice(0, eq) === "room") {
+        return protocol.normalizeRoom(pairs[i].slice(eq + 1) || "");
+      }
     }
+    if (hash.indexOf("=") !== -1) return null;
     return protocol.normalizeRoom(hash);
+  }
+
+  /** The pairing offer carried in the link, or null. Set by the QR code. */
+  function hashOffer() {
+    var hash = String(global.location.hash || "").replace(/^#/, "");
+    if (!hash) return null;
+    var pairs = hash.split("&");
+    for (var i = 0; i < pairs.length; i++) {
+      var eq = pairs[i].indexOf("=");
+      if (eq === -1) continue;
+      if (pairs[i].slice(0, eq) !== "offer") continue;
+      var code = pairs[i].slice(eq + 1);
+      return code && code.indexOf("UC1.") === 0 ? code : null;
+    }
+    return null;
+  }
+
+  /**
+   * The room inside an offer code, if the code decodes. Used to start the limb's
+   * BroadcastChannel on the right room immediately, so a phone that scanned the
+   * QR also works same-browser. It is only a hint: limb.js adopts the authoritative
+   * room from the offer when it is accepted.
+   */
+  function roomFromOffer(code) {
+    if (!code || !UC.rtc) return null;
+    var decoded = UC.rtc.decodeCode(code);
+    return decoded.ok ? decoded.payload.room : null;
+  }
+
+  /**
+   * Drop `offer=` from the address bar, keeping anything else in the hash.
+   * An offer is spent the moment it is used: a reload that replayed it would
+   * start a second, dead handshake against a peer that has already answered.
+   */
+  function clearOfferHash() {
+    try {
+      if (!global.history || !global.history.replaceState) return;
+      var pairs = String(global.location.hash || "").replace(/^#/, "").split("&");
+      var keep = [];
+      for (var i = 0; i < pairs.length; i++) {
+        var eq = pairs[i].indexOf("=");
+        if (eq === -1) { if (pairs[i]) keep.push(pairs[i]); continue; }
+        if (pairs[i].slice(0, eq) === "offer") continue;
+        keep.push(pairs[i]);
+      }
+      var hash = keep.length ? "#" + keep.join("&") : "";
+      global.history.replaceState(null, "",
+        global.location.pathname + global.location.search + hash);
+    } catch (err) { /* file:// in some browsers refuses; the offer is still used */ }
   }
 
   function isLimb() {
@@ -78,24 +140,35 @@
     util.show(root, true);
     if (!UC.LimbApp) throw new Error("js/limb.js did not load");
 
+    var offer = hashOffer();
     var room = hashRoom();
-    if (!room) {
+
+    // An offer link (`?limb=1#offer=UC1.…`) names no room, because the offer
+    // carries its own. The limb starts on a placeholder room and adopts the real
+    // one the moment the offer is accepted — which is also what lets a phone pair
+    // from any starting state, including a stale room in its own URL.
+    if (!room && !offer) {
       root.appendChild(util.el("div", "noscript",
-        "No room code in the link. Open this page from the computer's OPEN A LIMB button, " +
-        "or add #room=CODE to the address."));
+        "This link has no room code, so the phone does not know which computer to " +
+        "call. On the computer, open LINK and scan the QR code, or press CREATE " +
+        "OFFER CODE and copy the code across."));
       return null;
     }
 
     var app = new UC.LimbApp({
       root: root,
-      room: room,
+      room: room || roomFromOffer(offer) || UC.protocol.roomCode(),
       organ: organFromUrl(),
+      offer: offer,
       storage: storage,
       util: util,
       protocol: protocol,
       standalone: true
     });
     app.start();
+    // The offer is spent once start() has read it, so it must not survive in the
+    // address bar for a reload to replay against a peer that already answered.
+    if (offer) clearOfferHash();
     global.__uc = app;
     return app;
   }
@@ -166,7 +239,7 @@
     }
   }
 
-  UC.app = { boot: boot, isLimb: isLimb, hashRoom: hashRoom };
+  UC.app = { boot: boot, isLimb: isLimb, hashRoom: hashRoom, hashOffer: hashOffer };
 
   util.ready(boot);
 })(typeof globalThis !== "undefined" ? globalThis : this);

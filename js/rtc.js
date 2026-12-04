@@ -215,10 +215,10 @@
   function createOffer(room, selfId, options) {
     var opts = options || {};
     if (!supported()) {
-      return Promise.reject(new Error("This browser has no WebRTC"));
+      return Promise.reject(new Error("This browser cannot make a direct link to another device. Two tabs in this same browser will still find each other."));
     }
     var normal = protocol.normalizeRoom(room);
-    if (!normal) return Promise.reject(new Error("Bad room code"));
+    if (!normal) return Promise.reject(new Error("That room code is not four letters. Reload the page to get a new one."));
 
     var pc = new global.RTCPeerConnection({ iceServers: [], iceCandidatePoolSize: 0 });
     var channel = pc.createDataChannel("uc", { ordered: true });
@@ -238,7 +238,7 @@
       })
       .catch(function (err) {
         cleanup(pc);
-        throw new Error("Could not build an offer: " + (err && err.message || err));
+        throw new Error("The offer code could not be made. Reload the page and press CREATE OFFER CODE again.");
       });
   }
 
@@ -248,12 +248,12 @@
    */
   function acceptOffer(code, options) {
     if (!supported()) {
-      return Promise.reject(new Error("This browser has no WebRTC"));
+      return Promise.reject(new Error("This browser cannot make a direct link to another device. Two tabs in this same browser will still find each other."));
     }
     var decoded = decodeCode(code);
     if (!decoded.ok) return Promise.reject(new Error(decoded.reason));
     if (decoded.payload.k !== "offer") {
-      return Promise.reject(new Error("That is an answer code, not an offer code"));
+      return Promise.reject(new Error("wrong kind of code"));
     }
 
     var opts = options || {};
@@ -287,7 +287,7 @@
       })
       .catch(function (err) {
         cleanup(pc);
-        throw new Error("That offer was refused: " + (err && err.message || err));
+        throw new Error("That code was cut short. Copy all of it, from UC1. to the end, and try again.");
       });
   }
 
@@ -299,25 +299,24 @@
     var decoded = decodeCode(code);
     if (!decoded.ok) return Promise.reject(new Error(decoded.reason));
     if (decoded.payload.k !== "answer") {
-      return Promise.reject(new Error("That is an offer code, not an answer"));
+      return Promise.reject(new Error("wrong kind of code"));
     }
     if (expectedRoom && decoded.payload.room !== expectedRoom) {
-      return Promise.reject(new Error("That answer is for room " + decoded.payload.room +
-        ", not " + expectedRoom));
+      return Promise.reject(new Error("room mismatch"));
     }
-    if (!pc) return Promise.reject(new Error("Create an offer first"));
+    if (!pc) return Promise.reject(new Error("no offer"));
 
     return pc.setRemoteDescription({ type: "answer", sdp: decoded.payload.sdp })
       .then(function () { return { ok: true, room: decoded.payload.room } })
       .catch(function (err) {
-        throw new Error("The answer did not match this offer: " + (err && err.message || err));
+        throw new Error("That answer does not fit this offer. Create a new offer code and pair again.");
       });
   }
 
   /** Wait for a data channel to open, or fail with a plain-language reason. */
   function whenOpen(channel, timeoutMs) {
     return new Promise(function (resolve, reject) {
-      if (!channel) { reject(new Error("No channel")); return; }
+      if (!channel) { reject(new Error("no channel")); return; }
       if (channel.readyState === "open") { resolve(channel); return; }
 
       var settled = false;
@@ -325,8 +324,8 @@
         if (settled) return;
         settled = true;
         detach();
-        reject(new Error("The link did not open. Both devices must be on the same network, " +
-          "and the answer code must be pasted back on the computer."));
+        reject(new Error("The link did not open within 20 seconds. Both devices must be " +
+          "on the same Wi-Fi. Create a new offer code and try again."));
       }, timeoutMs || 20000);
 
       function detach() {
@@ -346,7 +345,8 @@
         if (settled) return;
         settled = true;
         detach();
-        reject(new Error("The channel closed before it opened"));
+        reject(new Error("The link closed before it opened. Both devices must be on the " +
+          "same Wi-Fi. Create a new offer code and try again."));
       }
 
       channel.addEventListener("open", onOpen);
@@ -359,7 +359,63 @@
     try { pc.close(); } catch (err) { /* ignored */ }
   }
 
+  /* ---------- plain English ----------
+
+     The pairing layer reports causes as short machine reason strings, because they
+     are compared and tested. Nobody reads those. This table is the one place they
+     become sentences a person standing in a room with two devices can act on: each
+     entry names what happened and the next thing to try, in one or two sentences,
+     with no protocol vocabulary ("session description", "ICE", "payload") in them.
+
+     Called by both roles, so the computer and the phone cannot describe the same
+     failure two different ways. */
+
+  var MESSAGES = {
+    "empty code": "That box is empty. Paste the whole code from the computer; it starts with UC1.",
+    "code is empty": "That code has nothing in it. Copy the whole code from the computer, starting at UC1.",
+    "code too long": "That is longer than a pairing code. Copy just the code from the computer, starting at UC1.",
+    "not base64": "That is not a pairing code. Copy the whole code from the computer; it starts with UC1.",
+    "code is damaged": "That code arrived incomplete. Copy all of it, from UC1. to the very end, and try again.",
+    "code version is not supported": "That code came from a different version of this page. Reload both tabs and start again.",
+    "wrong kind of code": "That is the other half of the pair. The computer's code goes in the first box; the phone's answer goes in the second.",
+    "code has no room": "That code does not say which computer it belongs to. Make a new offer code on the computer and copy it again.",
+    "code has no session description": "That code was cut short. Copy all of it, from UC1. to the end, and try again.",
+    "no offer": "Make an offer code on the computer first, then paste the phone's answer.",
+    "no channel": "The link was never made. Create an offer code on the computer and pair again.",
+    "room mismatch": "That answer belongs to a different pairing. Make a new offer code on the computer and pair again."
+  };
+
+  var FALLBACK = "The link did not open. Both devices must be on the same Wi-Fi. " +
+    "Create a new offer code and try again.";
+
+  /**
+   * explain(errOrReason) -> one or two plain sentences.
+   *
+   * A full sentence we wrote ourselves (the timeouts) is already plain English, so
+   * it is passed through rather than mangled. Anything unrecognised gets the retry
+   * that fixes the usual cause, never a blank or a stack trace.
+   */
+  function explain(errOrReason) {
+    var raw = typeof errOrReason === "string"
+      ? errOrReason
+      : String((errOrReason && errOrReason.message) || "");
+    raw = raw.trim();
+    if (!raw) return FALLBACK;
+    if (MESSAGES[raw]) return MESSAGES[raw];
+
+    var key = raw.toLowerCase();
+    for (var k in MESSAGES) {
+      if (!Object.prototype.hasOwnProperty.call(MESSAGES, k)) continue;
+      if (key === k.toLowerCase()) return MESSAGES[k];
+    }
+    // A sentence we wrote (it ends in a full stop and is long enough to be prose).
+    if (/\.$/.test(raw) && raw.length > 40) return raw;
+    return FALLBACK;
+  }
+
   UC.rtc = {
+    MESSAGES: MESSAGES,
+    explain: explain,
     CODE_PREFIX: CODE_PREFIX,
     supported: supported,
     encodeCode: encodeCode,
