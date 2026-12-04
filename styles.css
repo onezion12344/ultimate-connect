@@ -1341,9 +1341,17 @@ textarea { max-width: 100%; }
 .pair .btn-primary[disabled],
 .pair .btn-primary[disabled]:hover { background: var(--patch-hand); color: var(--ink); border-color: var(--ink); opacity: .45; }
 
+/* Folded plate: once the limb is attached only the heading, a one-line status and
+   PAIR AGAIN remain. Everything else stays in the DOM, hidden. */
+.pair.is-paired { padding: 12px 16px; gap: 8px; }
+.pair.is-paired > *:not(.pair-head):not(.rtc-status):not(.pair-again) { display: none; }
+.pair:not(.is-paired) .pair-again { display: none; }
+.pair.is-paired .rtc-status { background: transparent; padding: 0 0 0 10px; }
+
 @media (max-width: 420px) {
   .app-limb { --pad: 12px; }
   .pair { padding: 16px; }
+  .pair.is-paired { padding: 12px 16px; }
   .limb-body { gap: 12px; }
   .limb-organ { font-size: 18px; }
 }

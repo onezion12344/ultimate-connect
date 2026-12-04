@@ -176,6 +176,7 @@
         if (this.helloTimer) { global.clearTimeout(this.helloTimer); this.helloTimer = null; }
         this.bus.selfId = msg.payload.limbId || this.bus.selfId;
         this.setState("Attached to the computer as " + ORGAN_LABEL[this.organ] + ".", "ok");
+        this.foldPairing(true);
         if (msg.payload.organ && msg.payload.organ !== this.organ) {
           this.setOrgan(msg.payload.organ);
         }
@@ -769,6 +770,13 @@
     section.appendChild(status);
     this.nodes.pairStatus = status;
 
+    /* Shown only while the plate is folded (CSS). It reopens the full plate and
+       leaves the link alone. */
+    var again = util.el("button", "btn btn-ghost pair-again", "PAIR AGAIN");
+    again.type = "button";
+    util.on(again, "click", function () { self.foldPairing(false); });
+    section.appendChild(again);
+
     /* --- actions --- */
 
     var ui = {
@@ -1039,12 +1047,29 @@
     if (this.welcomed) this.startOrgan();
   };
 
+  /* Fold the pairing plate once the limb is attached, so the organ controls are
+     the first thing on the phone. The demo limb may not build a plate. */
+  LimbApp.prototype.foldPairing = function (on) {
+    var section = this.nodes.pairSection;
+    if (!section) return;
+    if (on) {
+      section.classList.add("is-paired");
+      if (this.nodes.pairStatus) {
+        this.nodes.pairStatus.textContent = "Paired with the computer.";
+        this.nodes.pairStatus.className = "rtc-status ok";
+      }
+    } else {
+      section.classList.remove("is-paired");
+    }
+  };
+
   LimbApp.prototype.onPairingClosed = function (ui) {
     if (this.pairTransport) {
       this.bus.remove(this.pairTransport);
       this.pairTransport = null;
     }
     this.welcomed = false;
+    this.foldPairing(false);
     if (ui) {
       ui.status.textContent = "The computer lost the link. Make a new offer code on the computer, then paste it here.";
       ui.status.className = "rtc-status bad";
