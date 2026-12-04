@@ -45,6 +45,7 @@
     this.demoLimb = null;
 
     this.limbs = new Map();          // limbId -> {id, organ, caps, lastSeen, label, stale}
+    this.everLinked = false;         // has a limb attached at any point this session?
     this.rules = [];
     this.reflexState = { lastFired: {}, organCount: 0 };
     this.ruleHits = {};              // ruleId -> {count, at}
@@ -477,6 +478,7 @@
       stale: false
     };
     this.limbs.set(id, limb);
+    this.everLinked = true;          // the chip stays LOST, not WAITING, if it leaves
 
     this.bus.send(this.bus.message("welcome", { limbId: id, organ: limb.organ }, id));
 
@@ -622,19 +624,19 @@
     var count = this.organs().length;
     util.setText(this.nodes.limbCount, count);
 
-    var status = this.bus ? this.bus.status() : { live: 0, transports: 0 };
-    var state = "IDLE";
-    var cls = "stat-value stat-idle";
+    // Three states, and only three: a limb is talking to us now, a limb talked
+    // to us earlier this session and has stopped, or none ever has. The chip is
+    // a claim about limbs, not about transports — a paired wire with no limb on
+    // it is still WAITING, because nothing is attached to it.
+    var state = "WAITING";
+    var cls = "stat-value is-waiting";
 
     if (count > 0) {
-      state = "LINKED";
-      cls = "stat-value stat-live";
-    } else if (this.rtc.transport || status.live > 0) {
-      state = "OPEN";
-      cls = "stat-value stat-live";
-    } else if (status.transports > 0) {
-      state = "READY";
-      cls = "stat-value stat-warn";
+      state = "LIVE";
+      cls = "stat-value is-live";
+    } else if (this.everLinked) {
+      state = "LOST";
+      cls = "stat-value is-lost";
     }
 
     if (this.nodes.linkState) {
@@ -971,8 +973,36 @@
       row.appendChild(fire);
       rule._node = fire;
 
+      var kill = util.el("button", "btn btn-ghost btn-icon");
+      kill.type = "button";
+      kill.setAttribute("aria-label", "Remove rule: " + rule.label);
+      kill.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
+        '<path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round"/></svg>';
+      util.on(kill, "click", function () {
+        self.removeRule(rule.id);
+      });
+      row.appendChild(kill);
+
       list.appendChild(row);
     });
+  };
+
+  BrainApp.prototype.removeRule = function (ruleId) {
+    var kept = [];
+    var label = "";
+    for (var i = 0; i < this.rules.length; i++) {
+      if (this.rules[i].id === ruleId) label = this.rules[i].label;
+      else kept.push(this.rules[i]);
+    }
+    if (!label) return this;
+    this.rules = kept;
+    delete this.ruleHits[ruleId];
+    delete this.reflexState.lastFired[ruleId];
+    this.saveRules();
+    this.renderRules();
+    this.log("warn", "reflex removed: " + label);
+    return this;
   };
 
   function describeRule(rule) {

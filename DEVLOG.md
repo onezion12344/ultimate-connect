@@ -211,3 +211,4 @@ node tests/pairing.mjs       28/28 assertions, two isolated profiles, WebRTC onl
 - 2026-12-04 — organ plates on the Brain: Eye, Voice, Nerve, Ping (Kiro CLI)
 - session ended
 - 2026-12-04 — limb and demo limb answer every organ (Kiro CLI)
+- 2026-12-04 — link chip states, reflex remove buttons, header button, one label style (Kiro CLI)

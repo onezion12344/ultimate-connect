@@ -730,7 +730,7 @@ textarea { max-width: 100%; }
 .rule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
 
 .rule {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center; gap: 9px;
   padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px;
   background: var(--panel-hi);
@@ -1317,4 +1317,46 @@ textarea { max-width: 100%; }
   .guide-note { font-size: 12px; }
   .qr-mount { width: min(240px, 100%); }
   .btn-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- link chip states ----------
+   WAITING, LIVE, LOST. Green is only ever "a limb is talking to us now", rust is
+   only ever "it talked to us and stopped", grey is "nothing has ever attached".
+   These follow .stat-value so the state wins on equal specificity. */
+.is-waiting { color: var(--muted); }
+.is-live { color: var(--alive); }
+.is-lost { color: var(--bad-ink); }
+
+/* ---------- icon button ----------
+   A 44px square that draws a 16px glyph. .btn's horizontal padding is removed
+   rather than shrunk, so the hit area is square and the cross stays centred. */
+.btn-icon { min-width: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center; }
+
+/* ---------- header button ----------
+   "How to connect" was a bare text link with a 24px hit area. It is the first
+   thing a new operator reaches for, so it becomes a real 44px control. */
+#btn-guide {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-hi);
+  color: var(--ink);
+  font: 600 12px/1 var(--sans);
+  letter-spacing: .1em;
+  font-variant: small-caps;
+  cursor: pointer;
+}
+#btn-guide:focus-visible { outline: 2px solid var(--copper-hi); outline-offset: 2px; }
+
+/* ---------- one label style ----------
+   Form labels, hand labels and rtc steps were three copies of the same rule
+   that had drifted (two were small-caps, one was not). This is the one. */
+.field > span, .hand-label, .rtc-step {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-variant: normal;
 }
