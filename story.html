@@ -103,16 +103,24 @@
 
           <g id="s-arms" class="arms">
             <g class="arm arm-left">
-              <path d="M158 140 Q140 182 144 232" fill="none" stroke="url(#s-skin)"
-                    stroke-width="16" stroke-linecap="round"/>
+              <path d="M160 142 C153 160 148 175 148 190 C146 208 145 220 144 232"
+                    fill="none" stroke="url(#s-skin)"
+                    stroke-width="15" stroke-linecap="round"/>
+              <path class="seam" d="M141 190 L157 190"/>
               <circle class="hand" cx="144" cy="242" r="10" fill="url(#s-skin)"
                       stroke="var(--copper-lo)" stroke-width="1.2"/>
+              <path class="seam" d="M135 231 L151 229"/>
+              <path class="seam-ticks" d="M135 231 L151 229"/>
             </g>
             <g class="arm arm-right">
-              <path d="M242 140 Q260 182 256 232" fill="none" stroke="url(#s-skin)"
-                    stroke-width="16" stroke-linecap="round"/>
+              <path d="M240 142 C247 160 252 175 252 190 C254 208 255 220 256 232"
+                    fill="none" stroke="url(#s-skin)"
+                    stroke-width="15" stroke-linecap="round"/>
+              <path class="seam" d="M243 190 L259 190"/>
               <circle class="hand" cx="256" cy="242" r="10" fill="url(#s-skin)"
                       stroke="var(--copper-lo)" stroke-width="1.2"/>
+              <path class="seam" d="M249 229 L265 231"/>
+              <path class="seam-ticks" d="M249 229 L265 231"/>
             </g>
           </g>
 
@@ -159,12 +167,10 @@
           </g>
 
           <g class="seams" aria-hidden="true">
-            <!-- Knees, below the lower strap so the leather does not hide the stitch. -->
+            <!-- Knees, below the lower strap so the leather does not hide the stitch.
+                 The wrist stitches are not here: they ride with each arm. -->
             <path class="seam" d="M171 296 H195 M205 296 H229"/>
             <path class="seam-ticks" d="M171 296 H195 M205 296 H229"/>
-            <!-- Wrists, across the end of each forearm where the hand is sewn on. -->
-            <path class="seam" d="M135 231 L151 229 M249 229 L265 231"/>
-            <path class="seam-ticks" d="M135 231 L151 229 M249 229 L265 231"/>
           </g>
 
           <g id="s-slots" class="slots" aria-label="Organ slots">
