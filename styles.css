@@ -47,6 +47,7 @@
   --radius-pill: 999px;
   --radius-sm: 12px;
   --radius-xs: 6px;
+  --radius-mark: 8px;
   --pad: clamp(12px, 1.6vw, 20px);
 
   /* derived from the palette */
@@ -131,7 +132,7 @@ body {
 .mark {
   position: relative;
   width: 30px; height: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-mark);
   align-self: center; flex: none;
   background: var(--patch-eye);
 }
@@ -843,7 +844,7 @@ textarea { max-width: 100%; }
 .switch::before {
   content: ""; position: absolute; left: 6px; top: 13px;
   width: 32px; height: 18px; border-radius: var(--radius-pill);
-  background: var(--bg); border: 1px solid var(--line-2);
+  background: var(--surface); border: 1.5px solid var(--ink-2);
   transition: background 140ms ease, border-color 140ms ease;
 }
 .switch::after {
@@ -852,8 +853,8 @@ textarea { max-width: 100%; }
   background: var(--muted);
   transition: transform 160ms cubic-bezier(.34,1.4,.5,1), background 140ms ease;
 }
-.switch:checked::before { background: var(--copper-lo); border-color: var(--copper); }
-.switch:checked::after { transform: translateX(14px); background: var(--copper-hi); }
+.switch:checked::before { background: var(--ink); border-color: var(--ink); }
+.switch:checked::after { transform: translateX(14px); background: var(--surface); }
 
 .rule-fire {
   font-family: var(--mono); font-size: 9.5px; color: var(--muted);
@@ -988,7 +989,7 @@ textarea { max-width: 100%; }
   content: "";
   flex: none;
   width: 30px; height: 30px;
-  border-radius: 9px;
+  border-radius: var(--radius-mark);
   background-color: var(--organ);
   background-image: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px);
   background-size: 17px 2.5px;
