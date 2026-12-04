@@ -678,6 +678,14 @@
           limb.lastSeen = Date.now();
           limb.stale = false;
         }
+        // A snapshot that found the camera shut is not a fallback in use: the
+        // operator asked for one thing and the phone answered with the reason.
+        // That sentence has to be on the Brain, because the person who pressed
+        // SNAPSHOT is the one looking at this log.
+        if (payload.note === "camera is off") {
+          this.log("warn", "The phone's camera is off. Open EYE on the phone first.");
+          break;
+        }
         this.log(payload.on ? "ok" : "warn",
           (limb ? limb.organ : "organ") + ": " + (payload.on ? "active" : "fallback in use"));
         break;
@@ -1166,6 +1174,9 @@
       demo.bus.emit("telemetry:mic", { level: peak * 0.6, peak: peak * 0.9 });
       var tilt = Math.sin(t * 0.55) * 30;
       demo.bus.emit("telemetry:motion", { x: tilt, y: 0, tilt: tilt, shake: 0.1 });
+      // A snapshot asked for the test card; the ambient iris must not paint over
+      // it before the judge has looked at the plate.
+      if (demo.demoFrameHold && Date.now() < demo.demoFrameHold) return;
       var brightness = (Math.sin(t * 0.28) + 1) / 2 * 0.9 + 0.05;
       demo.bus.emit("telemetry:frame", {
         jpeg: UC.organs.Eye.syntheticFrame(brightness, 240, 180, t),

@@ -237,6 +237,73 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   };
 
+  /**
+   * The Demo Limb's answer to a snapshot: a test card instead of a photograph.
+   *
+   * The Demo Limb has no camera, so a silent "no eye here" would make the EYE
+   * plate look broken to a judge with a single tab open. This draws the creature
+   * inside a broadcast test card, labelled, and returns it as a data URL so it
+   * travels the same telemetry:frame path a real camera frame takes — which is
+   * what makes the Brain's EYE plate show it without a demo-only branch.
+   *
+   * Pure string construction: no canvas, no DOM, so the unit tests call it.
+   */
+  Eye.demoCard = function (phase) {
+    var w = 320;
+    var h = 240;
+    var t = typeof phase === "number" ? phase : 0;
+    var cx = w / 2;
+    var cy = h / 2 - 6;
+
+    // Broadcast bars down one side, so the card reads as a transmission.
+    var bars = "";
+    for (var i = 0; i < 6; i++) {
+      var shade = (0.12 + i * 0.05).toFixed(2);
+      bars += '<rect x="' + (8 + i * 12) + '" y="8" width="10" height="' + (14 + i * 4) +
+        '" fill="#7dfcc0" fill-opacity="' + shade + '"/>';
+    }
+
+    // The creature: two arms whose angle breathes with the phase.
+    var swing = Math.sin(t * 0.8) * 12;
+    var body =
+      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="42" ry="52" fill="#0f1a14" stroke="#7dfcc0" stroke-opacity="0.6" stroke-width="1.5"/>' +
+      '<circle cx="' + (cx - 14) + '" cy="' + (cy - 22) + '" r="4.5" fill="#7dfcc0" fill-opacity="0.85"/>' +
+      '<circle cx="' + (cx + 14) + '" cy="' + (cy - 22) + '" r="4.5" fill="#7dfcc0" fill-opacity="0.85"/>' +
+      '<path d="M' + (cx - 12) + ' ' + (cy - 2) + ' Q' + cx + ' ' + (cy + 8) + ' ' +
+        (cx + 12) + ' ' + (cy - 2) + '" fill="none" stroke="#7dfcc0" stroke-opacity="0.5" stroke-width="1.5"/>' +
+      '<line x1="' + (cx - 38) + '" y1="' + (cy + 8) + '" x2="' + (cx - 62) +
+        '" y2="' + (cy + 8 + swing).toFixed(1) + '" stroke="#7dfcc0" stroke-opacity="0.55" stroke-width="2"/>' +
+      '<line x1="' + (cx + 38) + '" y1="' + (cy + 8) + '" x2="' + (cx + 62) +
+        '" y2="' + (cy + 8 - swing).toFixed(1) + '" stroke="#7dfcc0" stroke-opacity="0.55" stroke-width="2"/>' +
+      '<line x1="' + cx + '" y1="' + (cy - 52) + '" x2="' + cx + '" y2="' + (cy - 68) +
+        '" stroke="#7dfcc0" stroke-opacity="0.5" stroke-width="1.5"/>' +
+      '<circle cx="' + cx + '" cy="' + (cy - 70) + '" r="3" fill="#7dfcc0" fill-opacity="0.8"/>';
+
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h +
+        '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<rect width="' + w + '" height="' + h + '" fill="#050907"/>' +
+        '<g stroke="#7dfcc0" stroke-opacity="0.12" stroke-width="1">' +
+          '<line x1="0" y1="' + (h / 3).toFixed(0) + '" x2="' + w + '" y2="' + (h / 3).toFixed(0) + '"/>' +
+          '<line x1="0" y1="' + (h * 2 / 3).toFixed(0) + '" x2="' + w + '" y2="' + (h * 2 / 3).toFixed(0) + '"/>' +
+          '<line x1="' + (w / 3).toFixed(0) + '" y1="0" x2="' + (w / 3).toFixed(0) + '" y2="' + h + '"/>' +
+          '<line x1="' + (w * 2 / 3).toFixed(0) + '" y1="0" x2="' + (w * 2 / 3).toFixed(0) + '" y2="' + h + '"/>' +
+        '</g>' +
+        bars +
+        body +
+        '<rect x="0.5" y="0.5" width="' + (w - 1) + '" height="' + (h - 1) +
+          '" fill="none" stroke="#7dfcc0" stroke-opacity="0.35"/>' +
+        '<text x="' + (w / 2) + '" y="' + (h - 44) +
+          '" fill="#7dfcc0" fill-opacity="0.9" font-family="monospace" font-size="16" ' +
+          'text-anchor="middle" letter-spacing="4">DEMO EYE</text>' +
+        '<text x="' + (w / 2) + '" y="' + (h - 22) +
+          '" fill="#7dfcc0" fill-opacity="0.55" font-family="monospace" font-size="10" ' +
+          'text-anchor="middle">TEST CARD \u00b7 NO CAMERA HERE</text>' +
+      '</svg>';
+
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  };
+
   /* ================= EAR ================= */
 
   function Ear(opts) {

@@ -9,7 +9,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadModules } from "./_load.mjs";
+import { loadModules, readSource } from "./_load.mjs";
 
 const UC = loadModules(["protocol"]);
 const P = UC.protocol;
@@ -96,4 +96,61 @@ test("the PING buzz payload validates", () => {
   };
   const result = P.validate(msg);
   assert.equal(result.ok, true, result.reason);
+});
+
+/* ---------- the Demo Limb's EYE answer ----------
+   The demo limb has no camera. If SNAPSHOT did nothing there, the EYE plate would
+   look broken to a judge with one tab open, so it answers with a generated test
+   card. The card is a pure string, and the same field validator that guards a
+   real camera frame guards it too. */
+
+const ORGANS = loadModules(["protocol", "organs"]);
+
+test("the demo test card is an svg data URL naming DEMO EYE", () => {
+  const card = ORGANS.organs.Eye.demoCard(1.5);
+  assert.equal(typeof card, "string");
+  assert.equal(card.indexOf("data:image/svg+xml"), 0);
+  assert.equal(decodeURIComponent(card).indexOf("DEMO EYE") !== -1, true);
+});
+
+test("the demo test card passes the frame field the protocol checks", () => {
+  const card = ORGANS.organs.Eye.demoCard(0);
+  assert.equal(ORGANS.protocol.validField("dataUrl", card), true);
+});
+
+test("the demo test card is deterministic for one phase", () => {
+  assert.equal(ORGANS.organs.Eye.demoCard(2), ORGANS.organs.Eye.demoCard(2));
+});
+
+test("a camera-off organ:state note validates on the wire", () => {
+  const msg = {
+    v: 1,
+    room: "ABCD",
+    from: "limb-1",
+    to: "*",
+    type: "organ:state",
+    ts: Date.now(),
+    payload: { organ: "eye", on: false, note: "camera is off" }
+  };
+  const result = ORGANS.protocol.validate(msg);
+  assert.equal(result.ok, true, result.reason);
+});
+
+/* ---------- the limb's answers are wired, not just available ----------
+   The plates broke because the switch over the command had no branch. Reading the
+   source is a weak test, but it is the only one that catches a branch deleted from
+   a DOM-bound handler without a browser. */
+
+test("the limb answers ping, snapshot and link", () => {
+  const src = readSource("js/limb.js");
+  assert.match(src, /case "command:ping":[\s\S]{0,200}flashPing\(\)/);
+  assert.match(src, /case "command:snapshot":[\s\S]{0,80}answerSnapshot\(\)/);
+  assert.match(src, /case "command:link":[\s\S]{0,80}showLinkPlate\(/);
+});
+
+test("the demo limb speaks and draws its own test card", () => {
+  const src = readSource("js/limb.js");
+  assert.match(src, /speakDemo/);
+  assert.match(src, /demo limb said: /);
+  assert.match(src, /Eye\.demoCard/);
 });

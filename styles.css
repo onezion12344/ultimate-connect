@@ -849,6 +849,9 @@ textarea { max-width: 100%; }
   padding: 16px;
   animation: demoRise 200ms cubic-bezier(.34,1.3,.5,1);
   min-width: 0;
+  /* Containing block for the ping flash, which is clipped to this card rather
+     than to the viewport it sits inside. */
+  position: relative;
 }
 
 @keyframes demoRise {
@@ -935,6 +938,76 @@ textarea { max-width: 100%; }
   transform: translate(-50%, -50%); left: 50%; top: 50%;
   transition: left 60ms linear, top 60ms linear;
 }
+
+/* ---------- ping flash ----------
+   PING used to be a buzz and an organ:state line, neither of which is visible to
+   someone looking at the phone. The page flashes so the computer's call is
+   legible on the screen. The demo limb flashes its own card instead of the whole
+   viewport, because it lives inside the Brain. */
+
+.is-ping::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--flash);
+  animation: pingFade 300ms ease-out forwards;
+}
+
+/* The demo card is not a fixed box, so its flash is clipped to the card: a
+   viewport-wide flash there would white out the Brain around the modal. The
+   `.demo-card` rule above carries position: relative for that. */
+.demo-card.is-ping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--flash);
+  animation: pingFade 300ms ease-out forwards;
+}
+
+@keyframes pingFade {
+  0%   { opacity: .85; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No fade: a static brass outline marks the same event, for longer. */
+  .is-ping::after, .demo-card.is-ping::after {
+    animation: none !important;
+    background: transparent;
+    box-shadow: inset 0 0 0 4px var(--copper-hi);
+    opacity: 1;
+  }
+}
+
+/* ---------- link plate ----------
+   The computer sent a URL. The phone shows the host and a button, because a
+   window opened from a message is blocked and the phone user is the one who
+   decides when to leave the page. */
+
+.link-plate {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--rivets), var(--plate-ground);
+  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .05), 0 10px 28px rgba(0, 0, 0, .4);
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.link-plate-title {
+  margin: 0; font-family: var(--serif); font-size: 15px; font-variant: small-caps;
+  letter-spacing: .1em; color: var(--ink);
+}
+.link-plate-host {
+  margin: 0; font-family: var(--mono); font-size: 13px; color: var(--copper-hi);
+  overflow-wrap: anywhere;
+}
+.link-plate .btn { min-height: 44px; }
 
 /* ---------- noscript ---------- */
 

@@ -75,7 +75,19 @@
     this.motionThrottle = 0;
     this.lastMic = { level: 0, peak: 0 };
 
+    // Set once getUserMedia has succeeded, so a snapshot after the eye was closed
+    // can take one frame without a second permission prompt (and without one when
+    // it never was granted, which is what "camera is off" reports). It is stored,
+    // because "granted before" usually means "in an earlier visit to this page" —
+    // the phone reloads when it comes back out of the pocket.
+    this.cameraGranted = !!(this.storage && this.storage.get && this.storage.get("cameraGranted", false));
+    this.pingTimer = null;
+    // Until this timestamp the demo ticker leaves the EYE plate alone, so a
+    // test card sent in answer to SNAPSHOT is not painted over within a second.
+    this.demoFrameHold = 0;
+
     this.nodes = {};
+    this.nodes.linkPlate = null;
     this.unsubs = [];
   }
 
@@ -194,10 +206,15 @@
 
       case "command:ping":
         this.bus.emit("organ:state", { organ: this.organ, on: !!this.organActive });
+        this.flashPing();
         break;
 
       case "command:snapshot":
-        if (this.eye && this.eye.running) this.eye._capture();
+        this.answerSnapshot();
+        break;
+
+      case "command:link":
+        this.showLinkPlate(msg.payload.url);
         break;
 
       case "reflex:fire":
@@ -297,6 +314,7 @@
         });
         this.eye.start().then(function (ok) {
           self.organActive = ok;
+          if (ok) self.markCameraGranted();
           self.bus.emit("organ:state", { organ: "eye", on: ok });
           self.showFallback(!ok, "The camera did not open, or was blocked. Use the brightness slider to feed the eye instead.");
         });
@@ -384,7 +402,8 @@
       if (this.pulse) this.pulse.buzz([120, 60, 200]);
     } else if (payload.kind === "speak") {
       var text = typeof payload.text === "string" ? payload.text : "It's alive!";
-      if (this.voice) this.voice.speak(text);
+      if (this.demo) this.speakDemo(text);
+      else if (this.voice) this.voice.speak(text);
       else if (UC.audio) UC.audio.speak(text);
     } else if (payload.kind === "purr") {
       if (this.voice) this.voice.purr();
@@ -393,6 +412,28 @@
       if (this.voice) this.voice.tone(payload.freq);
       else if (UC.audio) UC.audio.tone(payload.freq || 440, {});
     }
+  };
+
+  /**
+   * The Demo Limb's voice. It has no microphone, speaker permission or organ to
+   * route through, so it speaks straight from the page with `speechSynthesis`
+   * and writes the sentence to the lab log either way. A judge with the sound off
+   * still sees that the VOICE plate did something.
+   */
+  LimbApp.prototype.speakDemo = function (text) {
+    var said = typeof text === "string" ? text : "It's alive!";
+    this.note("demo limb said: " + said, "ok");
+    if (UC.audio && UC.audio.canSpeak && UC.audio.canSpeak()) {
+      UC.audio.speak(said);
+      return;
+    }
+    if (global.speechSynthesis && global.SpeechSynthesisUtterance) {
+      try {
+        global.speechSynthesis.speak(new global.SpeechSynthesisUtterance(said));
+      } catch (err) { /* the log line above is the record */ }
+      return;
+    }
+    this.note("demo limb: no speech voice in this browser", "warn");
   };
 
   LimbApp.prototype.pulseForBrain = function (payload) {
@@ -409,6 +450,175 @@
       return;
     }
     this.note("pulse: no motor here, the creature flashed instead", "warn");
+  };
+
+  /* ---------- the three commands the plates send ---------- */
+
+  /**
+   * PING. The pulse motor buzzes and the organ state goes back, but a phone in a
+   * pocket gives no visible confirmation, so the page itself flashes. Someone
+   * looking at the screen has to be able to tell the computer called.
+   *
+   * The overlay is CSS on an `is-ping` class (`body` for the standalone phone
+   * page, the modal card for the demo limb, which must not white out the Brain).
+   * Reduced motion still marks the event, as a static outline instead of a fade.
+   */
+  LimbApp.prototype.flashPing = function () {
+    var self = this;
+    var target = null;
+    if (this.demo && this.root && this.root.closest) {
+      target = this.root.closest(".demo-card");
+    }
+    if (!target) target = global.document.body;
+    if (!target || !target.classList) return;
+
+    var reduce = !!(global.matchMedia &&
+      global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var hold = reduce ? 600 : 300;
+
+    target.classList.add("is-ping");
+    if (this.pingTimer) global.clearTimeout(this.pingTimer);
+    this.pingTimer = global.setTimeout(function () {
+      self.pingTimer = null;
+      if (target.classList) target.classList.remove("is-ping");
+    }, hold);
+    this.note("ping: the page flashed", "ok");
+  };
+
+  /**
+   * SNAPSHOT. Three answers, in this order:
+   *   1. the eye is open  -> capture a frame from the running loop;
+   *   2. this is the demo -> a generated test card, down the same frame path;
+   *   3. otherwise        -> one capture if the camera was granted before, and
+   *                          an honest "camera is off" when it was not. Starting
+   *                          the stream blind would raise a permission prompt the
+   *                          operator did not ask for and cannot see is coming.
+   */
+  LimbApp.prototype.answerSnapshot = function () {
+    var self = this;
+
+    if (this.eye && this.eye.running) {
+      this.eye._capture();
+      return;
+    }
+
+    if (this.demo) {
+      var card = UC.organs && UC.organs.Eye && UC.organs.Eye.demoCard
+        ? UC.organs.Eye.demoCard(Date.now() / 1000) : null;
+      if (card) {
+        this.sendFrame(card, 0.5, 320, 240);
+        // The demo eye's own ticker paints a synthetic iris every second. Without
+        // a hold the card would be on the EYE plate for less than a second and a
+        // judge following the click with their eyes would miss it entirely.
+        this.demoFrameHold = Date.now() + 3000;
+        this.note("eye: demo test card sent", "ok");
+        return;
+      }
+    }
+
+    if (!this.cameraGranted || !UC.organs || !UC.organs.Eye) {
+      this.cameraOff();
+      return;
+    }
+
+    // Permission was granted before, so a single frame needs no new prompt. The
+    // Eye is started only to take that frame and is stopped as soon as it lands.
+    var armed = false;
+    var shot = new UC.organs.Eye({
+      onNote: function (text) { self.note(text); },
+      onFrame: function (jpeg, brightness, w, h) {
+        armed = false;
+        self.sendFrame(jpeg, brightness, w, h);
+        shot.stop();
+        self.note("eye: one snapshot taken", "ok");
+      }
+    });
+    armed = true;
+    shot.start().then(function (ok) {
+      if (ok) {
+        // A camera that opens but never delivers must not leave the loop running.
+        global.setTimeout(function () {
+          if (armed) { shot.stop(); self.cameraOff(); }
+        }, 4000);
+        return;
+      }
+      armed = false;
+      self.cameraOff();
+    });
+  };
+
+  LimbApp.prototype.markCameraGranted = function () {
+    this.cameraGranted = true;
+    if (this.storage && this.storage.set) this.storage.set("cameraGranted", true);
+  };
+
+  LimbApp.prototype.cameraOff = function () {
+    this.bus.emit("organ:state", { organ: "eye", on: false, note: "camera is off" });
+    this.note("eye: camera is off", "warn");
+  };
+
+  /**
+   * LINK. The computer sends a URL; this shows it on the phone with a button.
+   * The phone never opens it by itself: a window opened from a message is
+   * blocked, and the person holding the phone is the one who knows whether now
+   * is the moment to leave this page.
+   */
+  LimbApp.prototype.showLinkPlate = function (url) {
+    if (!this.protocol.isUrl(url)) {
+      this.note("link refused: not an http or https address", "warn");
+      return;
+    }
+    var util = this.util;
+    var host = util.safeHost ? util.safeHost(url) : url;
+    var self = this;
+
+    if (this.nodes.linkPlate) {
+      if (this.nodes.linkPlate.parentNode) {
+        this.nodes.linkPlate.parentNode.removeChild(this.nodes.linkPlate);
+      }
+      this.nodes.linkPlate = null;
+    }
+
+    var plate = util.el("div", "link-plate");
+    // The announcement lives on the heading line, not on the plate: a live region
+    // that also contains buttons reads them aloud as part of the announcement, and
+    // OPEN must be reached on purpose. The text is filled in after insertion,
+    // because a live region announces the change, not the node it was born with.
+    var title = util.el("p", "link-plate-title", "");
+    title.setAttribute("role", "status");
+    plate.appendChild(title);
+    plate.appendChild(util.el("p", "link-plate-host", host));
+
+    var open = util.el("button", "btn btn-primary btn-wide", "OPEN");
+    open.type = "button";
+    util.on(open, "click", function () {
+      var opened = null;
+      try { opened = global.open(url, "_blank", "noopener"); } catch (err) { opened = null; }
+      self.note(opened ? "link opened on this device"
+        : "the browser blocked the tab; the address is " + host,
+        opened ? "ok" : "warn");
+    });
+
+    var dismiss = util.el("button", "btn btn-ghost btn-wide", "DISMISS");
+    dismiss.type = "button";
+    util.on(dismiss, "click", function () {
+      if (plate.parentNode) plate.parentNode.removeChild(plate);
+      self.nodes.linkPlate = null;
+    });
+
+    plate.appendChild(open);
+    plate.appendChild(dismiss);
+
+    // After the pairing plate and above the organ controls: an interruption has
+    // to be visible without scrolling a 390px phone, but pairing stays first,
+    // because an unpaired limb cannot receive a link in the first place.
+    var parent = this.nodes.body || this.root;
+    if (parent && parent.insertBefore) {
+      parent.insertBefore(plate, this.nodes.stage || parent.firstChild);
+    }
+    this.nodes.linkPlate = plate;
+    title.textContent = "The computer sent a link";
+    this.note("link from the computer: " + host, "ok");
   };
 
   LimbApp.prototype.reactToReflex = function (payload) {
@@ -446,6 +656,7 @@
     if (this.demo) head.appendChild(util.el("p", "limb-state", "demo limb, no permissions"));
 
     var body = util.el("div", "limb-body");
+    this.nodes.body = body;
     body.appendChild(util.el("p", "limb-hint", ORGAN_BLURB[this.organ]));
 
     this.nodes.stage = util.el("div", "limb-stage");
@@ -912,6 +1123,7 @@
     if (this.helloTimer) global.clearTimeout(this.helloTimer);
     if (this.micTimer) global.clearInterval(this.micTimer);
     if (this.pulseLoop) global.clearInterval(this.pulseLoop);
+    if (this.pingTimer) { global.clearTimeout(this.pingTimer); this.pingTimer = null; }
     this.stopOrgan();
     if (this.hand) this.hand.destroy();
     if (this.handUI) this.handUI.destroy();
