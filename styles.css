@@ -79,6 +79,10 @@
   --serif: var(--display);
   --btn-hover: var(--white-soft);
   --pupil-lit: var(--surface);
+  --bg-lo: var(--ink);             /* story.css still reads these four */
+  --brass-a: var(--patch-hand);
+  --brass-b: var(--patch-hand);
+  --ink-on-brass: var(--ink);
 
   /* A warning triangle as a mask, so the error mark takes its colour from
      --bad-ink at the point of use instead of carrying a hex of its own. Stroke is
