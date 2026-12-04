@@ -49,6 +49,7 @@
   --pad: clamp(12px, 1.6vw, 20px);
 
   /* derived from the palette */
+  --skin: #d8d2ea;                /* the creature's cloth */
   --white-soft: rgba(255, 255, 255, .72);
   --shadow-patch: 0 1px 0 rgba(36, 27, 61, .06);
   --shadow-ink: rgba(36, 27, 61, .22);
@@ -201,15 +202,18 @@ body {
 .stat-bad  { color: var(--bad-ink); }
 
 /* ---------- layout ----------
-   One column by default; two columns of plates from 700px; the operating
-   theatre from 1100px. Children get min-width:0 so a long code cannot push
-   the page sideways. */
+   Below 1100px everything stacks in one column, in DOM order, 12px apart. From
+   1100px the page is laid out like a body: the stage and LINK in a 430px left
+   column, and the organ patches to the right in the shape of a figure (eye over
+   voice over hands and ping and nerve over reflexes and log). .panels becomes
+   display: contents so its patches join the one grid; the markup is unchanged.
+   Children get min-width:0 so a long code cannot push the page sideways. */
 
 .grid {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 12px;
   padding: var(--pad);
   align-items: start;
   width: 100%;
@@ -220,43 +224,70 @@ body {
 
 .grid > *, .panels > *, .stage-inner > *, .limb-body > * { min-width: 0; }
 
-/* A code box or a field must never be wider than the plate that holds it. */
+/* A code box or a field must never be wider than the patch that holds it. */
 textarea, input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; }
 textarea { max-width: 100%; }
 
 .panels {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
-}
-
-@media (min-width: 700px) {
-  .grid { gap: 16px; }
-  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  #panel-log { grid-column: 1 / -1; }
 }
 
 @media (min-width: 1100px) {
   .grid {
-    grid-template-columns: minmax(420px, 45%) minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: 430px repeat(4, minmax(0, 1fr));
+    /* The guide row sits above the figure and is empty when the guide is
+       hidden. Row gaps are margins, not gaps, so an empty row costs nothing. */
+    grid-template-areas:
+      ".     guide    guide    guide guide"
+      "stage .        eye      eye   .    "
+      "stage .        voice    voice .    "
+      "link  hand     ping     ping  nerve"
+      "link  reflexes reflexes log   log  ";
+    align-items: stretch;
+    column-gap: 12px;
+    row-gap: 0;
   }
-  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .stage { position: sticky; top: 16px; }
+  .panels { display: contents; }
+  .stage, .panel { margin-bottom: 12px; }
+
+  .stage          { grid-area: stage; }
+  #guide          { grid-area: guide; }
+  #panel-link     { grid-area: link; }
+  #panel-eye      { grid-area: eye; }
+  #panel-voice    { grid-area: voice; }
+  #panel-hand     { grid-area: hand; }
+  #panel-ping     { grid-area: ping; }
+  #panel-nerve    { grid-area: nerve; }
+  #panel-reflexes { grid-area: reflexes; }
+  #panel-log      { grid-area: log; }
 }
 
-/* ---------- stage ---------- */
+/* ---------- stage ----------
+   The creature's patch: white cloth and a lilac-grey running stitch, the same
+   as every other patch. The old dark operating-theatre box is gone. */
 
 .stage {
   position: relative;
   isolation: isolate;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-patch);
   padding: var(--pad);
   min-width: 0;
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed var(--thread);
+  border-radius: var(--radius-inner);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .stage-inner {
@@ -287,7 +318,7 @@ textarea { max-width: 100%; }
 
 /* ---------- the operating table ----------
    The drawing is one SVG in index.html; this block only decides what the state
-   classes do to it. Ground rule: copper is scaffolding (always lit), green is a
+   classes do to it. Ground rule: ink and sun-yellow are the cloth, green is a
    state (alive), and nothing here animates unless a class says so. */
 
 #aura { opacity: 0; transition: opacity 320ms ease; }
@@ -392,21 +423,52 @@ textarea { max-width: 100%; }
 .is-arms-up .arm-left  { transform: rotate(150deg) translateY(-10px); }
 .is-arms-up .arm-right { transform: rotate(-150deg) translateY(-10px); }
 
+/* Patchwork cloth. The gradients keep their ids (the drawing refers to them) but
+   every stop is the same colour, so each shape is flat fabric: skin, sun-yellow
+   for what used to be copper, and ink for seams and outlines. */
+#skin stop { stop-color: var(--skin); }
+#copperGrad stop { stop-color: var(--patch-hand); }
+#glowGrad stop { stop-color: var(--alive); }
+#glowGrad stop:first-child { stop-opacity: .38; }
+#glowGrad stop:last-child { stop-opacity: 0; }
+#coilStripes rect:first-child { fill: var(--patch-hand); }
+#coilStripes rect:last-child { fill: var(--ink); }
+
+.torso, .leg, .skull { stroke: var(--ink); stroke-width: 1.4; }
+.creature .hand { stroke: var(--ink); stroke-width: 1.4; }
+.creature .lid { fill: var(--skin); stroke: var(--ink); }
+.creature .socket { fill: var(--ink); }
+.creature .mouth, #head > path:not([class]) { stroke: var(--ink); }
+
+.creature .slab { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.creature .table > rect:nth-of-type(2) {
+  stroke: var(--thread-on-white); stroke-width: 2; stroke-dasharray: 5 4;
+}
+.creature .table > path { fill: var(--thread-on-white); }
+.creature .table > circle { fill: var(--patch-hand); stroke: var(--ink); stroke-width: 1.2; }
+
+.creature .coil > rect:first-child { fill: var(--thread-on-white); stroke: var(--ink); }
+.creature .coil ellipse, .creature .coil circle { stroke: var(--ink); stroke-width: 1.2; }
+.creature .bolt rect, .creature .bolt circle { stroke: var(--ink); stroke-width: 1; }
+
+.creature .straps rect:nth-child(odd) { fill: var(--patch-hand); stroke: var(--ink); }
+.creature .straps rect:nth-child(even) { fill: var(--surface); stroke: var(--ink); }
+
 /* Stitch seams: one dash pattern, one colour, identical on the chest, the
-   forehead, the knees and the wrists, with one copper elbow seam per arm. The
-   ticks are the same `d` drawn with a wide stroke and a dash array that is one
-   short dash per gap: a fat 1.2px dash of a 6px stroke is a short straight bar
-   lying across the seam, which is what a stitch looks like. No markers. */
+   forehead, the knees and the wrists, with one elbow seam per arm. The ticks are
+   the same `d` drawn with a wide stroke and a dash array that is one short dash
+   per gap: a fat 1.2px dash of a 6px stroke is a short straight bar lying across
+   the seam, which is what a stitch looks like. No markers. */
 .seam {
   fill: none;
-  stroke: var(--copper);
+  stroke: var(--ink);
   stroke-width: 1.4;
   stroke-dasharray: 5 4;
   stroke-linecap: round;
 }
 .seam-ticks {
   fill: none;
-  stroke: var(--copper);
+  stroke: var(--ink);
   stroke-width: 6;
   stroke-dasharray: 1.2 6;
   stroke-linecap: butt;
@@ -414,11 +476,11 @@ textarea { max-width: 100%; }
 }
 
 /* A grafted organ is an alive state, so it is the one part of the plate allowed
-   to use green. A remembered organ is a claim about the past: copper. The base
+   to use green. A remembered organ is a claim about the past: a dashed sun-yellow patch. The base
    fill comes from the `fill` attribute on the circle in index.html so an idle
    slot matches the drawing around it; only the states are set here. */
 .slot circle {
-  stroke: var(--copper-lo); stroke-width: 1.5;
+  fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5;
   transition: fill 240ms ease, stroke 240ms ease;
 }
 .slot text {
@@ -432,7 +494,7 @@ textarea { max-width: 100%; }
 .slot.remembered circle {
   stroke: var(--ink); fill: var(--patch-hand); stroke-dasharray: 2.4 2;
 }
-.slot.remembered text { fill: var(--copper-hi); }
+.slot.remembered text { fill: var(--ink); }
 
 .camera-view {
   position: absolute; top: 12px; right: 8px;
@@ -628,7 +690,7 @@ textarea { max-width: 100%; }
   min-width: 0;
 }
 .limb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--alive); flex: none; }
-.limb-row.stale .limb-dot { background: var(--copper-hi); }
+.limb-row.stale .limb-dot { background: var(--warn); }
 .limb-name { color: var(--ink); flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .limb-meta { color: var(--muted); font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
 .limb-kill {
@@ -1121,11 +1183,11 @@ textarea { max-width: 100%; }
   .room, .stat { flex: 1 1 auto; }
   .stage-foot .btn { flex: 1 1 140px; }
   .grid { padding: 12px; }
-  .panel { padding: 14px; }
+  .panel { padding: 16px; }
   /* 16px inputs below the phone breakpoint, or iOS zooms the page on focus
      and the layout appears broken. */
   .code, .hand-input, .input { font-size: 16px; }
-  .title { font-size: 18px; letter-spacing: .12em; }
+  .title { font-size: 18px; }
 }
 
 /* ---------- first-run guide ----------
