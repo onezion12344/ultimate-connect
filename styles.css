@@ -246,14 +246,16 @@ textarea { max-width: 100%; }
   .grid {
     grid-template-columns: 430px repeat(4, minmax(0, 1fr));
     /* The guide row sits above the figure and is empty when the guide is
-       hidden. Row gaps are margins, not gaps, so an empty row costs nothing. */
+       hidden. Row gaps are margins, not gaps, so an empty row costs nothing.
+       The four organ columns are filled edge to edge: no empty column. */
     grid-template-areas:
       ".     guide    guide    guide guide"
-      "stage .        eye      eye   .    "
-      "stage .        voice    voice .    "
-      "link  hand     ping     ping  nerve"
-      "link  reflexes reflexes log   log  ";
-    align-items: stretch;
+      "stage eye      eye      voice voice"
+      "stage hand     ping     ping  nerve"
+      "link  reflexes reflexes log   log  "
+      "link  .        .        .     .    ";
+    grid-auto-rows: auto;
+    align-items: start;
     column-gap: 12px;
     row-gap: 0;
   }
@@ -270,6 +272,17 @@ textarea { max-width: 100%; }
   #panel-nerve    { grid-area: nerve; }
   #panel-reflexes { grid-area: reflexes; }
   #panel-log      { grid-area: log; }
+
+  /* A patch is as tall as its content plus 24px of padding, and no more. */
+  .panel { padding: 12px 18px; }
+  .panel::after { inset: 5px; }
+
+  /* Buttons keep their natural width. Grid containers stretch their children,
+     so those get justify-self too. The one exception is NERVE: a narrow patch
+     whose only button should span it. */
+  .panel .btn-wide { width: auto; justify-self: start; }
+  #panel-nerve .btn-wide { width: 100%; }
+  .panel .btn-row { display: flex; flex-wrap: wrap; }
 }
 
 /* ---------- stage ----------
