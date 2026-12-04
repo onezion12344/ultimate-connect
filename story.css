@@ -1,12 +1,60 @@
-/* OneZion Connect — the story page.
+/* OneZion Connect — the story page, Patchwork.
 
-   Loaded after styles.css, and it declares no token of its own: every colour,
-   family and radius here is a var() from the :root block in styles.css, so the
-   two pages cannot drift apart. This file only lays out one long page.
+   Loaded after styles.css. The body.story block below sets the Patchwork tokens
+   for this page and points the old lab names at them, so no rule here keeps a
+   dark-lab colour. styles.css carries the same values for the lab; once it does,
+   this block is redundant and can go.
 
-   Ground rules carried over: one accent (copper) means brass and action, green
-   means alive, hairlines rather than shadows, and every animation sits behind
+   Ground rules: --ink is the one action colour, green means alive and nothing
+   else, patches carry a dashed running stitch, and every animation sits behind
    prefers-reduced-motion. */
+
+html:has(> body.story) { background: #ecebf4; } /* = --ground; html sits above body's tokens */
+
+body.story {
+  --ground: #ecebf4;
+  --ink: #241b3d;
+  --ink-2: #5b5475;
+  --surface: #ffffff;
+  --thread: rgba(255, 255, 255, .85);
+  --thread-on-white: #d9d3ea;
+  --patch-link: #ffffff;
+  --patch-eye: #c9b8f2;
+  --patch-voice: #a9cbff;
+  --patch-hand: #f6cf5a;
+  --patch-ping: #f4a7b9;
+  --patch-nerve: #9fdccf;
+  --patch-reflexes: #c4d79b;
+  --patch-log: #ffffff;
+  --alive: #15a34a;
+  --display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 22px;
+  --radius-inner: 16px;
+  --radius-pill: 999px;
+
+  /* the old names this page, and the styles.css rules it borrows, still read */
+  --bg: var(--ground);
+  --bg-hi: var(--ground);
+  --bg-lo: var(--surface);
+  --panel: var(--surface);
+  --panel-hi: var(--surface);
+  --muted: var(--ink-2);
+  --copper: var(--ink);
+  --copper-hi: var(--ink);
+  --copper-lo: var(--thread-on-white);
+  --line: var(--thread-on-white);
+  --serif: var(--display);
+  --brass-a: var(--ink);
+  --brass-b: var(--ink);
+  --ink-on-brass: #ffffff;
+  --btn-hover: var(--ink-2);
+  --rivets: none;
+  --plate-ground: none;
+
+  color-scheme: light;
+  background: var(--ground);
+}
 
 /* ---------- page frame ---------- */
 
