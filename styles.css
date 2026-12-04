@@ -32,6 +32,7 @@
   --bad: #b42318;
   --bad-ink: #8f1d14;
   --bad-dim: rgba(180, 35, 24, .18);
+  --amber: #d99a00;               /* the dot while a limb is waiting */
   --warn: #6b3f00;
   --warn-dim: rgba(107, 63, 0, .18);
 
@@ -954,73 +955,157 @@ textarea { max-width: 100%; }
   }
 }
 
-/* ---------- limb page ---------- */
+/* ---------- limb page ----------
+   A phone opening ?limb=1. Same ground and tokens as the lab. Each organ has a
+   patch colour (--organ); the stage and the hand patch are sewn in it, the
+   pairing plate and the link plate are white. */
 
-.app-limb { max-width: 560px; margin: 0 auto; padding-bottom: 28px; }
+.app-limb {
+  --organ: var(--patch-hand);
+  --organ-muted: var(--ink-2);
+  max-width: 560px; margin: 0 auto; padding-bottom: 28px;
+}
+.app-limb[data-organ="hand"]  { --organ: var(--patch-hand); }
+.app-limb[data-organ="eye"]   { --organ: var(--patch-eye); --organ-muted: var(--ink); }
+.app-limb[data-organ="ear"]   { --organ: var(--patch-nerve); }
+.app-limb[data-organ="arm"]   { --organ: var(--patch-reflexes); }
+.app-limb[data-organ="voice"] { --organ: var(--patch-voice); --organ-muted: var(--ink); }
+.app-limb[data-organ="pulse"] { --organ: var(--patch-ping); --organ-muted: var(--ink); }
 
+/* The header: brand mark and title on the left, the status chip on the right,
+   the organ's name as a headline underneath. */
 .limb-head {
-  padding: 16px var(--pad) 12px;
-  border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 14px var(--pad) 6px;
   min-width: 0;
 }
 .limb-head .title {
-  font-family: var(--serif); font-size: 12px; letter-spacing: .14em;
-  color: var(--muted); font-variant: small-caps;
+  order: 1; flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 16px;
+}
+.limb-head .title::before {
+  content: "";
+  flex: none;
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background-color: var(--organ);
+  background-image: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px);
+  background-size: 17px 2.5px;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 .limb-organ {
+  order: 3; flex: 1 1 100%;
   margin: 6px 0 0;
-  font-family: var(--serif); font-size: 20px; font-weight: 400;
-  letter-spacing: .12em; font-variant: small-caps; text-transform: none;
+  font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.02;
+  letter-spacing: -.03em; text-transform: lowercase;
   color: var(--ink);
 }
+.limb-organ::first-letter { text-transform: uppercase; }
+
+/* The status chip. Amber while waiting, green once attached, a mark when it
+   failed. The words are the state; the dot only repeats them. */
 .limb-state {
-  margin: 3px 0 0; font-family: var(--mono); font-size: 11px; color: var(--muted);
+  order: 2; flex: 0 1 auto; max-width: 100%;
+  display: inline-flex; align-items: center; gap: 7px;
+  margin: 0; padding: 6px 12px;
+  background: var(--surface); border-radius: var(--radius-pill);
+  font-family: var(--sans); font-size: 12px; font-weight: 700; line-height: 1.3;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
-.limb-state.ok { color: var(--ink); }
+.limb-state::before {
+  content: "";
+  flex: none;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.limb-state.ok::before { background: var(--alive); box-shadow: 0 0 0 3px var(--alive-dim); }
 .limb-state.bad { color: var(--bad-ink); }
+.limb-state.bad::before {
+  width: 12px; height: 12px;
+  border-radius: 0;
+  background: var(--bad-ink);
+  -webkit-mask: no-repeat center / 12px 12px var(--warn-mark);
+  mask: no-repeat center / 12px 12px var(--warn-mark);
+}
+/* the demo limb's second line is a note, not a state */
+.limb-state + .limb-state::before { display: none; }
 
-.limb-body { padding: var(--pad); display: grid; gap: 14px; min-width: 0; }
+.limb-body { padding: var(--pad); display: grid; gap: 12px; min-width: 0; }
+
+/* The stage: the organ's own patch. A camera preview, a pad, or one big button. */
 .limb-stage {
-  position: relative; border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg); aspect-ratio: 4 / 3; overflow: hidden;
-  display: grid; place-items: center;
+  --muted: var(--organ-muted); --ink-2: var(--organ-muted);
+  position: relative; isolation: isolate;
+  border: 0; border-radius: var(--radius);
+  background: var(--organ);
+  box-shadow: var(--shadow-patch);
+  min-height: 96px; overflow: hidden;
+  display: grid; place-items: center; align-content: center;
+  padding: 14px;
 }
-.limb-stage video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.limb-stage::after {
+  content: "";
+  position: absolute; inset: 7px; z-index: 2;
+  border: 2px dashed var(--thread);
+  border-radius: var(--radius-inner);
+  pointer-events: none;
+}
+.limb-stage:has(video) { aspect-ratio: 4 / 3; padding: 0; }
+.limb-stage video {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+}
 .limb-stage .glass-eye { width: 62%; opacity: 0.85; }
-.limb-stage .btn { margin: 10px; }
-.limb-cam-toggle {
-  position: absolute; inset: auto 10px 10px auto;
-  font-family: var(--sans); font-size: 12px; letter-spacing: .1em;
-  background: var(--ink); color: var(--surface);
-  border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 8px 10px;
-  cursor: pointer; min-height: 44px;
+.limb-stage .btn { position: relative; z-index: 3; width: 100%; margin: 0; }
+.limb-stage .pad { position: relative; z-index: 3; width: 100%; }
+.limb-stage .camera-tag { z-index: 3; }
+
+/* The hand organ's patch: sun-coloured, sewn, with the content above the stitch. */
+.app-limb .hand-mount {
+  --muted: var(--organ-muted); --ink-2: var(--organ-muted);
+  position: relative;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--organ);
+  box-shadow: var(--shadow-patch);
 }
+.app-limb .hand-mount::after {
+  content: "";
+  position: absolute; inset: 7px;
+  border: 2px dashed var(--thread);
+  border-radius: var(--radius-inner);
+  pointer-events: none;
+}
+.app-limb .hand-mount > * { position: relative; z-index: 1; }
 
 .limb-hint {
-  margin: 0; font-family: var(--sans); font-size: 13px; color: var(--muted);
+  margin: 0; font-family: var(--sans); font-size: 13px; color: var(--ink-2);
   line-height: 1.5; overflow-wrap: anywhere;
 }
 
 .meter {
-  height: 4px; background: var(--bg); border-radius: var(--radius-xs); overflow: hidden;
+  height: 4px; background: var(--surface); border-radius: var(--radius-xs); overflow: hidden;
 }
-.meter-fill { height: 100%; width: 0%; background: var(--copper-hi); transition: width 90ms linear; }
+.meter-fill { height: 100%; width: 0%; background: var(--ink); transition: width 90ms linear; }
 
 .limb-foot {
   padding: 0 var(--pad);
-  font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+  font-family: var(--mono); font-size: 11px; color: var(--ink-2);
   line-height: 1.7;
 }
 
 .pad {
-  aspect-ratio: 1 / 1; border: 1px solid var(--line); border-radius: var(--radius);
-  background: radial-gradient(circle at 50% 50%, var(--white-soft), transparent 70%);
+  aspect-ratio: 1 / 1; border: 0; border-radius: var(--radius-inner);
+  background: var(--white-soft);
   position: relative; touch-action: none; cursor: crosshair;
 }
 .pad-dot {
   position: absolute; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--copper-hi); opacity: 0.9;
+  background: var(--ink); opacity: 0.9;
   transform: translate(-50%, -50%); left: 50%; top: 50%;
   transition: left 60ms linear, top 60ms linear;
 }
@@ -1076,18 +1161,27 @@ textarea { max-width: 100%; }
    decides when to leave the page. */
 
 .link-plate {
-  border: 1px solid var(--line-2);
+  position: relative;
+  border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--patch-link);
   box-shadow: var(--shadow-patch);
-  padding: 14px;
+  padding: 18px;
   display: grid;
   gap: 8px;
   min-width: 0;
 }
+.link-plate::after {
+  content: "";
+  position: absolute; inset: 7px;
+  border: 2px dashed var(--thread);
+  border-radius: var(--radius-inner);
+  pointer-events: none;
+}
+.link-plate > * { position: relative; z-index: 1; }
 .link-plate-title {
-  margin: 0; font-family: var(--serif); font-size: 15px; font-variant: small-caps;
-  letter-spacing: .1em; color: var(--ink);
+  margin: 0; font-family: var(--display); font-size: 18px; font-weight: 800;
+  letter-spacing: -.01em; color: var(--ink);
 }
 .link-plate-host {
   margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink);
@@ -1104,8 +1198,8 @@ textarea { max-width: 100%; }
   font-family: var(--sans); font-size: 14px; color: var(--muted);
 }
 .noscript h1 {
-  font-family: var(--serif); font-size: 18px; font-weight: 400;
-  letter-spacing: .16em; font-variant: small-caps; text-transform: none;
+  font-family: var(--display); font-size: 20px; font-weight: 800;
+  letter-spacing: -.01em; text-transform: none;
   color: var(--ink); margin: 0 0 10px;
 }
 
@@ -1143,15 +1237,24 @@ textarea { max-width: 100%; }
    zoom on focus), 44px targets, and no horizontal scrolling. */
 
 .pair {
-  border: 1px solid var(--line);
+  position: relative;
+  border: 0;
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-patch);
-  padding: 14px;
+  padding: 18px;
   display: grid;
   gap: 10px;
   min-width: 0;
 }
+.pair::after {
+  content: "";
+  position: absolute; inset: 7px;
+  border: 2px dashed var(--thread);
+  border-radius: var(--radius-inner);
+  pointer-events: none;
+}
+.pair > * { position: relative; z-index: 1; }
 
 .pair-head { display: flex; align-items: center; justify-content: space-between; min-width: 0; }
 .pair .panel-title { margin: 0; width: 100%; }
@@ -1168,7 +1271,7 @@ textarea { max-width: 100%; }
 
 @media (max-width: 420px) {
   .app-limb { --pad: 12px; }
-  .pair { padding: 12px; }
+  .pair { padding: 16px; }
   .limb-body { gap: 12px; }
   .limb-organ { font-size: 18px; }
 }
@@ -1254,7 +1357,7 @@ textarea { max-width: 100%; }
 .btn-text:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
 /* ---------- QR ----------
-   Bone light field, lab-dark modules: scanners expect dark-on-light, and a QR is
+   Pure white field, dark modules: scanners expect dark-on-light, and a QR is
    one of the few places an inverse palette is the correct answer rather than a
    style choice. Capped at 360px, and never wider than the plate it sits in, so it
    reads from arm's length without pushing the controls off the panel. */
@@ -1269,9 +1372,9 @@ textarea { max-width: 100%; }
 
 .qr-mount {
   background: var(--surface);
-  border: 1px solid var(--line-2);
+  border: 1.5px solid var(--thread-on-white);
   border-radius: var(--radius-sm);
-  padding: 6px;
+  padding: 12px;              /* white margin, on top of the encoder's own quiet zone */
   width: min(100%, 360px);
   line-height: 0;              /* an inline SVG leaves a baseline gap otherwise */
 }
@@ -1463,7 +1566,6 @@ textarea { max-width: 100%; }
    There is nothing to add to the markup: the state class draws it. */
 
 .rtc-status.bad::before,
-.limb-state.bad::before,
 .transfer-state.bad::before,
 .transfer-note.bad::before {
   content: "";
