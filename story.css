@@ -129,65 +129,93 @@ code {
   margin-bottom: clamp(44px, 7vw, 80px);
 }
 
-/* The stage, borrowed from the lab: one lamp in the dark, a hairline frame. */
+/* The stage: a white patch under the drawing. */
 .story-hero-art {
   position: relative;
   display: grid;
   place-items: center;
   padding: clamp(10px, 2vw, 20px);
-  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background:
-    radial-gradient(560px 420px at 50% 42%, rgba(214, 146, 79, .07) 0%, transparent 72%),
-    linear-gradient(180deg, var(--panel-hi) 0%, var(--bg-lo) 100%);
-  box-shadow: inset 0 1px 0 rgba(232, 226, 208, .04);
+  background: var(--surface);
   min-width: 0;
 }
 
-/* Against .creature in styles.css, which caps it at 300px for the app's grid. */
+/* Against .creature in styles.css, which caps it at 300px for the app's grid.
+   The lab's heavy black drop shadow is dropped: this page is light. */
 .story-hero .creature {
   width: 100%;
   max-width: 520px;
   max-height: 420px;
   height: auto;
+  filter: none;
 }
 
 .story-hero-copy { min-width: 0; }
 
+/* The brand mark: a 30px lilac rounded square with a dashed ink line through
+   it. CSS only, so it needs no asset. */
 .story-kicker {
-  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 clamp(18px, 3vw, 28px);
   font-family: var(--sans);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: .2em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-2);
+}
+
+.story-mark {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--patch-eye);
+}
+.story-mark::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 14px;
+  height: 0;
+  border-top: 2.4px dashed var(--ink);
 }
 
 .story-name {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(30px, 5.6vw, 46px);
-  line-height: 1.06;
-  letter-spacing: .06em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: .98;
+  letter-spacing: -.035em;
   color: var(--ink);
 }
 
 .story-tagline {
-  margin: 16px 0 0;
-  font-family: var(--serif);
-  font-size: clamp(18px, 2.4vw, 22px);
-  line-height: 1.4;
+  margin: 18px 0 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(20px, 2.6vw, 26px);
+  line-height: 1.25;
+  letter-spacing: -.01em;
   color: var(--ink);
-  max-width: 34ch;
+  max-width: 24ch;
+}
+/* A highlighter drawn under the last words. */
+.story-tagline em {
+  font-style: normal;
+  background: linear-gradient(transparent 62%, var(--patch-hand) 62%);
 }
 
 .story-sub {
   margin: 14px 0 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
   max-width: 40ch;
 }
 
@@ -204,11 +232,77 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 22px;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .06em;
   text-decoration: none;
   text-align: center;
 }
+.story-btn:hover { background: #f4f1fb; border-color: var(--ink); }
+/* Primary: an ink pill with white text. */
+.story-btn.btn-primary,
+.story-btn.btn-primary:hover { border-color: var(--ink); }
+.story-btn.btn-primary { background: var(--ink); color: #ffffff; }
+.story-btn.btn-primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.story-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- the creature, recoloured ----------
+   CSS only: a stylesheet rule beats an SVG presentation attribute, so the
+   drawing in story.html is untouched. Skin lilac-grey, outlines and seams ink,
+   the former copper parts sun, the slab white. */
+
+.story-hero .creature .torso,
+.story-hero .creature .leg,
+.story-hero .creature .skull,
+.story-hero .creature .hand,
+.story-hero .creature .lid,
+.story-hero .creature .table path { fill: #d8d2ea; }
+
+.story-hero .creature .arm > path:not(.seam):not(.seam-ticks) { stroke: #d8d2ea; }
+
+.story-hero .creature .torso,
+.story-hero .creature .leg,
+.story-hero .creature .skull { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.story-hero .creature .hand,
+.story-hero .creature .lid { stroke: var(--ink); stroke-width: 1.4; }
+
+.story-hero .creature .seam,
+.story-hero .creature .seam-ticks { stroke: var(--ink); }
+
+.story-hero .creature .slab { fill: #ffffff; stroke: var(--ink); stroke-width: 2.4; }
+.story-hero .creature .table rect:not(.slab) { stroke: var(--thread-on-white); stroke-width: 1.6; }
+.story-hero .creature .table path { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+
+/* coils, electrodes, bolts: sun, with an ink outline and ink windings */
+.story-hero .creature .coil ellipse,
+.story-hero .creature .coil circle,
+.story-hero .creature .bolt rect,
+.story-hero .creature .bolt circle { fill: var(--patch-hand); stroke: var(--ink); stroke-width: 1.6; }
+.story-hero .creature .coil > rect:first-child { fill: #ffffff; stroke: var(--ink); stroke-width: 1.6; }
+#s-coil-stripes rect:first-child { fill: var(--patch-hand); }
+#s-coil-stripes rect:last-child { fill: var(--ink); }
+
+.story-hero .creature .straps rect:nth-child(odd) { fill: var(--patch-hand); stroke: var(--ink); stroke-width: 1.4; }
+.story-hero .creature .straps rect:nth-child(even) { fill: #ffffff; stroke: var(--ink); stroke-width: 1.4; }
+
+.story-hero .creature .socket { fill: var(--ink); }
+.story-hero .creature .mouth,
+.story-hero .creature .head path:not(.seam):not(.seam-ticks):not(.mouth):not(.lid) { stroke: var(--ink); }
+
+/* the organ sockets: white buttons with an ink ring and ink letters */
+.story-hero .creature .slot circle { fill: #ffffff; stroke: var(--ink); stroke-width: 1.5; }
+.story-hero .creature .slot text { fill: var(--ink); font-weight: 700; }
+
+/* the aura glows lilac, not green: green is kept for the pupils and the arcs */
+#s-glow stop { stop-color: var(--patch-eye); }
+#s-glow stop:last-child { stop-opacity: 0; }
 
 /* ---------- the connect moment ----------
    One pass on load, CSS only, no script: the coils flare, the arcs cross, the
