@@ -200,3 +200,5 @@ node tests/pairing.mjs       28/28 assertions, two isolated profiles, WebRTC onl
 - 2026-12-04 — session ended
 - session ended
 - session ended
+
+- 2026-12-04 — frankenstein-polish spec written (Kiro CLI). Requirements, design and tasks for the final Kiroween round now exist under `.kiro/specs/frankenstein-polish/`, bound to the art direction in `.kiro-task.md` (lab palette, operating table creature, 600 ms connect moment, 44 px targets, QR only when the link fits, property tests without a new dependency). No code was touched; the next task is to commit and then start with the design tokens.
