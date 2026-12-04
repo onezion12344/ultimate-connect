@@ -151,19 +151,19 @@ body {
 .title {
   margin: 0;
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -.01em;
   text-transform: none;
+  font-variant: normal;
   color: var(--ink);
 }
 
 .subtitle {
   font-family: var(--sans);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
-  color: var(--muted);
-  letter-spacing: .01em;
+  color: var(--ink-2);
   min-width: 0;
 }
 
@@ -187,18 +187,19 @@ body {
 
 .room-label, .stat-label {
   font-family: var(--sans); font-size: 11px; font-weight: 700;
-  letter-spacing: .1em; color: var(--ink-2);
+  letter-spacing: .08em; color: var(--ink-2);
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .room-code {
-  font-family: var(--mono); font-size: 13px; font-weight: 600;
-  letter-spacing: .2em; color: var(--ink);
+  font-family: var(--display); font-size: 15px; font-weight: 800;
+  letter-spacing: .12em; color: var(--ink);
 }
 
 .stat-value {
-  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--ink);
+  font-family: var(--display); font-size: 15px; font-weight: 800;
+  letter-spacing: .02em; color: var(--ink);
 }
 /* state classes follow .stat-value so equal specificity resolves to the state.
    Only the live link value is green: it means the body is connected. */
@@ -1287,7 +1288,6 @@ textarea { max-width: 100%; }
   .bar { gap: 10px; padding: 12px; align-items: flex-start; }
   .bar-left { flex: 1 1 100%; align-items: baseline; gap: 8px; }
   .bar-right { flex: 1 1 100%; flex-wrap: wrap; }
-  .subtitle { font-size: 12px; }
   .room, .stat { flex: 1 1 auto; }
   .stage-foot .btn { flex: 1 1 140px; }
   .grid { padding: 12px; }
@@ -1295,7 +1295,7 @@ textarea { max-width: 100%; }
   /* 16px inputs below the phone breakpoint, or iOS zooms the page on focus
      and the layout appears broken. */
   .code, .hand-input, .input { font-size: 16px; }
-  .title { font-size: 18px; }
+  .title { font-size: 22px; }
 }
 
 /* ---------- first-run guide ----------
