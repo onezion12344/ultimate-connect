@@ -1061,6 +1061,8 @@
     // Hand has no stage; an empty stage is a 500px black hole on a phone.
     util.show(this.nodes.stage, this.organ !== "hand");
     util.setText(this.nodes.organ, ORGAN_LABEL[this.organ]);
+    // The stylesheet colours the organ's patch from this; it changes no behaviour.
+    this.root.setAttribute("data-organ", this.organ);
 
     var self = this;
 

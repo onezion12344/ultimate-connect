@@ -260,3 +260,9 @@ closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair
 - 2026-12-04 — the phone waits up to five minutes for the answer to be carried back, and a late answer still pairs (found on a real phone; Kiro CLI wrote the change, the session hit its time budget, the supervisor ran the gates and committed it unchanged)
 - 2026-12-05 — renamed the product to OneZion Connect everywhere a person reads it; the repo slug, URLs and code identifiers stay `ultimate-connect` / `UC` (owner decision; Kiro CLI)
 - 2026-12-05 — Patchwork reskin of the story page (Kiro)
+- 2026-12-05 — Patchwork reskin of the lab and limb pages (Kiro)
+  Gates run in this session (the sandbox blocks `npm`, Chrome and loopback HTTP, so the unit command and the lint command stand in for `npm test` and `npm run check`):
+  - `node --test tests/protocol.test.mjs tests/protocol.pbt.test.mjs tests/reflexes.test.mjs tests/hand.test.mjs tests/creature.test.mjs` -> `ℹ tests 130`, `ℹ pass 130`, `ℹ fail 0`
+  - `node tools/dev-check.mjs` -> `syntax: 15 files ok`, `tests: ok`, `dev-check: all green`
+  Not run here, left to the orchestrator: `tests/smoke.mjs`, `tests/pairing.mjs` and the `dshot.mjs` preview. The layout, the 44 px camera button, the 390 px no-overflow check and the QR margin are therefore unverified in a browser.
+  Notes: `story.css` still reads `--bg-lo`, `--brass-a`, `--brass-b`, `--ink-on-brass`, so those stay as aliases in `:root`. `js/limb.js` gained one line, `data-organ` on the limb root, so the stylesheet can colour the organ's patch. `--ink-2` is under 4.5:1 on lilac, sky and rose, so quiet text on those three patches uses `--ink`.
