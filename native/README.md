@@ -70,6 +70,19 @@ The Mac protocol suite needs a built `native/mac/build/OneZion Connect.app` —
 `build-app.sh` and `install-mac.sh` build it first, and `server_test.py` expects
 to find it there.
 
+## Notification feed (off by default)
+
+The feed keeps the app name, title, text and time of recent notifications, shortened
+(title 80 characters, text 200) with every run of four or more digits masked as `####`.
+Any message that carries a verification code is dropped whole, and messaging and social
+apps keep only the app name and time, with no title or text. At most the last 50 entries
+are held, in memory only: nothing is written to disk, and nothing leaves the phone unless
+an authorised MCP client calls `list_recent_notifications`. To enable it, grant
+OneZion Connect in the system Notification access setting and turn on the in-app
+`notifFeedOn` switch (`Config.setNotifFeedOn`); until both are on, the tool returns an
+error. The listener is read-only and adapted from Phone-MCP (MIT), see
+`android/THIRD_PARTY_NOTICES.md`.
+
 ## Privacy and safety rules
 
 - **No cloud relay.** Bytes move directly between the owner's devices, over the
