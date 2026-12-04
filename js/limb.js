@@ -717,6 +717,18 @@
     var acceptBtn = util.el("button", "btn btn-primary btn-wide", "ACCEPT OFFER");
     acceptBtn.type = "button";
     offerRow.appendChild(acceptBtn);
+
+    /* Chrome offers ICE candidates only on the default-route interface unless the
+       page already holds camera or microphone permission. On a phone behind a VPN
+       the default route is the tunnel, so the answer carries a tunnel address and
+       the computer never meets it. Before pairing there is no EYE organ to allow,
+       which is why the hint pointed at a control that did not exist yet. This is
+       that control: ask, stop every track at once, and the permission outlives the
+       stream, so the next ACCEPT OFFER can offer the Wi-Fi address. */
+    var camBtn = util.el("button", "btn btn-ghost btn-wide pair-allow-cam",
+      "VPN ON? ALLOW CAMERA FIRST");
+    camBtn.type = "button";
+    offerRow.appendChild(camBtn);
     section.appendChild(offerRow);
 
     /* step 2: carry the answer back */
@@ -761,6 +773,7 @@
 
     var ui = {
       acceptBtn: acceptBtn,
+      camBtn: camBtn,
       offerIn: offerIn,
       answerOut: answerOut,
       copyBtn: copyBtn,
@@ -785,6 +798,31 @@
       }
       acceptNow(code.trim());
     });
+
+    /* Hide rather than disable when the API is absent: a control that can never
+       work is noise, and this page already reports what it cannot do. */
+    var media = global.navigator && global.navigator.mediaDevices;
+    if (!media || typeof media.getUserMedia !== "function") {
+      camBtn.hidden = true;
+    } else {
+      util.on(camBtn, "click", function () {
+        camBtn.disabled = true;
+        setStatus("Asking for the camera\u2026", "");
+        media.getUserMedia({ video: true, audio: false }).then(function (stream) {
+          var tracks = stream.getTracks();
+          for (var i = 0; i < tracks.length; i++) {
+            try { tracks[i].stop(); } catch (err) { /* already ended */ }
+          }
+          camBtn.disabled = false;
+          setStatus("Camera allowed and already off. The browser can now offer your " +
+            "Wi-Fi address. Press ACCEPT OFFER again.", "ok");
+        }).catch(function () {
+          camBtn.disabled = false;
+          setStatus("The camera was not allowed, so a VPN on this phone may still block " +
+            "the link. Pause the VPN, or allow the camera in the address bar.", "bad");
+        });
+      });
+    }
 
     util.on(copyBtn, "click", function () {
       var code = answerOut.value;

@@ -205,6 +205,36 @@
 
     /* web rtc */
     util.on(util.$("btn-rtc-offer"), "click", function () { self.makeOffer(); });
+
+    /* The VPN remedy, on the offering side. Asking for the camera and stopping it
+       at once leaves the permission behind, and Chrome then offers every
+       interface to ICE rather than only the VPN's default route. Hidden when the
+       browser has no camera API, so the panel never shows a dead control. */
+    var camBtn = util.$("btn-rtc-allow-cam");
+    var media = global.navigator && global.navigator.mediaDevices;
+    if (camBtn && (!media || typeof media.getUserMedia !== "function")) {
+      camBtn.hidden = true;
+    } else if (camBtn) {
+      util.on(camBtn, "click", function () {
+        camBtn.disabled = true;
+        self.setRtcStatus("Asking for the camera\u2026", "");
+        media.getUserMedia({ video: true, audio: false }).then(function (stream) {
+          var tracks = stream.getTracks();
+          for (var i = 0; i < tracks.length; i++) {
+            try { tracks[i].stop(); } catch (err) { /* already ended */ }
+          }
+          camBtn.disabled = false;
+          self.setRtcStatus("Camera allowed and already off. Create the offer code now.", "ok");
+          self.log("ok", "camera allowed for ICE, then stopped");
+        }).catch(function () {
+          camBtn.disabled = false;
+          self.setRtcStatus("The camera was not allowed, so a VPN on this computer may " +
+            "still block the link. Pause the VPN, or allow the camera in the address bar.",
+            "bad");
+          self.log("warn", "camera not allowed; a VPN may still hide the Wi-Fi address");
+        });
+      });
+    }
     util.on(util.$("btn-rtc-copy-offer"), "click", function () {
       var code = self.nodes.rtcOfferOut.value;
       if (!code) { self.log("warn", "no offer code yet"); return; }

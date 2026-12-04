@@ -256,3 +256,4 @@ closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair
 - 2026-12-04 — native CI: two strings referenced by an orphan screen-time accessibility XML were missing from the grafted strings.xml, so resource linking failed. Added them in English, stating the service is not registered (supervisor).
 - 2026-12-04 — native build: the grafted sources included the screen-time plugin but not its Config accessors or the ML Kit text-recognition dependency, so javac failed. Added both, matching the app the phone runs; `compileReleaseJavaWithJavac` passes locally on JDK 21 (supervisor).
 - 2026-12-04 — story page creature matches the polished lab creature (Kiro CLI)
+- 2026-12-04 — VPN ON? ALLOW CAMERA FIRST on both sides of pairing, so the VPN hint is something a person can press (Kiro CLI)

@@ -299,6 +299,15 @@
               <p id="rtc-step-1-hint" class="sr-only">
                 Click to generate a pairing code. Copy the code that appears and paste it on the phone.
               </p>
+              <!-- Same remedy as the phone's pairing plate: a browser that already
+                   holds camera permission offers every interface to ICE, so a
+                   computer behind a VPN can also offer its Wi-Fi address. -->
+              <button id="btn-rtc-allow-cam" class="btn btn-ghost btn-wide" type="button"
+                      aria-describedby="rtc-allow-cam-hint">VPN ON? ALLOW CAMERA FIRST</button>
+              <p id="rtc-allow-cam-hint" class="sr-only">
+                If this computer runs a VPN, press this before creating the offer code,
+                so the browser also offers its Wi-Fi address.
+              </p>
               <textarea id="rtc-offer-out" class="code" rows="4" readonly
                         aria-label="Offer code — copy this and paste it on the phone"
                         aria-describedby="rtc-step-1 rtc-step-1-hint"

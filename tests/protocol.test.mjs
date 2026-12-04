@@ -320,7 +320,9 @@ test("a link failure names the VPN case, and stays short enough to read", () => 
   const text = RTC.explain("something the table does not know");
   assert.match(text, /same Wi-Fi/);
   assert.match(text, /VPN/);
-  assert.match(text, /camera/, "the alternative to pausing the VPN must be offered");
+  // The remedy is now a named control on both pairing plates, so the sentence
+  // quotes its label ("ALLOW CAMERA FIRST") rather than describing a gesture.
+  assert.match(text, /camera/i, "the alternative to pausing the VPN must be offered");
   assert.match(text, /new offer code/, "the recovery step must be stated");
   assert.ok(text.length < 220, "message is " + text.length + " chars: " + text);
 });

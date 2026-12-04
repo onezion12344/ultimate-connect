@@ -30,8 +30,8 @@
      on a device running a VPN the default route is the tunnel. Two machines on the
      same Wi-Fi then never meet. The remedy is stated once, here, and reused by
      every message that can be caused by it, so the wording cannot drift. */
-  var VPN_HINT = "If either one runs a VPN, pause it, or allow the camera once with EYE " +
-    "so the browser uses the Wi-Fi address.";
+  var VPN_HINT = "If either one runs a VPN, press VPN ON? ALLOW CAMERA FIRST on that " +
+    "device, or pause the VPN.";
 
   /* ---------- base64url over UTF-8 ---------- */
 

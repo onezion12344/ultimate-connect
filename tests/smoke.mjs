@@ -213,6 +213,32 @@ async function main() {
       boot.status);
     check("no console errors or exceptions at boot", consoleErrors.length === 0, consoleErrors);
 
+    /* ---------- 1b. the VPN remedy is a real, pressable control ---------- */
+
+    const camBtn = await evaluate(`(() => {
+      // The button lives in the pairing disclosure; a closed <details> renders no
+      // box, so it is opened first, exactly as a person would.
+      const details = document.getElementById('rtc-details');
+      if (details) details.open = true;
+      const node = document.getElementById('btn-rtc-allow-cam');
+      if (!node) return { present: false };
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return {
+        present: true,
+        hidden: node.hidden || style.display === 'none',
+        height: rect.height,
+        width: rect.width,
+        text: node.textContent.trim()
+      };
+    })()`);
+
+    check("the camera-permission button exists in the LINK panel", camBtn.present === true, camBtn);
+    check("the camera-permission button is at least 44 px tall",
+      (camBtn.height || 0) >= 44, camBtn);
+    check("the camera-permission button names the VPN case",
+      /VPN ON\? ALLOW CAMERA FIRST/.test(camBtn.text || ""), camBtn.text);
+
     /* ---------- 2. limb page pairs over BroadcastChannel ---------- */
 
     const room = boot.room;
