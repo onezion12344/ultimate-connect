@@ -279,6 +279,9 @@ this project.
 ## Limits
 
 - **Same LAN only** for cross-device pairing: no STUN, no TURN, by design.
+- **A VPN can block pairing.** Chrome gathers connection candidates only on the default
+  route unless the page has camera or microphone permission, and with a VPN on that route
+  is the tunnel. Pause the VPN, or allow the camera once with EYE. The link error says so.
 - **Files are not persisted.** Receipts last for the session; bytes do not survive a
   reload.
 - **Speech depends on the OS voices.** Where none exist, the growl stands in and the log
