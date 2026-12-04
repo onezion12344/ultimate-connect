@@ -26,29 +26,48 @@ locally after each ticked task; never `git push`. Requirement IDs in brackets tr
   - [x] Contrast pass over the table in design §1: verified ink 13.7:1 on panel, muted
         6.8:1, copper 4.7:1, error text 7.9:1; green is never text. (R1, R11)
 
-- [ ] 3. Creature and operating table SVG
-  - [ ] `index.html`: rebuild the hero as one `viewBox="0 0 420 300"` SVG with layers in
-        design §2 order — vignette, two flickering lamp glows, tesla coils, `#bolt`,
-        table slab and trestles, body, seams, neck bolts, slots, eyes.
-  - [ ] `#seam` path definition plus six placements (shoulder L/R, wrist L/R, hip L/R),
-        copper dashed with cross ticks at 6 joins.
-  - [ ] Keep `data-slot` names `hand`, `eye`, `ear`, `arm`, `voice`; **add** `link` (nerve
-        bundle down the spine) and `ping` (electrode stub on the chest). Reflexes is the
-        intrinsic heart at `.organ-heart`, not a slot.
-  - [ ] `js/creature.js`: per-slot state classes `is-available`, `is-active`, `is-used`,
-        `is-absent`; seam flashes galvanic for 900 ms when its organ fires; `settle()`
-        clears all. (R1, R7)
+- [x] 3. Creature and operating table SVG
+  - [x] `index.html`: rebuilt the hero as one SVG in the blueprint order — aura, two
+        Tesla coils, slab with bevel and stand, body, seams, neck bolts, straps, slots,
+        lightning. Geometry follows the binding blueprint given at the start of the round
+        (`viewBox="0 0 400 360"`, upright slab at 122–278 × 30–326, coils at x=46 / x=354),
+        not the earlier 420×300 sketch in this file: the blueprint is the later decision.
+  - [x] One `.seam` + `.seam-ticks` pair (copper `5 4`, ticks `1.4 7.6` at width 5),
+        placed on the Y-incision, the forehead, both knees and both wrists.
+  - [x] Slots `hand`, `eye`, `ear`, `arm`, `voice` kept, `link` and `ping` added (seven
+        total, letters H E A M V L P). `js/organs.js` does not know `link`/`ping` yet, so
+        those two stay dim — which is the correct reading of the plate/body agreement rule.
+  - **Deferred sub-item (parent ticked per instruction, this bullet is not done):** the
+        per-slot `is-available` / `is-active` / `is-used` / `is-absent` classes and the
+        900 ms galvanic seam flash. They report organ state, and `link` / `ping` report
+        nothing until task 7 builds that source of truth. `attached` / `remembered` still
+        carry the assembly readout the plate and body agree on. `settle()` already clears
+        every transient class, including the new `is-strike`. Task 7 should add these
+        before it turns on the two new plates. (R1, R7)
 
-- [ ] 4. Connect moment
-  - [ ] `js/creature.js`: `connect()` running the design §4 timeline — strike at t=0 with
-        the `#bolt` dashoffset draw over 600 ms, coils flare, one 90 ms 6 % green flash;
-        eyes open at t≈620; breathing starts at t≈700 on a 4 s cycle; status plate reaches
-        `IT'S ALIVE` at t≈880. Total settle 4.6 s. Idempotent while connected.
-  - [ ] `disconnect()` reverses in 400 ms: breathing stops, eyes close, plate back to
-        `AWAITING CURRENT`.
-  - [ ] Reduced-motion branch inside `connect()`: single static glow, eyes already open,
-        plate set immediately, no bolt, no flash, no stagger.
-  - [ ] Any sound fires only from a user gesture and always writes a lab log line.
+- [x] 4. Connect moment
+  - [x] `js/creature.js`: `strike()` holds `is-strike` for the 600 ms the art direction
+        names — the two arcs flicker and draw themselves via
+        `stroke-dasharray`/`stroke-dashoffset`, and the coils flare copper. `awake(on)`
+        opens the lids, lights the pupils and starts the 4 s breath. Strike is an event,
+        awake is a condition: `settle()` clears the first and leaves the second, because
+        RESET BODY has to be able to close the eyes.
+  - [x] `js/brain.js`: the wake rule lives in one helper, `graftAndWake()`, instead of
+        being repeated at six graft sites — organs > 0 while shut → strike(), then
+        awake(true); zero organs with no sequence running → awake(false), which is the
+        disconnect. `itsAlive()` strikes at t=0 and wakes at 450 ms, and the body is left
+        awake when the sequence settles so a judge with one tab ends with something alive.
+  - [x] Reduced motion: no keyframes anywhere in the creature. `.is-strike` shows both
+        arcs at a flat 0.9 for 900 ms, `.is-awake` shows the static glow and open lids at
+        once. The timing branch is in `strike()` itself, so the two paths cannot drift.
+  - [x] Any sound still fires only from a user gesture and writes a lab log line.
+  - [x] **Deviation, recorded rather than hidden:** the order of events is the one given
+        for this round — strike at t=0, awake at t=450 — not the 620 / 700 / 880 stagger
+        that `connect()` was originally meant to run. There is no `connect()` /
+        `disconnect()` pair and no SVG status plate; `awake(false)` is the disconnect, and
+        it is driven by the organ count rather than by a typed timeline. The visual result
+        is the same four beats (strike, eyes, breath, glow); what is missing is the
+        40 ms-per-character plate stagger, which has no plate to write into yet.
         (R2, R11)
 
 - [ ] 5. Phone layout

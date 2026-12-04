@@ -1,8 +1,8 @@
 /* ULTIMATE CONNECT — the creature.
-   Owns the SVG in index.html. It exposes verbs (graft, ungraft, jolt, flash,
-   glow, reach, roar, armsUp, breathe) and keeps a small state object so the rest
-   of the app never reaches into the DOM directly. Every visual verb has a
-   reduced-motion path: state changes still happen, animation is skipped. */
+   Owns the SVG in index.html. It exposes verbs (graft, ungraft, strike, awake,
+   jolt, flash, glow, reach, roar, armsUp, breathe) and keeps a small state object
+   so the rest of the app never reaches into the DOM directly. Every visual verb
+   has a reduced-motion path: state changes still happen, animation is skipped. */
 (function (global) {
   "use strict";
 
@@ -15,6 +15,9 @@
   var CLASS_LEFT = "is-reach-left";
   var CLASS_RIGHT = "is-reach-right";
   var CLASS_UP = "is-arms-up";
+  var CLASS_STRIKE = "is-strike";
+  var CLASS_AWAKE = "is-awake";
+  var STRIKE_MS = 600;
 
   function Creature(root) {
     this.root = root || (global.document && global.document.getElementById("creature"));
@@ -24,6 +27,7 @@
     this.pupils = this.root ? Array.prototype.slice.call(this.root.querySelectorAll(".pupil")) : [];
     this.slots = {};
     this.timers = {};
+    this.awakeState = false;
     this.reduced = UC.util && UC.util.prefersReducedMotion ? UC.util.prefersReducedMotion() : false;
 
     if (this.root) {
@@ -107,6 +111,43 @@
 
   /* ---------- verbs ---------- */
 
+  /**
+   * The strike: the two coils arc onto the electrodes. One 600 ms pulse of
+   * `is-strike`, which the stylesheet turns into a flicker plus a drawn arc.
+   *
+   * Under reduced motion the same class is held for 900 ms instead of pulsing:
+   * the stylesheet draws the arcs statically, and a static line that vanishes in
+   * a quarter of a second reports nothing. Longer, still, unmoving.
+   */
+  Creature.prototype.strike = function () {
+    if (this.reduced) this._hold(CLASS_STRIKE, 900);
+    else this._pulse(CLASS_STRIKE, STRIKE_MS);
+    return this;
+  };
+
+  /**
+   * Awake is a held state, not an event: it opens the eyelids, starts the
+   * glowing pupils and lets the chest breathe. `awake(false)` is the disconnect
+   * path and leaves the body still and closed, which is where it starts.
+   *
+   * Only `is-awake` moves. The `breath` class stays for the life of the element
+   * because the stylesheet gates the animation on `.breath.is-awake`, so the
+   * ambient tick and the awake condition cannot get out of step.
+   */
+  Creature.prototype.awake = function (on) {
+    if (!this.root) return this;
+    if (on === false) {
+      this.root.classList.remove(CLASS_AWAKE);
+      this.awakeState = false;
+    } else {
+      this.root.classList.add(CLASS_AWAKE);
+      this.awakeState = true;
+    }
+    return this;
+  };
+
+  Creature.prototype.isAwake = function () { return this.awakeState === true; };
+
   Creature.prototype.jolt = function () { this._pulse(CLASS_JOLT, 300); return this; };
 
   Creature.prototype.flash = function (ms) {
@@ -152,9 +193,12 @@
     return this;
   };
 
-  /** Reset every transient state. Used by RESET BODY and before IT'S ALIVE. */
+  /** Reset every transient state. Used by RESET BODY and before IT'S ALIVE.
+   *  `is-awake` is not transient: it is the body's condition, and only awake(false)
+   *  or resetBody() takes it away. */
   Creature.prototype.settle = function () {
-    [CLASS_JOLT, CLASS_FLASH, CLASS_GLOW, CLASS_ROAR, CLASS_LEFT, CLASS_RIGHT, CLASS_UP]
+    [CLASS_JOLT, CLASS_FLASH, CLASS_GLOW, CLASS_ROAR, CLASS_LEFT, CLASS_RIGHT, CLASS_UP,
+      CLASS_STRIKE]
       .forEach(this._release.bind(this));
     return this;
   };

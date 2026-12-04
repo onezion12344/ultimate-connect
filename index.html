@@ -44,72 +44,181 @@
       <h2 id="stage-title" class="sr-only">Creature</h2>
 
       <div class="stage-inner">
-        <svg id="creature" class="creature" viewBox="0 0 320 300" role="img"
-             aria-label="The assembled creature. It breathes.">
+        <!-- The operating table, drawn back to front: aura, coils, slab, body,
+             seams, slots, lightning. Every id and class here is addressed by
+             js/creature.js and by the tests, so renaming one is a behaviour
+             change, not a cosmetic one. Colours are literal hex inside the
+             drawing only; the stylesheet reads state off the classes. -->
+        <svg id="creature" class="creature" viewBox="0 0 400 360"
+             preserveAspectRatio="xMidYMid meet" role="img"
+             aria-label="The operating table: a stitched grey figure strapped upright between two copper Tesla coils, copper electrodes at the neck. Its eyes are shut until a limb is grafted.">
           <defs>
-            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#7dfcc0" stop-opacity="0.5"/>
-              <stop offset="100%" stop-color="#7dfcc0" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#16211d"/>
-              <stop offset="100%" stop-color="#0b1210"/>
+            <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8f9286"/>
+              <stop offset="100%" stop-color="#5e6259"/>
             </linearGradient>
+            <linearGradient id="copperGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d6924f"/>
+              <stop offset="55%" stop-color="#8f5524"/>
+              <stop offset="100%" stop-color="#6e4420"/>
+            </linearGradient>
+            <pattern id="coilStripes" width="22" height="6" patternUnits="userSpaceOnUse">
+              <rect width="22" height="4" fill="#b87333"/>
+              <rect y="4" width="22" height="2" fill="#3a2412"/>
+            </pattern>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(124,255,107,.45)"/>
+              <stop offset="100%" stop-color="rgba(124,255,107,0)"/>
+            </radialGradient>
+            <filter id="arcGlow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
           </defs>
 
-          <ellipse id="aura" class="aura" cx="160" cy="160" rx="140" ry="130" fill="url(#glowGrad)"/>
+          <ellipse id="aura" class="aura" cx="200" cy="180" rx="170" ry="150"
+                   fill="url(#glowGrad)" opacity="0"/>
 
-          <g id="body" class="body">
-            <ellipse class="torso" cx="160" cy="170" rx="86" ry="74"
-                     fill="url(#bodyGrad)" stroke="#2c4a3f" stroke-width="2"/>
-            <path class="spine" d="M160 104 L160 236" stroke="#22392f" stroke-width="2"/>
-            <path class="rib" d="M120 140 Q160 128 200 140" stroke="#22392f" stroke-width="2" fill="none"/>
-            <path class="rib" d="M116 168 Q160 156 204 168" stroke="#22392f" stroke-width="2" fill="none"/>
-            <path class="rib" d="M120 196 Q160 186 200 196" stroke="#22392f" stroke-width="2" fill="none"/>
+          <g class="coil coil-left" aria-hidden="true">
+            <rect x="24" y="300" width="44" height="26" rx="3" fill="#1d211c" stroke="var(--copper-lo)"/>
+            <rect x="35" y="150" width="22" height="150" fill="url(#coilStripes)"/>
+            <ellipse cx="46" cy="142" rx="26" ry="9" fill="url(#copperGrad)"/>
+            <circle cx="46" cy="126" r="10" fill="url(#copperGrad)"/>
+          </g>
+          <g class="coil coil-right" aria-hidden="true">
+            <rect x="332" y="300" width="44" height="26" rx="3" fill="#1d211c" stroke="var(--copper-lo)"/>
+            <rect x="343" y="150" width="22" height="150" fill="url(#coilStripes)"/>
+            <ellipse cx="354" cy="142" rx="26" ry="9" fill="url(#copperGrad)"/>
+            <circle cx="354" cy="126" r="10" fill="url(#copperGrad)"/>
           </g>
 
-          <g id="head" class="head">
-            <ellipse class="skull" cx="160" cy="84" rx="54" ry="46"
-                     fill="url(#bodyGrad)" stroke="#2c4a3f" stroke-width="2"/>
-            <g class="eye eye-left">
-              <ellipse class="socket" cx="140" cy="80" rx="15" ry="15" fill="#08100d" stroke="#2c4a3f" stroke-width="1.5"/>
-              <circle class="pupil" cx="140" cy="80" r="6" fill="#7dfcc0"/>
+          <g class="table" aria-hidden="true">
+            <rect class="slab" x="122" y="30" width="156" height="296" rx="18"
+                  fill="#1b201b" stroke="var(--copper-lo)" stroke-width="2"/>
+            <rect x="130" y="38" width="140" height="280" rx="12" fill="none"
+                  stroke="rgba(184,115,51,.22)" stroke-width="1"/>
+            <path d="M168 326 L232 326 L254 354 L146 354 Z" fill="#151915"/>
+            <circle cx="200" cy="326" r="7" fill="url(#copperGrad)"/>
+          </g>
+
+          <g id="body" class="body">
+            <path class="torso" d="M158 136 Q200 124 242 136 L248 228 Q200 242 152 228 Z"
+                  fill="url(#skin)"/>
+            <g class="chest">
+              <path class="seam" d="M166 140 L200 160 M234 140 L200 160 M200 160 L200 226"/>
+              <path class="seam-ticks" d="M166 140 L200 160 M234 140 L200 160 M200 160 L200 226"/>
             </g>
-            <g class="eye eye-right">
-              <ellipse class="socket" cx="180" cy="80" rx="15" ry="15" fill="#08100d" stroke="#2c4a3f" stroke-width="1.5"/>
-              <circle class="pupil" cx="180" cy="80" r="6" fill="#7dfcc0"/>
-            </g>
-            <path class="mouth" d="M146 106 Q160 112 174 106" stroke="#3d6b5a" stroke-width="2"
-                  fill="none" stroke-linecap="round"/>
+            <rect class="leg" x="170" y="236" width="26" height="84" rx="10" fill="url(#skin)"/>
+            <rect class="leg" x="204" y="236" width="26" height="84" rx="10" fill="url(#skin)"/>
           </g>
 
           <g id="arms" class="arms">
             <g class="arm arm-left">
-              <path d="M76 156 Q44 150 34 120" stroke="#2c4a3f" stroke-width="7" fill="none" stroke-linecap="round"/>
-              <circle class="hand" cx="33" cy="117" r="7" fill="#16211d" stroke="#3d6b5a" stroke-width="2"/>
+              <path d="M158 140 Q140 182 144 232" fill="none" stroke="url(#skin)"
+                    stroke-width="16" stroke-linecap="round"/>
+              <circle class="hand" cx="144" cy="242" r="10" fill="url(#skin)"
+                      stroke="var(--copper-lo)" stroke-width="1.2"/>
             </g>
             <g class="arm arm-right">
-              <path d="M244 156 Q276 150 286 120" stroke="#2c4a3f" stroke-width="7" fill="none" stroke-linecap="round"/>
-              <circle class="hand" cx="287" cy="117" r="7" fill="#16211d" stroke="#3d6b5a" stroke-width="2"/>
+              <path d="M242 140 Q260 182 256 232" fill="none" stroke="url(#skin)"
+                    stroke-width="16" stroke-linecap="round"/>
+              <circle class="hand" cx="256" cy="242" r="10" fill="url(#skin)"
+                      stroke="var(--copper-lo)" stroke-width="1.2"/>
             </g>
           </g>
 
+          <g id="head" class="head">
+            <ellipse class="skull" cx="200" cy="84" rx="34" ry="38" fill="url(#skin)"/>
+            <path class="seam" d="M170 70 Q200 60 230 70"/>
+            <path class="seam-ticks" d="M170 70 Q200 60 230 70"/>
+            <g class="eye eye-left">
+              <ellipse class="socket" cx="186" cy="90" rx="8" ry="6" fill="#0b0f0c"/>
+              <circle class="pupil" cx="186" cy="90" r="3.2"/>
+              <path class="lid" d="M178 90 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 z"
+                    fill="url(#skin)" stroke="var(--copper-lo)" stroke-width=".9"/>
+            </g>
+            <g class="eye eye-right">
+              <ellipse class="socket" cx="214" cy="90" rx="8" ry="6" fill="#0b0f0c"/>
+              <circle class="pupil" cx="214" cy="90" r="3.2"/>
+              <path class="lid" d="M206 90 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 z"
+                    fill="url(#skin)" stroke="var(--copper-lo)" stroke-width=".9"/>
+            </g>
+            <path class="mouth" d="M188 110 Q200 114 212 110" fill="none" stroke="#2a2d27"
+                  stroke-width="2" stroke-linecap="round"/>
+            <path d="M193 111.5 v3 M200 113 v3 M207 111.5 v3" fill="none" stroke="#2a2d27"
+                  stroke-width="1" stroke-linecap="round"/>
+          </g>
+
+          <g class="bolt" aria-hidden="true">
+            <rect x="161" y="120.5" width="14" height="7" rx="1.5" fill="url(#copperGrad)"/>
+            <circle cx="160" cy="124" r="4" fill="url(#copperGrad)" stroke="var(--copper-lo)" stroke-width=".8"/>
+          </g>
+          <g class="bolt" aria-hidden="true">
+            <rect x="225" y="120.5" width="14" height="7" rx="1.5" fill="url(#copperGrad)"/>
+            <circle cx="240" cy="124" r="4" fill="url(#copperGrad)" stroke="var(--copper-lo)" stroke-width=".8"/>
+          </g>
+
+          <g class="straps" aria-hidden="true">
+            <rect x="118" y="150" width="164" height="12" fill="#3a2a1a"
+                  stroke="var(--copper-lo)" stroke-width="1"/>
+            <rect x="194" y="149" width="12" height="14" rx="2" fill="#1b201b"
+                  stroke="var(--copper-hi)" stroke-width="1"/>
+            <rect x="118" y="268" width="164" height="12" fill="#3a2a1a"
+                  stroke="var(--copper-lo)" stroke-width="1"/>
+            <rect x="194" y="267" width="12" height="14" rx="2" fill="#1b201b"
+                  stroke="var(--copper-hi)" stroke-width="1"/>
+          </g>
+
+          <g class="seams" aria-hidden="true">
+            <!-- Knees, below the lower strap so the leather does not hide the stitch. -->
+            <path class="seam" d="M171 296 H195 M205 296 H229"/>
+            <path class="seam-ticks" d="M171 296 H195 M205 296 H229"/>
+            <!-- Wrists, across the end of each forearm where the hand is sewn on. -->
+            <path class="seam" d="M135 231 L151 229 M249 229 L265 231"/>
+            <path class="seam-ticks" d="M135 231 L151 229 M249 229 L265 231"/>
+          </g>
+
           <g id="slots" class="slots" aria-label="Organ slots">
-            <g class="slot" data-slot="hand" transform="translate(60,232)">
-              <circle r="15"/><text y="4">H</text>
+            <g class="slot" data-slot="hand" transform="translate(262,250)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">H</text>
             </g>
-            <g class="slot" data-slot="eye" transform="translate(110,246)">
-              <circle r="15"/><text y="4">E</text>
+            <g class="slot" data-slot="eye" transform="translate(236,80)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">E</text>
             </g>
-            <g class="slot" data-slot="ear" transform="translate(160,252)">
-              <circle r="15"/><text y="4">A</text>
+            <g class="slot" data-slot="ear" transform="translate(164,94)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">A</text>
             </g>
-            <g class="slot" data-slot="arm" transform="translate(210,246)">
-              <circle r="15"/><text y="4">M</text>
+            <g class="slot" data-slot="arm" transform="translate(164,170)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">M</text>
             </g>
-            <g class="slot" data-slot="voice" transform="translate(260,232)">
-              <circle r="15"/><text y="4">V</text>
+            <g class="slot" data-slot="voice" transform="translate(200,124)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">V</text>
             </g>
+            <g class="slot" data-slot="link" transform="translate(200,186)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">L</text>
+            </g>
+            <g class="slot" data-slot="ping" transform="translate(200,214)">
+              <circle r="9" fill="#10150f" stroke="var(--copper-lo)" stroke-width="1.5"/>
+              <text y="2.8" font-size="8" fill="var(--muted)">P</text>
+            </g>
+          </g>
+
+          <g id="arcs" aria-hidden="true">
+            <path class="arc arc-left" d="M46 126 L66 116 L86 134 L106 118 L126 132 L147 120 L168 124"
+                  fill="none" stroke="var(--alive)" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" filter="url(#arcGlow)" opacity="0"/>
+            <path class="arc arc-right" d="M354 126 L334 116 L314 134 L294 118 L274 132 L253 120 L232 124"
+                  fill="none" stroke="var(--alive)" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" filter="url(#arcGlow)" opacity="0"/>
           </g>
         </svg>
 

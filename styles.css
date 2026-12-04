@@ -288,82 +288,156 @@ textarea { max-width: 100%; }
   width: 100%;
   max-width: 560px;
   height: auto;
-  max-height: 240px;
+  max-height: 300px;
   display: block;
   overflow: visible;
   filter: drop-shadow(0 24px 46px rgba(0, 0, 0, .6));
 }
 
 @media (min-width: 700px) {
-  .creature { max-height: 44vh; max-width: 560px; }
+  .creature { max-height: 46vh; max-width: 560px; }
 }
 
 @media (min-width: 1100px) {
   .creature { max-height: none; max-width: 100%; }
 }
 
-.body, .head { transform-origin: 160px 170px; }
-.head { transform-origin: 160px 130px; }
-.aura { opacity: 0.55; transition: opacity 320ms ease; }
-.pupil { transition: fill 200ms ease, r 160ms ease; }
+/* ---------- the operating table ----------
+   The drawing is one SVG in index.html; this block only decides what the state
+   classes do to it. Ground rule: copper is scaffolding (always lit), green is a
+   state (alive), and nothing here animates unless a class says so. */
 
-/* breathing */
-.breath .torso { animation: breathe 4.6s ease-in-out infinite; transform-origin: 160px 170px; }
-.breath .head  { animation: headBob 4.6s ease-in-out infinite; }
-.breath .aura  { animation: auraBreathe 4.6s ease-in-out infinite; }
+#aura { opacity: 0; transition: opacity 320ms ease; }
+.creature.is-glow #aura,
+.creature.is-awake #aura { opacity: .55; }
+
+/* Eyelids are drawn over the sockets and stay shut until the body is awake:
+   the lid collapses to a line at the top of its socket. transform-box is what
+   makes `top` mean the lid's own top edge rather than the whole SVG's. */
+.creature .lid {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform 260ms ease;
+}
+.creature.is-awake .lid { transform: scaleY(.08); }
+
+.pupil { fill: var(--alive); transition: fill 200ms ease, r 160ms ease; }
+.creature.is-awake .pupil { filter: drop-shadow(0 0 4px var(--alive)); }
+
+/* breathing — only while awake. Before the connect moment the body is still,
+   because a body that breathes before it is alive gives the moment away. */
+.creature.breath.is-awake .chest,
+.creature.breath.is-awake .body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 4s ease-in-out infinite;
+}
 
 @keyframes breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.022, 1.038); }
-}
-@keyframes headBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.5px); }
-}
-@keyframes auraBreathe {
-  0%, 100% { opacity: 0.42; }
-  50% { opacity: 0.68; }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
 }
 
-/* state classes driven by creature.js */
-.is-jolt .body, .is-jolt .head { animation: jolt 260ms ease-out; }
+/* The strike: two arcs that flicker and draw themselves once, 600ms total. */
+.creature .arc {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+.creature.is-strike .arc {
+  animation: arcFlicker 600ms linear both, arcDraw 180ms ease-out both;
+}
+
+@keyframes arcFlicker {
+  0%   { opacity: 0; }
+  7%   { opacity: 1; }
+  21%  { opacity: .3; }
+  40%  { opacity: 1; }
+  66%  { opacity: .45; }
+  100% { opacity: 0; }
+}
+@keyframes arcDraw {
+  from { stroke-dashoffset: 220; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* state classes driven by creature.js. The jolt moves the whole instrument, not
+   the body group, because the body group is where breathing lives: two animated
+   transforms on one node means one of them silently loses. */
+.creature.is-jolt { animation: jolt 260ms ease-out; }
 @keyframes jolt {
-  0% { transform: translate(0, 0) scale(1); }
-  30% { transform: translate(-4px, 2px) scale(1.03); }
-  60% { transform: translate(3px, -2px) scale(0.99); }
-  100% { transform: translate(0, 0) scale(1); }
+  0% { transform: translate(0, 0); }
+  30% { transform: translate(-4px, 2px); }
+  60% { transform: translate(3px, -2px); }
+  100% { transform: translate(0, 0); }
 }
 
-.is-flash .pupil { fill: var(--flash); r: 9; }
-.is-glow .pupil { fill: var(--pupil-lit); filter: drop-shadow(0 0 6px var(--alive)); }
-.is-glow .aura { opacity: 0.95; }
+.is-flash .pupil { fill: var(--flash); r: 5; }
+.creature.is-glow .pupil { fill: var(--pupil-lit); filter: drop-shadow(0 0 6px var(--alive)); }
 
-.is-roar .mouth { animation: roarMouth 700ms ease-in-out; }
+.creature.is-roar .mouth { animation: roarMouth 700ms ease-in-out; }
 @keyframes roarMouth {
-  0%, 100% { d: path("M146 106 Q160 112 174 106"); }
-  50% { d: path("M144 104 Q160 126 176 104"); }
+  0%, 100% { d: path("M188 110 Q200 114 212 110"); }
+  50% { d: path("M186 108 Q200 124 214 108"); }
 }
 
-.arm-left, .arm-right { transform-origin: 76px 156px; transition: transform 320ms cubic-bezier(.34,1.4,.5,1); }
-.arm-right { transform-origin: 244px 156px; }
+/* The coils light while the current is crossing them. Copper goes brighter, not
+   greener: the green belongs to the arcs and to the eyes. */
+.creature.is-strike .coil ellipse,
+.creature.is-strike .coil circle {
+  filter: drop-shadow(0 0 6px rgba(214, 146, 79, .8));
+}
+
+/* Arms hang from the shoulders on the slab, and swing from them. */
+.arm-left, .arm-right {
+  transform-origin: 158px 140px;
+  transition: transform 320ms cubic-bezier(.34,1.4,.5,1);
+}
+.arm-right { transform-origin: 242px 140px; }
 .is-reach-left  .arm-left  { transform: rotate(-16deg); }
 .is-reach-right .arm-right { transform: rotate(16deg); }
 .is-arms-up .arm-left  { transform: rotate(-58deg) translateY(-10px); }
 .is-arms-up .arm-right { transform: rotate(58deg) translateY(-10px); }
 
+/* Stitch seams: one dash pattern, one colour, identical on the chest, the
+   forehead, the knees and the wrists. The ticks are the same `d` drawn with a
+   five-pixel stroke and a mostly-empty dash array, which is what makes a cross
+   at every stitch instead of a second line beside it. */
+.seam {
+  fill: none;
+  stroke: var(--copper);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+.seam-ticks {
+  fill: none;
+  stroke: var(--copper);
+  stroke-width: 5;
+  stroke-dasharray: 1.4 7.6;
+  stroke-linecap: butt;
+  opacity: .8;
+}
+
 /* A grafted organ is an alive state, so it is the one part of the plate allowed
-   to use green. A remembered organ is a claim about the past: copper. */
+   to use green. A remembered organ is a claim about the past: copper. The base
+   fill comes from the `fill` attribute on the circle in index.html so an idle
+   slot matches the drawing around it; only the states are set here. */
 .slot circle {
-  fill: var(--bg); stroke: var(--line-2); stroke-width: 1.5;
+  stroke: var(--copper-lo); stroke-width: 1.5;
   transition: fill 240ms ease, stroke 240ms ease;
 }
 .slot text {
-  fill: var(--muted); font-family: var(--mono); font-size: 12px;
+  fill: var(--muted); font-family: var(--mono); font-size: 8px;
   text-anchor: middle; transition: fill 240ms ease;
 }
-.slot.attached circle { fill: rgba(124, 255, 107, .16); stroke: var(--alive); }
-.slot.attached text { fill: var(--alive); }
-.slot.remembered circle { stroke: var(--copper-hi); fill: rgba(214, 146, 79, .10); }
+.slot.attached circle {
+  fill: var(--alive-dim); stroke: var(--alive); filter: url(#arcGlow);
+}
+.slot.attached text { fill: var(--ink); }
+.slot.remembered circle {
+  stroke: var(--copper); fill: rgba(214, 146, 79, .10); stroke-dasharray: 2.4 2;
+}
 .slot.remembered text { fill: var(--copper-hi); }
 
 .camera-view {
@@ -879,9 +953,19 @@ textarea { max-width: 100%; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  .breath .torso, .breath .head, .breath .aura { animation: none !important; }
   /* the lamp keeps its light and loses its flicker */
   .stage::before { animation: none !important; opacity: .92; }
+
+  /* The creature keeps every state and loses all motion. The strike becomes a
+     single lit arc, the awake body a single static glow: the operator still sees
+     that something happened, which is the information the animation carried. */
+  .creature, .creature * { animation: none !important; }
+  .creature.is-strike .arc { opacity: .9; stroke-dashoffset: 0; }
+  .creature.breath.is-awake .chest,
+  .creature.breath.is-awake .body { transform: none; }
+  .creature.is-awake #aura,
+  .creature.is-glow #aura { opacity: .55; }
+  .creature.is-awake .lid { transform: scaleY(.08); }
 }
 
 /* ---------- scrollbars ---------- */

@@ -190,6 +190,11 @@ async function main() {
         room: room ? room.textContent : null,
         breathing: creature ? creature.classList.contains('breath') : false,
         slots: creature ? creature.querySelectorAll('.slot').length : 0,
+        slotNames: creature ? Array.from(creature.querySelectorAll('.slot'))
+          .map((s) => s.getAttribute('data-slot')).sort() : [],
+        asleep: creature ? !creature.classList.contains('is-awake') : false,
+        arcsDark: creature ? Array.from(creature.querySelectorAll('.arc'))
+          .every((arc) => Number(getComputedStyle(arc).opacity) === 0) : false,
         status: window.__uc && window.__uc.bus ? window.__uc.bus.status() : null
       };
     })()`);
@@ -198,7 +203,12 @@ async function main() {
     check("role is brain", boot.role === "brain", boot.role);
     check("room code is four letters", /^[A-Z]{4}$/.test(boot.room || ""), boot.room);
     check("creature is breathing", boot.breathing === true);
-    check("creature has five organ slots", boot.slots === 5, boot.slots);
+    check("creature has seven organ slots", boot.slots === 7, boot.slots);
+    check("slots include link and ping",
+      ["arm", "ear", "eye", "hand", "link", "ping", "voice"]
+        .every((name) => (boot.slotNames || []).includes(name)), boot.slotNames);
+    check("the body is not awake at boot", boot.asleep === true, boot);
+    check("the lightning arcs are dark at boot", boot.arcsDark === true, boot);
     check("BroadcastChannel transport attached", (boot.status && boot.status.transports) >= 1,
       boot.status);
     check("no console errors or exceptions at boot", consoleErrors.length === 0, consoleErrors);
@@ -229,7 +239,10 @@ async function main() {
         rows: Array.from(document.querySelectorAll('#limb-list .limb-row'))
           .map(r => r.textContent),
         slotsAttached: Array.from(document.querySelectorAll('#creature .slot.attached'))
-          .map(s => s.getAttribute('data-slot'))
+          .map(s => s.getAttribute('data-slot')),
+        awake: document.getElementById('creature').classList.contains('is-awake'),
+        pupilsGlow: Array.from(document.querySelectorAll('#creature .pupil'))
+          .every(pupil => /drop-shadow/.test(getComputedStyle(pupil).filter))
       };
     })()`);
 
@@ -238,6 +251,8 @@ async function main() {
     check("limb appears in the list", (pair.rows || []).length === 1, pair.rows);
     check("grafted organ is marked attached", (pair.slotsAttached || []).includes("hand"),
       pair.slotsAttached);
+    check("the graft wakes the body", pair.awake === true, pair);
+    check("the graft lights the pupils", pair.pupilsGlow === true, pair);
 
     /* ---------- 3. clipboard round trip with a receipt ---------- */
 
@@ -270,13 +285,26 @@ async function main() {
 
     const alive = await evaluate(`(async () => {
       window.__uc.itsAlive();
+      // The strike is 600 ms and the first frame of it is the whole point, so it
+      // is sampled rather than slept through once and hoped for.
+      let struck = false;
+      const strikeStart = Date.now();
+      while (Date.now() - strikeStart < 600) {
+        if (document.getElementById('creature').classList.contains('is-strike')) {
+          struck = true;
+          break;
+        }
+        await new Promise(r => setTimeout(r, 20));
+      }
       await new Promise(r => setTimeout(r, 1200));
       const mid = {
         running: window.__uc.aliveRunning,
-        glowing: document.getElementById('creature').classList.contains('is-glow')
+        glowing: document.getElementById('creature').classList.contains('is-glow'),
+        awake: document.getElementById('creature').classList.contains('is-awake')
       };
       await new Promise(r => setTimeout(r, 5600));
       return {
+        struck,
         mid,
         after: window.__uc.aliveRunning,
         log: Array.from(document.querySelectorAll('#log .log-row'))
@@ -285,7 +313,9 @@ async function main() {
     })()`);
 
     check("IT'S ALIVE starts", alive.mid.running === true, alive.mid);
+    check("the coils arc at the start of the sequence", alive.struck === true, alive);
     check("the creature glows during the sequence", alive.mid.glowing === true, alive.mid);
+    check("the creature is awake during the sequence", alive.mid.awake === true, alive.mid);
     check("IT'S ALIVE releases", alive.after === false, alive.after);
     check("the sequence is logged", /IT'S ALIVE/.test(alive.log || ""), alive.log.slice(0, 200));
 

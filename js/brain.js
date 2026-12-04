@@ -303,7 +303,7 @@
       if (UC.audio) UC.audio.blip(660);
     }
 
-    this.creature.graft(this.organs(), this.rememberedLeft());
+    this.graftAndWake();
     this.saveAssembly();
     this.renderLimbs();
     this.syncStatBar();
@@ -331,7 +331,7 @@
     if (changed) {
       this.renderLimbs();
       this.syncStatBar();
-      this.creature.graft(this.organs(), this.rememberedLeft());
+      this.graftAndWake();
       this.reflexState.organCount = this.organs().length;
     }
   };
@@ -352,6 +352,34 @@
   BrainApp.prototype.rememberedLeft = function () {
     var live = this.organs();
     return this.remembered.filter(function (organ) { return live.indexOf(organ) === -1; });
+  };
+
+  /**
+   * graftAndWake — the one place that decides what a graft means for the body.
+   *
+   * Every path that can change the organ count (attach, reap, detach by hand,
+   * a limb leaving, the demo limb stopping, boot) ends here, because the rule is
+   * the same for all of them: an organ appearing is the connect moment, and the
+   * last organ leaving is the disconnect. Keeping it in one helper is what stops
+   * the six call sites from drifting into six slightly different stories.
+   */
+  BrainApp.prototype.graftAndWake = function () {
+    if (!this.creature) return this;
+    this.creature.graft(this.organs(), this.rememberedLeft());
+
+    var count = this.organs().length;
+    var awake = this.creature.isAwake();
+
+    if (count > 0 && !awake) {
+      this.creature.strike();
+      this.creature.awake(true);
+      this.log("ok", "current through the link: the body wakes");
+    } else if (count === 0 && !this.aliveRunning) {
+      // No organ, no current. An IT'S ALIVE sequence in flight owns the body and
+      // must not be cut short by a graft that happens to be empty.
+      this.creature.awake(false);
+    }
+    return this;
   };
 
   BrainApp.prototype.limbByOrgan = function (organ) {
@@ -393,7 +421,7 @@
         this.limbs.delete(id);
         this.renderLimbs();
         this.syncStatBar();
-        this.creature.graft(this.organs(), this.rememberedLeft());
+        this.graftAndWake();
         this.log("warn", "limb detached by hand: " + limb.organ);
       }.bind(this));
       row.appendChild(kill);
@@ -447,7 +475,7 @@
           this.log("sys", "limb left: " + leaving.organ);
           this.renderLimbs();
           this.syncStatBar();
-          this.creature.graft(this.organs(), this.rememberedLeft());
+          this.graftAndWake();
           this.reflexState.organCount = this.organs().length;
         }
         break;
@@ -520,7 +548,7 @@
     if (limb.stale) {
       limb.stale = false;
       this.renderLimbs();
-      this.creature.graft(this.organs(), this.rememberedLeft());
+      this.graftAndWake();
     }
   };
 
@@ -541,7 +569,7 @@
       this.nodes.cameraFrame.src = payload.jpeg;
       this.util.show(this.nodes.cameraView, true);
     }
-    this.creature.graft(this.organs(), this.rememberedLeft());
+    this.graftAndWake();
     this.evaluate("dark", payload.brightness);
 
     if (this.cameraTimer) global.clearTimeout(this.cameraTimer);
@@ -787,11 +815,13 @@
       [0, function () {
         if (UC.audio) UC.audio.thunder();
         self.log("sys", "thunder");
+        self.creature.strike();
         self.creature.jolt();
       }],
       [450, function () {
         self.creature.flash(220);
         self.creature.glow(6000);
+        self.creature.awake(true);
         if (UC.audio) UC.audio.blip(660);
       }],
       [900, function () { self.creature.flash(220); }],
@@ -829,6 +859,9 @@
       [6000, function () {
         self.aliveRunning = false;
         self.creature.settle();
+        // The body stays awake on purpose. IT'S ALIVE is the judge's path, and it
+        // has to leave something alive behind even with no limb attached; only a
+        // graft that finds no organs, or RESET BODY, closes the eyes again.
         self.log("ok", "sequence complete");
       }]
     ];
@@ -956,7 +989,7 @@
     if (btn) btn.setAttribute("aria-pressed", "false");
     this.renderLimbs();
     this.syncStatBar();
-    if (this.creature) this.creature.graft(this.organs(), this.rememberedLeft());
+    this.graftAndWake();
     this.log("sys", "demo limb detached");
   };
 
@@ -1112,6 +1145,7 @@
   BrainApp.prototype.resetBody = function () {
     this.creature.settle();
     this.creature.ungraft();
+    this.creature.awake(false);
     this.remembered = [];
     this.storage.remove("assembly");
     this.limbs.forEach(function (limb) { limb.stale = true; }, this);
