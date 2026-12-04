@@ -154,3 +154,98 @@ test("the demo limb speaks and draws its own test card", () => {
   assert.match(src, /demo limb said: /);
   assert.match(src, /Eye\.demoCard/);
 });
+/* ---------- the organ slots light for every job a limb can do ----------
+   The supervisor's probe: with the Demo Limb attached only the `hand` slot lit,
+   although every organ plate works. The creature reads `BrainApp.organs()`, so
+   that list has to name the capabilities the limb announced, not just the organ
+   it was opened as. */
+
+const BRAIN = loadModules(["protocol", "storage", "brain"]);
+
+/** A Brain with no bus and no DOM: enough to hold a registry and answer organs(). */
+function fakeBrain() {
+  return new BRAIN.BrainApp({ room: "ABCD" });
+}
+
+function fakeLimb(id, organ, caps) {
+  return {
+    id,
+    organ,
+    caps,
+    label: "device",
+    transport: "test",
+    lastSeen: Date.now(),
+    stale: false
+  };
+}
+
+test("a hand limb with a camera lights hand, eye, link and ping", () => {
+  const brain = fakeBrain();
+  brain.limbs.set("limb-1", fakeLimb("limb-1", "hand", { eye: true }));
+
+  const organs = brain.organs();
+  for (const organ of ["hand", "eye", "link", "ping"]) {
+    assert.ok(organs.includes(organ), "organs() must include " + organ + ": " + organs);
+  }
+});
+
+test("a limb with no camera and no voice still lights link and ping", () => {
+  const brain = fakeBrain();
+  brain.limbs.set("limb-1", fakeLimb("limb-1", "hand", { eye: false, voice: false }));
+
+  assert.equal(brain.organs().join(","), "hand,link,ping",
+    "every limb can be handed a URL and can flash, so those two are universal");
+});
+
+test("a speaking limb lights voice too", () => {
+  const brain = fakeBrain();
+  brain.limbs.set("limb-1", fakeLimb("limb-1", "ear", { voice: true }));
+
+  assert.equal(brain.organs().join(","), "ear,voice,link,ping");
+});
+
+test("organs() is de-duplicated and stable in order", () => {
+  const brain = fakeBrain();
+  brain.limbs.set("a", fakeLimb("a", "hand", { eye: true, voice: true }));
+  brain.limbs.set("b", fakeLimb("b", "hand", { eye: true }));
+
+  const organs = brain.organs();
+  assert.equal(organs.join(","), "hand,eye,voice,link,ping",
+    "two limbs reporting the same capabilities must not repeat a slot");
+  assert.equal(brain.organs().join(","), organs.join(","),
+    "the same registry must give the same order");
+});
+
+test("a stale limb lights nothing", () => {
+  const brain = fakeBrain();
+  const limb = fakeLimb("limb-1", "hand", { eye: true });
+  limb.stale = true;
+  brain.limbs.set("limb-1", limb);
+
+  assert.equal(brain.organs().length, 0);
+});
+
+test("limbOrgans() reports limbs, not capabilities, so memory stays honest", () => {
+  const brain = fakeBrain();
+  brain.limbs.set("limb-1", fakeLimb("limb-1", "hand", { eye: true }));
+
+  assert.equal(brain.limbOrgans().join(","), "hand",
+    "a remembered assembly must not claim an EYE that no limb was opened as");
+  assert.equal(brain.liveLimbCount(), 1,
+    "the LIMBS counter counts devices, not lit slots");
+});
+
+test("the demo limb reports eye and voice even with no hardware", () => {
+  const brain = fakeBrain();
+  const caps = brain.limbCaps({
+    payload: { organ: "hand", label: "demo", caps: { eye: false, voice: false, clipboard: false } }
+  });
+
+  assert.equal(caps.eye, true, "the demo answers SNAPSHOT with its test card");
+  assert.equal(caps.voice, true, "the demo answers VOICE with speakDemo");
+  assert.equal(caps.clipboard, false, "the reported capabilities are kept, not replaced");
+
+  const real = brain.limbCaps({ payload: { label: "Mac", caps: { eye: true } } });
+  assert.equal(JSON.stringify(real), '{"eye":true}',
+    "a real limb's probe is reported unchanged");
+});

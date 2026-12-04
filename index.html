@@ -119,17 +119,30 @@
           </g>
 
           <g id="arms" class="arms">
+            <!-- Each arm hangs from its shoulder down the side of the torso and
+                 ends at its hand, so the limb is one piece rather than a stub
+                 with a circle floating below it. The elbow seam and the wrist
+                 stitch both live inside the group: a stitch that stays at hip
+                 level while the arm reaches is a stitch in mid-air. -->
             <g class="arm arm-left">
-              <path d="M158 140 Q140 182 144 232" fill="none" stroke="url(#skin)"
-                    stroke-width="16" stroke-linecap="round"/>
+              <path d="M160 142 C153 160 148 175 148 190 C146 208 145 220 144 232"
+                    fill="none" stroke="url(#skin)"
+                    stroke-width="15" stroke-linecap="round"/>
+              <path class="seam" d="M141 190 L157 190"/>
               <circle class="hand" cx="144" cy="242" r="10" fill="url(#skin)"
                       stroke="var(--copper-lo)" stroke-width="1.2"/>
+              <path class="seam" d="M135 231 L151 229"/>
+              <path class="seam-ticks" d="M135 231 L151 229"/>
             </g>
             <g class="arm arm-right">
-              <path d="M242 140 Q260 182 256 232" fill="none" stroke="url(#skin)"
-                    stroke-width="16" stroke-linecap="round"/>
+              <path d="M240 142 C247 160 252 175 252 190 C254 208 255 220 256 232"
+                    fill="none" stroke="url(#skin)"
+                    stroke-width="15" stroke-linecap="round"/>
+              <path class="seam" d="M243 190 L259 190"/>
               <circle class="hand" cx="256" cy="242" r="10" fill="url(#skin)"
                       stroke="var(--copper-lo)" stroke-width="1.2"/>
+              <path class="seam" d="M249 229 L265 231"/>
+              <path class="seam-ticks" d="M249 229 L265 231"/>
             </g>
           </g>
 
@@ -176,12 +189,10 @@
           </g>
 
           <g class="seams" aria-hidden="true">
-            <!-- Knees, below the lower strap so the leather does not hide the stitch. -->
+            <!-- Knees, below the lower strap so the leather does not hide the stitch.
+                 The wrist stitches are not here: they ride with each arm. -->
             <path class="seam" d="M171 296 H195 M205 296 H229"/>
             <path class="seam-ticks" d="M171 296 H195 M205 296 H229"/>
-            <!-- Wrists, across the end of each forearm where the hand is sewn on. -->
-            <path class="seam" d="M135 231 L151 229 M249 229 L265 231"/>
-            <path class="seam-ticks" d="M135 231 L151 229 M249 229 L265 231"/>
           </g>
 
           <g id="slots" class="slots" aria-label="Organ slots">

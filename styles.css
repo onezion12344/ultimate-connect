@@ -393,21 +393,32 @@ textarea { max-width: 100%; }
   filter: drop-shadow(0 0 6px rgba(214, 146, 79, .8));
 }
 
-/* Arms hang from the shoulders on the slab, and swing from them. */
+/* Arms hang from the shoulders on the slab, down the side of the torso and into
+   the hand at hip level, and swing from the shoulder that draws them. The
+   rotation pivot is the shoulder in the SVG's own coordinates, so
+   `transform-box: view-box` is what keeps `transform-origin` meaning (160,142)
+   in the drawing rather than a point on the group's own bounding box.
+   A positive angle turns clockwise on screen, so the left arm reaches inward
+   with a negative one and the arms-up state lifts each arm away from the body. */
 .arm-left, .arm-right {
-  transform-origin: 158px 140px;
+  transform-box: view-box;
+  transform-origin: 160px 142px;
   transition: transform 320ms cubic-bezier(.34,1.4,.5,1);
 }
-.arm-right { transform-origin: 242px 140px; }
-.is-reach-left  .arm-left  { transform: rotate(-16deg); }
-.is-reach-right .arm-right { transform: rotate(16deg); }
-.is-arms-up .arm-left  { transform: rotate(-58deg) translateY(-10px); }
-.is-arms-up .arm-right { transform: rotate(58deg) translateY(-10px); }
+.arm-right { transform-origin: 240px 142px; }
+.is-reach-left  .arm-left  { transform: rotate(16deg); }
+.is-reach-right .arm-right { transform: rotate(-16deg); }
+/* Arms up is a raise, not a shrug: the hand has to end above its shoulder, which
+   for a limb hanging down the side is a turn of about 150 degrees, not 58 — at
+   58 the hand would swing across the belly and read as a bow. */
+.is-arms-up .arm-left  { transform: rotate(150deg) translateY(-10px); }
+.is-arms-up .arm-right { transform: rotate(-150deg) translateY(-10px); }
 
 /* Stitch seams: one dash pattern, one colour, identical on the chest, the
-   forehead, the knees and the wrists. The ticks are the same `d` drawn with a
-   five-pixel stroke and a mostly-empty dash array, which is what makes a cross
-   at every stitch instead of a second line beside it. */
+   forehead, the knees and the wrists, with one copper elbow seam per arm. The
+   ticks are the same `d` drawn with a wide stroke and a dash array that is one
+   short dash per gap: a fat 1.2px dash of a 6px stroke is a short straight bar
+   lying across the seam, which is what a stitch looks like. No markers. */
 .seam {
   fill: none;
   stroke: var(--copper);
@@ -418,10 +429,10 @@ textarea { max-width: 100%; }
 .seam-ticks {
   fill: none;
   stroke: var(--copper);
-  stroke-width: 5;
-  stroke-dasharray: 1.4 7.6;
+  stroke-width: 6;
+  stroke-dasharray: 1.2 6;
   stroke-linecap: butt;
-  opacity: .8;
+  opacity: .7;
 }
 
 /* A grafted organ is an alive state, so it is the one part of the plate allowed
@@ -1290,16 +1301,21 @@ textarea { max-width: 100%; }
   color: var(--muted);
 }
 
-/* The symbol box: exactly the stated min(92vw, 92vh), square. `box-sizing:
-   border-box` is global here, so the box is that size and the padding is taken
-   out of it: the symbol renders at D - 2p and the bone ground fills the rest.
+/* The symbol box: a square `--qr-d`, defined as min(92vw, 96vh - 96px). The
+   96vh is the card's height cap and the 96px is the head row plus the card's
+   own padding and gap, so the head and the symbol fit inside the card without a
+   scroll at any window — a code that needs scrolling cannot be scanned. 92vw
+   keeps it inside a narrow window. `box-sizing: border-box` is global here, so
+   the box is that size and the padding is taken out of it: the symbol renders at
+   --qr-d - 2p and the bone ground fills the rest.
 
    `--qr-quiet` is written by mountLargeQr from the symbol's own viewBox, and the
    ratio is solved for this exact model — see the comment there. */
 .qr-dialog-field {
-  width: min(92vw, 92vh);
-  height: min(92vw, 92vh);
-  padding: calc(min(92vw, 92vh) * var(--qr-quiet, 0.08));
+  --qr-d: min(92vw, calc(96vh - 96px));
+  width: var(--qr-d);
+  height: var(--qr-d);
+  padding: calc(var(--qr-d) * var(--qr-quiet, 0.08));
   background: var(--ink);
   border-radius: 7px;
   line-height: 0;

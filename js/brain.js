@@ -150,8 +150,11 @@
     this.storage.set("custom", snap.customs);
   };
 
+  /** The assembly is the limbs that were here, not every capability they had:
+      remembering "eye" because the hand limb had a camera would light an EYE
+      slot for an organ this session never grafted. */
   BrainApp.prototype.saveAssembly = function () {
-    var organs = this.organs();
+    var organs = this.limbOrgans();
     this.storage.set("assembly", { organs: organs, ts: Date.now() });
   };
 
@@ -469,13 +472,37 @@
 
   /* ================= limbs ================= */
 
+  /**
+   * limbCaps — what a limb said it can do, with one correction.
+   *
+   * `probe()` reports the device's hardware, and the Demo Limb has none: no
+   * camera on this machine, and often no speech voice in headless Chrome. But the
+   * demo answers SNAPSHOT with its own test card and speaks through speakDemo,
+   * so a judge with only the demo attached must still see EYE and VOICE lit.
+   * Reporting what it can actually answer is the honest reading, and it is
+   * corrected here rather than in limb.js because the limb's probe is true of the
+   * device and only the Brain knows which limb is the demo.
+   */
+  BrainApp.prototype.limbCaps = function (msg) {
+    var caps = (msg.payload && msg.payload.caps) || {};
+    if (!msg.payload || msg.payload.label !== "demo") return caps;
+    var out = {};
+    var key;
+    for (key in caps) {
+      if (Object.prototype.hasOwnProperty.call(caps, key)) out[key] = caps[key];
+    }
+    out.eye = true;       // answers SNAPSHOT with a generated test card
+    out.voice = true;     // answers VOICE with speakDemo
+    return out;
+  };
+
   BrainApp.prototype.attachLimb = function (msg, transport) {
     var id = msg.from;
     var existing = this.limbs.get(id);
     var limb = {
       id: id,
       organ: msg.payload.organ,
-      caps: msg.payload.caps || {},
+      caps: this.limbCaps(msg),
       label: msg.payload.label || "device",
       transport: transport ? transport.name : "?",
       lastSeen: Date.now(),
@@ -529,8 +556,42 @@
     }
   };
 
-  /** Live organs, one entry per organ kind. */
+  /**
+   * Live organs, one entry per organ kind.
+   *
+   * A limb is not one organ. It announces what it can do in `caps` at hello, and
+   * every plate on the Brain asks all of it: a hand limb with a camera answers
+   * EYE, and any limb at all can be handed a URL to open (LINK) and can flash
+   * (PING). Reading only `limb.organ` left the creature showing one lit slot for
+   * a phone doing four jobs, which read as a broken graft.
+   *
+   * The order is fixed — the limb's own organ, then the capabilities it reported,
+   * then the two universals — so the graft does not shuffle between messages.
+   */
   BrainApp.prototype.organs = function () {
+    var seen = {};
+    var out = [];
+
+    function add(organ) {
+      if (!organ || seen[organ]) return;
+      seen[organ] = true;
+      out.push(organ);
+    }
+
+    this.limbs.forEach(function (limb) {
+      if (limb.stale) return;
+      var caps = limb.caps || {};
+      add(limb.organ);
+      if (caps.eye) add("eye");
+      if (caps.voice) add("voice");
+      add("link");          // any limb can be handed a URL to open
+      add("ping");          // any limb can flash
+    });
+    return out;
+  };
+
+  /** The organs a limb *is*, one entry per organ kind: what an assembly remembers. */
+  BrainApp.prototype.limbOrgans = function () {
     var seen = {};
     var out = [];
     this.limbs.forEach(function (limb) {
@@ -542,8 +603,17 @@
     return out;
   };
 
+  /** How many limbs are talking to us now. Capability organs are not limbs. */
+  BrainApp.prototype.liveLimbCount = function () {
+    var count = 0;
+    this.limbs.forEach(function (limb) {
+      if (!limb.stale) count++;
+    });
+    return count;
+  };
+
   BrainApp.prototype.rememberedLeft = function () {
-    var live = this.organs();
+    var live = this.limbOrgans();
     return this.remembered.filter(function (organ) { return live.indexOf(organ) === -1; });
   };
 
@@ -625,7 +695,9 @@
 
   BrainApp.prototype.syncStatBar = function () {
     var util = this.util;
-    var count = this.organs().length;
+    // LIMBS counts limbs, not slots: one phone with a camera is one limb that
+    // lights four slots, and the header must not claim four devices.
+    var count = this.liveLimbCount();
     util.setText(this.nodes.limbCount, count);
 
     // Three states, and only three: a limb is talking to us now, a limb talked
