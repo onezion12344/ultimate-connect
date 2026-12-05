@@ -9,7 +9,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 echo "==> compiling swift"
-swiftc -O "$HERE/Sources/"*.swift \
+# Pin the deployment target to the one Info.plist advertises; otherwise the
+# toolchain's default (the SDK's own major version) can exceed the host and the
+# app refuses to launch on older Macs.
+swiftc -O -target "$(uname -m)-apple-macos13.0" "$HERE/Sources/"*.swift \
   -o "$APP/Contents/MacOS/PhoneClip" \
   -framework AppKit -framework Network
 
