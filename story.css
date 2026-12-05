@@ -90,7 +90,7 @@ body.story { min-height: 100vh; }
 .story-skip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Long paths, codes and URLs break rather than push the page sideways. */
-.story-section, .story-hero, .organs > *, .steps > *, .bodies > *, .kiro-list > * {
+.story-section, .story-hero, .organs > *, .steps > *, .kiro-list > *, .privacy-list > * {
   min-width: 0;
 }
 code, .story-link { overflow-wrap: anywhere; }
@@ -220,13 +220,6 @@ code {
   max-width: 40ch;
 }
 
-.story-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: clamp(20px, 3vw, 30px);
-}
-
 /* `.btn` sets a min-height but assumes a <button>; anchors need the box spelled
    out. 48px clears the 44px floor with room for a thumb. */
 .story-btn {
@@ -253,6 +246,58 @@ code {
 .story-btn.btn-primary { background: var(--ink); color: #ffffff; }
 .story-btn.btn-primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
 .story-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* The two downloads are the strongest elements on the page: 52px pills, one ink
+   and one sun, each with a small arrow glyph. They are equal in weight, so the
+   choice between the two is the only thing the pair says. */
+.story-downloads {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  max-width: 420px;
+  margin-top: clamp(20px, 3vw, 28px);
+}
+
+.story-btn--download {
+  min-height: 52px;
+  padding: 0 24px;
+  gap: 9px;
+  font-size: 15px;
+  letter-spacing: .02em;
+}
+
+.story-btn-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.story-btn--sun {
+  background: var(--patch-hand);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.story-btn--sun:hover {
+  background: #f0c443;
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(36, 27, 61, .14);
+}
+
+.story-version {
+  margin: 14px 0 0;
+  max-width: 48ch;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
 
 /* ---------- the creature, recoloured ----------
    CSS only: a stylesheet rule beats an SVG presentation attribute, so the
@@ -396,8 +441,7 @@ code {
 .story-section,
 .story-hero-art,
 body.story .organ,
-body.story .step,
-body.story .body-plate {
+body.story .step {
   position: relative;
   border: 0;
   border-radius: var(--radius);
@@ -408,8 +452,7 @@ body.story .body-plate {
 .story-section::after,
 .story-hero-art::after,
 body.story .organ::after,
-body.story .step::after,
-body.story .body-plate::after {
+body.story .step::after {
   content: "";
   position: absolute;
   inset: 7px;
@@ -420,8 +463,7 @@ body.story .body-plate::after {
 .story-section > *,
 .story-hero-art > *,
 body.story .organ > *,
-body.story .step > *,
-body.story .body-plate > * {
+body.story .step > * {
   position: relative;
   z-index: 1;
 }
@@ -434,10 +476,8 @@ body.story .body-plate > * {
 
 /* Cards inside a white section sit on the ground colour, so they read as
    patches sewn onto the section and not as outlines drawn on it. */
-body.story .step,
-body.story .body-plate { background-color: var(--ground); }
-body.story .step::after,
-body.story .body-plate::after { border-color: var(--thread); }
+body.story .step { background-color: var(--ground); }
+body.story .step::after { border-color: var(--thread); }
 
 /* The old lab plate title: no small-caps, no copper seam under it. */
 body.story .panel-title {
@@ -550,33 +590,31 @@ body.story .panel-title::after { display: none; }
   color: var(--muted);
 }
 
-/* ---------- 3. the organs ---------- */
+/* ---------- 3. what it does ---------- */
 
 .organs {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  /* 230px floor: four plates across on a wide page (4 + 3), two on a tablet,
-     one on a phone. Seven items always leave a ragged last row; a roomier
-     minimum keeps the sentence on two lines rather than five. */
+  /* 230px floor: three plates across on a wide page, two on a tablet, one on a
+     phone. Twelve cards fill four even rows at three across. */
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 14px;
 }
 
 .organ { display: grid; align-content: start; gap: 0; padding: 22px 22px 24px; }
 
-/* Each organ is sewn from its own cloth, with the white thread. Demo Limb is
-   not one of the six organs, so it takes the ground colour: a white patch on the
-   white section would have no edge. */
-body.story .organ--hand     { background-color: var(--patch-hand); }
-body.story .organ--eye      { background-color: var(--patch-eye); }
-body.story .organ--voice    { background-color: var(--patch-voice); }
-body.story .organ--nerve    { background-color: var(--patch-nerve); }
-body.story .organ--ping     { background-color: var(--patch-ping); }
-body.story .organ--reflexes { background-color: var(--patch-reflexes); }
-body.story .organ--demo     { background-color: var(--ground); }
 body.story .organ::after { border-color: var(--thread); }
+
+/* Each card is sewn from one of the six cloths, in an order that never repeats a
+   colour along a row, so the page still reads as one quilt. */
+body.story .patch-sun   { background-color: var(--patch-hand); }
+body.story .patch-lilac { background-color: var(--patch-eye); }
+body.story .patch-sky   { background-color: var(--patch-voice); }
+body.story .patch-teal  { background-color: var(--patch-nerve); }
+body.story .patch-rose  { background-color: var(--patch-ping); }
+body.story .patch-green { background-color: var(--patch-reflexes); }
 
 /* Body copy on coloured cloth is ink, not --ink-2: the lighter ink drops under
    4.5:1 on the sun and rose patches. */
@@ -605,7 +643,7 @@ body.story .organ .organ-what { color: var(--ink); }
 
 .organ code { font-size: .95em; }
 
-/* ---------- 4. pairing steps ---------- */
+/* ---------- 4. set up in three steps ---------- */
 
 .steps {
   list-style: none;
@@ -669,34 +707,87 @@ body.story .organ .organ-what { color: var(--ink); }
   font-weight: 700;
 }
 
-/* ---------- 5. two bodies ---------- */
+/* ---------- 5. privacy ---------- */
 
-.bodies {
+.privacy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px 24px;
 }
 
-.body-plate { display: grid; align-content: start; padding: 22px; }
+.privacy-item {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 26px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
 
-.body-plate-name { font-size: 22px; line-height: 1.1; margin-bottom: 8px; }
+/* A small stitched square as the bullet: a patch, not a dot. */
+.privacy-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .38em;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--patch-nerve);
+  border: 1.5px solid var(--ink);
+}
 
-.body-plate p {
-  margin: 0 0 12px;
+.privacy-item strong { color: var(--ink); font-weight: 700; }
+
+/* ---------- 6. the browser demo ----------
+   Deliberately quieter than everything above: ground-coloured cloth, a dashed
+   DEMO tag and no download buttons, so it never competes with the hero. */
+
+body.story .story-demo { background-color: var(--ground); }
+body.story .story-demo::after { border-color: var(--thread); }
+
+.story-demo-tag {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 10px;
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius-pill);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.story-demo-lede {
+  margin: 0 0 18px;
+  max-width: 68ch;
   font-size: 15px;
   line-height: 1.6;
   color: var(--ink-2);
 }
 
-.body-plate-link { margin: 0; font-size: 15px; }
+.story-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
 
-.body-plate-note {
-  margin-left: 6px;
+.story-btn--quiet { font-size: 14px; }
+
+.story-demo-note {
+  font-family: var(--sans);
   font-size: 13px;
   color: var(--ink-2);
 }
 
-/* ---------- 6. built with Kiro ---------- */
+/* ---------- 7. built with Kiro ---------- */
 
 .kiro-list {
   list-style: none;
@@ -725,7 +816,7 @@ body.story .organ .organ-what { color: var(--ink); }
   color: var(--ink-2);
 }
 
-/* ---------- 7. footer ---------- */
+/* ---------- 8. footer ---------- */
 
 .story-footer {
   max-width: 1120px;
@@ -755,7 +846,6 @@ body.story .organ .organ-what { color: var(--ink); }
 /* Two columns of plates from a tablet up. */
 @media (min-width: 700px) {
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .bodies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
   .kiro-list li {
     grid-template-columns: minmax(170px, 240px) minmax(0, 1fr);
@@ -784,10 +874,8 @@ body.story .organ .organ-what { color: var(--ink); }
   .story-hero { gap: 22px; }
   .story-hero .creature { max-height: 260px; }
   .story-section { padding: 22px 18px; }
-  .story-actions { gap: 10px; }
   .story-btn { width: 100%; }
   .steps { gap: 12px; }
-  .bodies { gap: 12px; }
 }
 
 /* ---------- reduced motion ----------

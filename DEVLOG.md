@@ -270,3 +270,6 @@ closed by CLOSE, Escape or `clearOfferQr`), and found no dead controls to repair
 - Patchwork limb page: the answer caption text ("Hold this up to the computer's camera. If its camera cannot read it, press COPY ANSWER and paste it there.") is set in js/limb.js (line ~1013, and the markup at ~759), outside the files this pass could edit, so only its 15px size, its position above the answer box and the disabled-button look were done in CSS (Kiro)- 2026-12-05 Limb pairing caption now names the fallback (COPY ANSWER) (orchestrator).
 - Limb: the pairing plate folds once attached, with PAIR AGAIN (Kiro)
 - Native: notification feed plugin adapted from Phone-MCP (MIT), off by default, OTP-safe (Kiro)
+## 2026-12-05
+
+- 2026-12-05 — Landing page now leads with the native apps; the browser version is the demo (orchestrator brief)

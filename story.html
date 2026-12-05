@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OneZion Connect — the story</title>
-<meta name="description" content="A phone and a computer, stitched into one creature: how OneZion Connect pairs two devices with no server, what each organ does, and how it was built in Kiro.">
+<title>OneZion Connect — your phone, part of your Mac</title>
+<meta name="description" content="OneZion Connect makes your phone part of your Mac: photos, clipboard, files, transcripts and controlled actions move between a native Android app and a native macOS menu-bar app over your own Wi-Fi or Tailscale.">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OneZion Connect">
-<meta property="og:title" content="OneZion Connect — a phone and a computer, stitched into one creature">
-<meta property="og:description" content="A serverless bridge between a phone and a computer: clipboard, files, camera and reflexes over one WebRTC link. No server, no install, no account.">
+<meta property="og:title" content="OneZion Connect — your phone, part of your Mac">
+<meta property="og:description" content="A native Android app and a macOS menu-bar app that move the clipboard, photos, files and transcripts between your devices over your own network. Free, open source, no account.">
 <meta property="og:image" content="https://onezion12344.github.io/ultimate-connect/docs/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -220,16 +220,296 @@
     <div class="story-hero-copy">
       <p class="story-kicker"><span class="story-mark" aria-hidden="true"></span>Kiroween 2026 &middot; Frankenstein</p>
       <h1 id="story-name" class="story-name">OneZion Connect</h1>
-      <p class="story-tagline">A phone and a computer, <em>stitched into one creature.</em></p>
-      <p class="story-sub">No server. No install. No account. Open it on both and press IT'S ALIVE.</p>
-      <div class="story-actions">
-        <a class="btn btn-primary story-btn" href="index.html">ENTER THE LAB</a>
-        <a class="btn story-btn" href="#film">WATCH THE FILM</a>
+      <p class="story-tagline">Your phone, <em>part of your Mac.</em></p>
+      <p class="story-sub">
+        Clipboard, photos, files, transcripts and a short list of controlled actions move
+        between a native Android app and a native macOS menu-bar app, over your own network.
+      </p>
+
+      <div class="story-downloads">
+        <a class="story-btn story-btn--download btn-primary"
+           href="https://github.com/onezion12344/ultimate-connect/releases/latest/download/OneZion-Connect.apk">
+          <svg class="story-btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M8 2 V9.2 M4.8 6.2 L8 9.4 L11.2 6.2 M2.8 11.4 V13.2 H13.2 V11.4"/>
+          </svg>
+          Download for Android (APK)
+        </a>
+        <a class="story-btn story-btn--download story-btn--sun"
+           href="https://github.com/onezion12344/ultimate-connect/releases/latest/download/OneZion-Connect-mac.dmg">
+          <svg class="story-btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M8 2 V9.2 M4.8 6.2 L8 9.4 L11.2 6.2 M2.8 11.4 V13.2 H13.2 V11.4"/>
+          </svg>
+          Download for macOS (DMG)
+        </a>
       </div>
+
+      <p class="story-version">
+        Version 1.5.0 &middot; free and open source (MIT) &middot; no account &middot;
+        works over your Wi-Fi or Tailscale
+      </p>
     </div>
   </section>
 
-  <!-- ===================== 2. the film ===================== -->
+  <!-- ===================== 2. what it does ===================== -->
+  <section class="story-section" aria-labelledby="caps-title">
+    <h2 id="caps-title" class="panel-title story-h2">What it does</h2>
+    <p class="story-lede">
+      Every card is a real part of the native app, in the words you would use for it.
+      Nothing here needs a cloud service or an account.
+    </p>
+
+    <ul class="organs">
+      <li class="panel organ patch-sun">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3" y="6" width="18" height="13" rx="2.4"/>
+          <path d="M8.2 6 L9.6 3.8 H14.4 L15.8 6"/>
+          <circle cx="12" cy="12.4" r="3.4"/>
+        </svg>
+        <h3 class="panel-title organ-name">Photos on your Mac</h3>
+        <p class="organ-what">
+          Take a photo and it is on the Mac's clipboard a second or two later. Screenshots
+          and saved images are included, or you can watch only the camera roll.
+        </p>
+      </li>
+
+      <li class="panel organ patch-lilac">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="7" y="9" width="10" height="11" rx="3"/>
+          <path d="M9.4 9 V6.6 M12 9 V5.8 M14.6 9 V6.6 M7 13 H4.6"/>
+        </svg>
+        <h3 class="panel-title organ-name">Clipboard, both ways</h3>
+        <p class="organ-what">
+          Text copied on one device can be pasted on the other. On the phone it is one tap
+          on a Quick Settings tile, because Android does not allow clipboard reads in the
+          background.
+        </p>
+      </li>
+
+      <li class="panel organ patch-sky">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3.4 6.8 H11 L13 9 H20.6 V19 H3.4 Z"/>
+          <path d="M8.4 12.2 H15.6 M13.6 10.4 L15.8 12.2 L13.6 14"/>
+        </svg>
+        <h3 class="panel-title organ-name">Files, both ways</h3>
+        <p class="organ-what">
+          Share a file or a photo to the app and the other device gets the file itself on
+          its clipboard, not a thumbnail. Multi-select works.
+        </p>
+      </li>
+
+      <li class="panel organ patch-teal">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3" y="4.6" width="18" height="12" rx="2"/>
+          <path d="M8 20 H16 M12 16.6 V20"/>
+          <path d="M8.6 8.4 H12.4 M8.6 11.4 H15.4"/>
+        </svg>
+        <h3 class="panel-title organ-name">Send files to the phone</h3>
+        <p class="organ-what">
+          From the Mac menu bar, drag files into a small window and they land on the phone.
+          This is separate from the clipboard, and you choose the destination folder.
+        </p>
+      </li>
+
+      <li class="panel organ patch-rose">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3.4 6.4 H8.2 L10 8.4 H20.6 V18.4 H3.4 Z"/>
+          <path d="M12.2 11 V16 M9.8 13.6 L12.2 16 L14.6 13.6"/>
+        </svg>
+        <h3 class="panel-title organ-name">Browse the phone's storage</h3>
+        <p class="organ-what">
+          Open the phone's folders from the menu bar, pick a file and download it to your
+          Downloads folder. No ADB and no cable.
+        </p>
+      </li>
+
+      <li class="panel organ patch-green">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="9" y="2.8" width="6" height="10" rx="3"/>
+          <path d="M6.4 10.4 a5.6 5.6 0 0 0 11.2 0 M12 16 V20 M8.6 20 H15.4"/>
+        </svg>
+        <h3 class="panel-title organ-name">Transcripts</h3>
+        <p class="organ-what">
+          Share a recording and get a transcript back. The phone uploads it in chunks and
+          the Mac passes it to the speech service you already run, so no provider key sits
+          on the phone.
+        </p>
+      </li>
+
+      <li class="panel organ patch-sun">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3.2" y="6" width="17.6" height="12" rx="2"/>
+          <path d="M7 9.4 H12 V14.6 H7 Z M14.8 10.6 L17.8 12 L14.8 13.4"/>
+        </svg>
+        <h3 class="panel-title organ-name">Smaller videos and audio</h3>
+        <p class="organ-what">
+          Compress a video to 720p, or audio to AAC 96 kbps, before it leaves the phone.
+          No bundled ffmpeg.
+        </p>
+      </li>
+
+      <li class="panel organ patch-lilac">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3"/>
+          <path d="M9 9.6 H15 M9 12 H15 M9 14.4 H12.6"/>
+        </svg>
+        <h3 class="panel-title organ-name">A model on the phone</h3>
+        <p class="organ-what">
+          A Gemma model answers on the phone itself, through an OpenAI-compatible address
+          on port 8765. It answers locally, with no cloud service in the loop.
+        </p>
+      </li>
+
+      <li class="panel organ patch-sky">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M12 3.2 V6.4 M12 17.6 V20.8 M3.2 12 H6.4 M17.6 12 H20.8 M5.8 5.8 L8 8 M16 16 L18.2 18.2 M18.2 5.8 L16 8 M8 16 L5.8 18.2"/>
+        </svg>
+        <h3 class="panel-title organ-name">A read-only MCP server</h3>
+        <p class="organ-what">
+          Turn it on and an agent can read the phone's status, files, photos and
+          transcripts through seven read-only tools, each behind a token. It is off by
+          default.
+        </p>
+      </li>
+
+      <li class="panel organ patch-teal">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8.4" r="3.4"/>
+          <path d="M2.8 19.2 C2.8 15.8 5.2 13.8 8 13.8 C10.8 13.8 13.2 15.8 13.2 19.2"/>
+          <circle cx="17" cy="9.4" r="2.4"/>
+          <path d="M14.6 19.2 C14.6 16.6 15.6 15.2 17 15.2 C18.4 15.2 19.4 16.6 19.4 19.2"/>
+        </svg>
+        <h3 class="panel-title organ-name">Know who is there</h3>
+        <p class="organ-what">
+          The Mac shows which devices are online and whether you are using the phone right
+          now. A command can wait for you to put it down.
+        </p>
+      </li>
+
+      <li class="panel organ patch-rose">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3.4" y="5" width="17.2" height="14" rx="2.4"/>
+          <path d="M7 9.4 L10 12 L7 14.6 M12.4 15 H17"/>
+        </svg>
+        <h3 class="panel-title organ-name">Controlled actions</h3>
+        <p class="organ-what">
+          Off by default. When you turn it on, the Mac can run a short list of commands on
+          the phone through Shizuku — never a shell string, at most thirty a minute.
+        </p>
+      </li>
+
+      <li class="panel organ patch-green">
+        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 10.4 a6 6 0 0 1 12 0 V17 H6 Z"/>
+          <path d="M10 17 V19.6 H14 V17 M6 13.4 H3.8 V16.6 H6 M18 13.4 H20.2 V16.6 H18"/>
+        </svg>
+        <h3 class="panel-title organ-name">Notification feed</h3>
+        <p class="organ-what">
+          Off by default. With notification access granted, a read-only feed keeps the last
+          fifty notifications in memory for an authorised client. Messages carrying a
+          verification code are dropped whole.
+        </p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===================== 3. set up ===================== -->
+  <section class="story-section" aria-labelledby="setup-title">
+    <h2 id="setup-title" class="panel-title story-h2">Set up in three steps</h2>
+    <p class="story-lede">
+      One Mac, one Android phone, both on the same Wi-Fi or the same Tailscale tailnet.
+    </p>
+
+    <ol class="steps">
+      <li class="panel step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+          <rect x="10" y="6" width="62" height="38" rx="3"/>
+          <path d="M10 38 H72 M32 48 H50"/>
+          <path d="M41 22 V34 M36 29 L41 34 L46 29"/>
+          <path d="M82 16 H106 V44 H82 Z M82 24 H106"/>
+        </svg>
+        <h3 class="step-name">Install the Mac app</h3>
+        <p>
+          Download the DMG, drag OneZion Connect into Applications and open it. The first
+          launch needs <strong>right-click → Open</strong>, because the app is not
+          notarised. It lives in the menu bar, can start at login, and shows the address
+          and token the phone will need.
+        </p>
+      </li>
+
+      <li class="panel step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+          <rect x="22" y="4" width="26" height="46" rx="4"/>
+          <path d="M32 45 H38"/>
+          <path d="M56 27 H74 M69 21 L75 27 L69 33"/>
+          <path d="M88 14 L94 20 L106 8"/>
+          <circle cx="96" cy="34" r="9"/>
+          <path d="M96 30 V34.4 L99 36"/>
+        </svg>
+        <h3 class="step-name">Install the APK and grant access</h3>
+        <p>
+          Install the APK on Android 10 or newer. Grant photo access, then allow autostart
+          and background activity in the system settings — without those the phone stops
+          listening when the screen goes off.
+        </p>
+      </li>
+
+      <li class="panel step">
+        <span class="step-num" aria-hidden="true">3</span>
+        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+          <rect x="6" y="10" width="40" height="28" rx="2.6"/>
+          <path d="M6 32 H46 M20 42 H32"/>
+          <rect x="78" y="8" width="22" height="38" rx="3"/>
+          <path d="M86 40 H92"/>
+          <path d="M50 24 H70 M65 19 L71 24 L65 29"/>
+          <circle cx="60" cy="24" r="2.2"/>
+        </svg>
+        <h3 class="step-name">Connect the phone</h3>
+        <p>
+          Open OneZion Connect on the phone, paste the Mac's address and token, and press
+          <strong>START BRIDGE</strong>. The two devices find each other and the first
+          photo can cross.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ===================== 4. privacy ===================== -->
+  <section class="story-section" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" class="panel-title story-h2">Privacy and safety</h2>
+    <p class="story-lede">
+      The app is built so that the risky things are off until you turn them on, and the
+      sensitive things never leave the phone at all.
+    </p>
+
+    <ul class="privacy-list">
+      <li class="privacy-item">
+        <strong>No cloud relay.</strong> Bytes move directly between your own devices over
+        the LAN or a Tailscale tailnet. The only outbound call is the transcription
+        endpoint you configure yourself.
+      </li>
+      <li class="privacy-item">
+        <strong>Verification codes never leave the phone.</strong> No feed, export,
+        clipboard or API may carry OTP text, codes, phone numbers or contact names.
+      </li>
+      <li class="privacy-item">
+        <strong>No screen capture.</strong> The screen-time plugin publishes metadata only
+        — per-app time, unlocks and screen-on. No frames and no OCR are produced.
+      </li>
+      <li class="privacy-item">
+        <strong>Actions are allowlisted and off by default.</strong> The phone re-checks
+        every command against its own list, and a command cannot run twice.
+      </li>
+      <li class="privacy-item">
+        <strong>Only your own networks.</strong> Loopback, Tailscale and private addresses
+        are accepted; anything else is refused. Every route needs a token.
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===================== 5. the film ===================== -->
   <section id="film" class="story-section" aria-labelledby="film-title">
     <h2 id="film-title" class="panel-title story-h2">The film</h2>
     <p class="story-lede">
@@ -259,211 +539,30 @@
     </figure>
   </section>
 
-  <!-- ===================== 3. the organs ===================== -->
-  <section class="story-section" aria-labelledby="organs-title">
-    <h2 id="organs-title" class="panel-title story-h2">The organs</h2>
-    <p class="story-lede">
-      Each organ is one capability with a sensor or an actuator, and each one acts on the
-      other body. Where a permission is denied, the organ says so and falls back to
-      something that still works.
+  <!-- ===================== 6. the browser demo ===================== -->
+  <section class="story-section story-demo" aria-labelledby="demo-title">
+    <p class="story-demo-tag">Demo</p>
+    <h2 id="demo-title" class="panel-title story-h2">Try it in your browser first</h2>
+    <p class="story-demo-lede">
+      The browser version is a demo, and it is honest about that. It speaks the same
+      protocol and shows every organ, but it needs both devices on the same Wi-Fi with
+      both pages open. Browsers do not allow background clipboard reads, the photo
+      library or file access — which is exactly why the real thing is the native app.
     </p>
-
-    <ul class="organs">
-      <li class="panel organ organ--hand">
-        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <rect x="7" y="9" width="10" height="11" rx="3"/>
-          <path d="M9.4 9 V6.6 M12 9 V5.8 M14.6 9 V6.6 M7 13 H4.6"/>
-        </svg>
-        <h3 class="panel-title organ-name">Hand</h3>
-        <p class="organ-what">
-          Text and files cross the link in both directions, and the side that received them
-          sends back a receipt.
-        </p>
-      </li>
-
-      <li class="panel organ organ--eye">
-        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2.5 12 Q8 5.5 12 5.5 Q16 5.5 21.5 12 Q16 18.5 12 18.5 Q8 18.5 2.5 12 Z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
-        <h3 class="panel-title organ-name">Eye</h3>
-        <p class="organ-what">
-          The phone's camera becomes the creature's eye: frames arrive on the computer, and
-          the computer can take a snapshot.
-        </p>
-      </li>
-
-      <li class="panel organ organ--voice">
-        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z"/>
-          <path d="M15.5 8.6 Q17.6 12 15.5 15.4 M18.4 6.4 Q22 12 18.4 17.6"/>
-        </svg>
-        <h3 class="panel-title organ-name">Voice</h3>
-        <p class="organ-what">
-          A line typed on the computer is spoken out loud by the phone, in the phone's own
-          voice.
-        </p>
-      </li>
-
-      <li class="panel organ organ--nerve">
-        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="5" cy="18" r="2"/>
-          <circle cx="19" cy="6" r="2"/>
-          <path d="M6.6 16.6 Q9 13 11 12.6 Q14 12 15.6 9.2 Q16.6 7.6 17.4 7"/>
-          <path d="M11.4 6.5 V11 H15.9"/>
-        </svg>
-        <h3 class="panel-title organ-name">Nerve</h3>
-        <p class="organ-what">
-          A web address sent from one body opens on the other, and only an
-          <code>http</code> or <code>https</code> address is ever offered.
-        </p>
-      </li>
-
-      <li class="panel organ organ--ping">
-        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <rect x="8.5" y="3.5" width="7" height="17" rx="2"/>
-          <path d="M12 7.5 V9.2 M12 11.4 V13.1"/>
-          <path d="M4.6 8.4 Q2.4 12 4.6 15.6 M19.4 8.4 Q21.6 12 19.4 15.6"/>
-        </svg>
-        <h3 class="panel-title organ-name">Ping</h3>
-        <p class="organ-what">
-          The computer makes the phone buzz, or flash the whole screen, so a phone that has
-          slipped down the sofa can be found.
-        </p>
-      </li>
-
-      <li class="panel organ organ--reflexes">
-        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M12 2.8 L15.6 9.6 L21.4 13.4 L15.6 15.4 L12 21.2 L8.4 15.4 L2.6 13.4 L8.4 9.6 Z"/>
-        </svg>
-        <h3 class="panel-title organ-name">Reflexes</h3>
-        <p class="organ-what">
-          A rule set on the computer fires when the phone hears something loud, tilts, or is
-          shaken, and the body answers on its own.
-        </p>
-      </li>
-
-      <li class="panel organ organ--demo">
-        <svg class="organ-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <rect x="3.2" y="4.6" width="9.4" height="14.8" rx="1.6" stroke-dasharray="2.4 2.2"/>
-          <rect x="16" y="8.4" width="4.8" height="9.2" rx="1.2"/>
-          <path d="M13.2 12 H15.4 M14.4 10.4 L16 12 L14.4 13.6"/>
-        </svg>
-        <h3 class="panel-title organ-name">Demo Limb</h3>
-        <p class="organ-what">
-          A limb that lives inside the computer tab and still speaks the real protocol, over
-          a loopback pipe, so one machine can demonstrate the whole thing.
-        </p>
-      </li>
-    </ul>
+    <p class="story-demo-actions">
+      <a class="story-btn story-btn--quiet" href="index.html">Open the browser demo</a>
+      <span class="story-demo-note">no install — and that is its limit</span>
+    </p>
   </section>
 
-  <!-- ===================== 4. pairing ===================== -->
-  <section class="story-section" aria-labelledby="pairing-title">
-    <h2 id="pairing-title" class="panel-title story-h2">How it pairs, with no server</h2>
-    <p class="story-lede">
-      Two devices, one network, three steps. The codes are real WebRTC offers and answers —
-      the same text a signalling server would carry — written out as text and carried from
-      one screen to the other by hand.
-    </p>
-
-    <ol class="steps">
-      <li class="panel step">
-        <span class="step-num" aria-hidden="true">1</span>
-        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
-          <rect x="4" y="10" width="42" height="30" rx="2.5"/>
-          <path d="M4 34 H46 M18 40 H32"/>
-          <rect x="16" y="16" width="18" height="12" rx="1" stroke-dasharray="1.8 1.8"/>
-          <path d="M56 25 H74 M69 20 L75 25 L69 30"/>
-          <rect x="82" y="12" width="26" height="26" rx="2"/>
-          <path d="M87 17 H91 V21 H87 Z M95 17 H99 V21 H95 Z M87 25 H91 V29 H87 Z M95 27 H99 V29 H95 Z"/>
-        </svg>
-        <h3 class="step-name">The computer offers</h3>
-        <p>
-          Press <strong>CREATE OFFER CODE</strong>. The computer gathers its connection
-          candidates once, then prints one code and its QR. Nothing is sent anywhere.
-        </p>
-      </li>
-
-      <li class="panel step">
-        <span class="step-num" aria-hidden="true">2</span>
-        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
-          <rect x="4" y="12" width="26" height="26" rx="2"/>
-          <path d="M9 17 H13 V21 H9 Z M17 17 H21 V21 H17 Z M9 25 H13 V29 H9 Z"/>
-          <path d="M38 25 H56 M51 20 L57 25 L51 30"/>
-          <rect x="64" y="8" width="22" height="36" rx="3"/>
-          <path d="M72 40 H78"/>
-          <path d="M92 25 H108 M103 20 L109 25 L103 30"/>
-        </svg>
-        <h3 class="step-name">The phone answers</h3>
-        <p>
-          Scan the QR with the phone's camera, or paste the code by hand. The phone builds its
-          own answer and shows it as a code and a QR.
-        </p>
-      </li>
-
-      <li class="panel step">
-        <span class="step-num" aria-hidden="true">3</span>
-        <svg class="step-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false">
-          <path d="M4 25 H26 M21 20 L27 25 L21 30"/>
-          <rect x="34" y="10" width="42" height="30" rx="2.5"/>
-          <path d="M34 34 H76 M48 40 H62"/>
-          <circle cx="88" cy="17" r="4"/>
-          <circle cx="88" cy="35" r="4"/>
-          <path d="M88 21 V31" stroke-dasharray="2.2 2.2"/>
-          <path d="M96 17 H104 M96 35 H104"/>
-        </svg>
-        <h3 class="step-name">The computer accepts</h3>
-        <p>
-          Paste the answer back, or let the computer's camera read its QR. The two browsers
-          find each other on the local network and the creature wakes.
-        </p>
-      </li>
-    </ol>
-  </section>
-
-  <!-- ===================== 5. two bodies ===================== -->
-  <section class="story-section" aria-labelledby="bodies-title">
-    <h2 id="bodies-title" class="panel-title story-h2">Two bodies, one creature</h2>
-    <p class="story-lede">
-      OneZion Connect is one creature with two bodies. The same protocol, carried by a web
-      page one moment and by native apps the next.
-    </p>
-
-    <div class="bodies">
-      <article class="panel body-plate">
-        <h3 class="panel-title body-plate-name">Web body</h3>
-        <p>
-          Runs in any modern browser. Pairs over your Wi-Fi with WebRTC.
-        </p>
-        <p class="body-plate-link">
-          <a class="story-link" href="index.html">Open the lab</a>
-        </p>
-      </article>
-
-      <article class="panel body-plate">
-        <h3 class="panel-title body-plate-name">Native body</h3>
-        <p>
-          <code>native/</code>: the same creature installed instead of opened. For Android and
-          macOS: photos land on the Mac clipboard, files move both ways, an on-device Gemma
-          model answers locally, and agents read the phone through a read-only MCP server.
-        </p>
-        <p class="body-plate-link">
-          <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/native">Read native/README.md</a>
-          <span class="body-plate-note">on GitHub</span>
-        </p>
-      </article>
-    </div>
-  </section>
-
-  <!-- ===================== 6. built with Kiro ===================== -->
+  <!-- ===================== 7. built with Kiro ===================== -->
   <section class="story-section" aria-labelledby="kiro-title">
     <h2 id="kiro-title" class="panel-title story-h2">Built with Kiro</h2>
     <p class="story-lede">
-      The web body was built in Kiro from two specs. Five steering documents hold the stack,
-      the file map, the protocol rules, the product constraints and the visual system; three
-      hooks run the syntax check, the unit suite and a log line on save and on stop; a
-      read-only reviewer agent checks accessibility and protocol safety; and a
+      Both bodies were built in Kiro from two specs. Five steering documents hold the
+      stack, the file map, the protocol rules, the product constraints and the visual
+      system; three hooks run the syntax check, the unit suite and a log line on save and
+      on stop; a read-only reviewer agent checks accessibility and protocol safety; and a
       property-based suite of two hundred deterministic cases per property found two real
       protocol defects. All of it is in the repository.
     </p>
@@ -472,10 +571,6 @@
       <li>
         <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/specs/ultimate-connect">The protocol spec</a>
         <span class="kiro-what"><code>.kiro/specs/ultimate-connect/</code> — requirements, design and tasks for V1.</span>
-      </li>
-      <li>
-        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/specs/frankenstein-polish">The polish spec</a>
-        <span class="kiro-what"><code>.kiro/specs/frankenstein-polish/</code> — the final round before the deadline.</span>
       </li>
       <li>
         <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/steering">Steering</a>
@@ -489,27 +584,25 @@
         <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/tree/main/.kiro/agents">The reviewer agent</a>
         <span class="kiro-what"><code>.kiro/agents/</code> — <code>lab-reviewer</code>, read-only, with the steering as its resources.</span>
       </li>
-      <li>
-        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/blob/main/tests/protocol.pbt.test.mjs">Property-based tests</a>
-        <span class="kiro-what"><code>tests/protocol.pbt.test.mjs</code> — the codec and the validators, over generated input.</span>
-      </li>
-      <li>
-        <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/blob/main/DEVLOG.md">The development log</a>
-        <span class="kiro-what"><code>DEVLOG.md</code> — what changed, in the order it changed, with the checks that ran.</span>
-      </li>
     </ul>
   </section>
 
 </main>
 
-<!-- ===================== 7. footer ===================== -->
+<!-- ===================== 8. footer ===================== -->
 <footer class="story-footer">
   <p class="story-footer-row">
     MIT licensed.
     <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/blob/main/LICENSE">Read the licence</a>
   </p>
   <p class="story-footer-row">
-    <a class="story-link" href="https://github.com/onezion12344/ultimate-connect">Source on GitHub</a>
+    <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/releases">All releases</a> &middot;
+    <a class="story-link" href="https://github.com/onezion12344/ultimate-connect">Source on GitHub</a> &middot;
+    <a class="story-link" href="https://github.com/onezion12344/ultimate-connect/blob/main/native/README.md">Native setup</a>
+  </p>
+  <p class="story-footer-row story-footer-made">
+    Creature and illustrations drawn for this project. Type: Bricolage Grotesque and
+    Figtree, SIL Open Font License.
   </p>
   <p class="story-footer-row story-footer-made">Made for Kiroween 2026 (Frankenstein category)</p>
 </footer>

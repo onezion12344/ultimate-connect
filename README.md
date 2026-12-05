@@ -1,19 +1,40 @@
 # OneZion Connect
 
-**A phone and a computer, stitched into one creature. No server, no install, no account.**
+**Your phone becomes part of your Mac.** OneZion Connect is a native Android app and a
+native macOS menu-bar app that move the clipboard, photos, files and transcripts between
+the two — plus a short list of controlled actions — over your own Wi-Fi or a Tailscale
+tailnet. No cloud service, no account.
 
-Live demo — <https://onezion12344.github.io/ultimate-connect/> ·
+- **Download for Android (APK)** —
+  <https://github.com/onezion12344/ultimate-connect/releases/latest/download/OneZion-Connect.apk>
+- **Download for macOS (DMG)** —
+  <https://github.com/onezion12344/ultimate-connect/releases/latest/download/OneZion-Connect-mac.dmg>
+
+Version 1.5.0 · MIT · [all releases](https://github.com/onezion12344/ultimate-connect/releases).
+The Mac app is not notarised, so the first launch needs right-click → Open. Setup —
+install the Mac app, install the APK on the phone and grant its permissions, then connect
+the phone with the Mac's address and token — is in [`native/README.md`](native/README.md),
+together with the full capability list and the privacy rules.
+
+## Browser demo
+
+The browser version is a demo. It speaks the same protocol and shows every organ, but it
+needs both devices on the same Wi-Fi with both pages open, and browsers do not allow
+background clipboard reads, the photo library or file access. That is why the real thing
+is the native app.
+
+Browser demo — <https://onezion12344.github.io/ultimate-connect/> ·
 Source — <https://github.com/onezion12344/ultimate-connect> · Video — <https://youtu.be/4WtjAogANps> · MIT licensed.
 
 ![The lab: the creature in its pool of light, control panels beside it](docs/img/lab-desktop.png)
 
-## Judges, three lines
+### Judges, three lines
 
 1. Open the demo. You are the **Brain**; a four-letter room code appears top right.
 2. Press **DEMO LIMB**, then **IT'S ALIVE**.
 3. Try each organ plate in the limb — HAND, EYE, VOICE, NERVE, PING — and watch the lab log.
 
-## Pair a real phone
+### Pair a real phone
 
 On the computer: **LINK → PAIR A PHONE OR TABLET → CREATE OFFER CODE**. A QR code appears
 beside the code text. On the phone: **PAIR WITH THE COMPUTER → scan the QR**, or paste the
@@ -23,7 +44,7 @@ no STUN, no TURN, no signalling service.
 
 ![The phone limb: organ plates above the pairing panel](docs/img/lab-phone.png)
 
-## The two bodies
+### The two bodies
 
 OneZion Connect is one creature with two bodies, and this repository holds both.
 
