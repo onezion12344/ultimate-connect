@@ -1522,7 +1522,8 @@ public class HttpE2E {
 """)
             out = os.path.join(tmp, "jclasses")
             cp = jar[-1]
-            r = subprocess.run(["javac", "--release", "17", "-cp", cp, "-d", out,
+            r = subprocess.run(["javac", "--release", "17", "-cp", cp,
+                                "-sourcepath", os.path.join(ROOT, "src"), "-d", out,
                                 os.path.join(src, "HttpE2E.java"), http_src],
                                capture_output=True, text=True)
             if r.returncode == 0:
