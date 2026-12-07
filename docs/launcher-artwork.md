@@ -26,10 +26,10 @@ sheep's hoof on the trackpad plate, so head and plate touched and merged into on
 mass: at 48 px the mark read as a lump on a bar, not as a device. Attempt 2 changed
 three things — only head and horns (no body, no hooves), a forced horizontal gap of empty
 navy between the head and the plate so they are two separate shapes, and a shorter,
-wider plate. Attempt 1 is recorded here rather than discarded:
-raw SHA-256 `25b58fe445d6a0c1…` (full value in the OneZion Connect report,
-`docs/reports/2026-12-07-icon-generation.md`), model and endpoint identical, and its
-rendered set was never committed.
+wider plate. Attempt 1 is recorded here rather than discarded: raw SHA-256
+`25b58fe445d6a0c16594e9e679f096acffc13386724d047560beb2cc7bbf58f4`, requested
+2026-12-07T11:34:02Z, model and endpoint identical, and its rendered set was never
+committed.
 
 Accent line of the accepted prompt:
 
