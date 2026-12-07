@@ -1,0 +1,160 @@
+{
+ "app": "zion-trackpad",
+ "package": "ai.onezion.trackpad",
+ "files": [
+  {
+   "path": "native/android/trackpad/res/mipmap-xxhdpi/ic_launcher.png",
+   "px": "144x144",
+   "mode": "RGB",
+   "bytes": 14859,
+   "sha256": "261dc96e8597e76532cfe39b43b702ab2383b3f260053417d1c6206b1b7743d6"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+   "px": "324x324",
+   "mode": "RGBA",
+   "bytes": 30213,
+   "sha256": "7eca61b73ead59b78d32f71c0aad278820f209846d2ebf1bda5306c748dc7a1f"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xxhdpi/ic_launcher_monochrome.png",
+   "px": "324x324",
+   "mode": "RGBA",
+   "bytes": 9132,
+   "sha256": "7a0676a00a81b60bb11e0e527d419771369a40e618d274ff8a4723625c1e8d14"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xxhdpi/ic_launcher_round.png",
+   "px": "144x144",
+   "mode": "RGBA",
+   "bytes": 15563,
+   "sha256": "fe5467ea43f82e17b079e370d088f479f12b23b9696ebe70e3c3b41c38834aa0"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xxxhdpi/ic_launcher.png",
+   "px": "192x192",
+   "mode": "RGB",
+   "bytes": 23603,
+   "sha256": "0317a41cfaf7f605d66893a3480a55f6249c09023f6bf9eb1e319062e4e735ee"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+   "px": "432x432",
+   "mode": "RGBA",
+   "bytes": 48445,
+   "sha256": "3d27634309624eb14901e011bce3b5f87491dfa82d3043b94e24fdb32074126d"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xxxhdpi/ic_launcher_monochrome.png",
+   "px": "432x432",
+   "mode": "RGBA",
+   "bytes": 12662,
+   "sha256": "31c287fee2177a7d646c65a745301e1679efdcf331330538419f502608533f6c"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xxxhdpi/ic_launcher_round.png",
+   "px": "192x192",
+   "mode": "RGBA",
+   "bytes": 23820,
+   "sha256": "8b9eebbb615870cff9399014d2990efe4ae4e7f7bdc08eb371788957dbb08903"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-mdpi/ic_launcher.png",
+   "px": "48x48",
+   "mode": "RGB",
+   "bytes": 3002,
+   "sha256": "29cd64fbee5aa63a7a85442c90b6b11311fab5bd5f1d387b6168c43e379149d1"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-mdpi/ic_launcher_foreground.png",
+   "px": "108x108",
+   "mode": "RGBA",
+   "bytes": 5851,
+   "sha256": "c415390ab19825ec33d540a1e7c04466df711e77fc72d87de17f10afd1e96a21"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-mdpi/ic_launcher_monochrome.png",
+   "px": "108x108",
+   "mode": "RGBA",
+   "bytes": 2543,
+   "sha256": "6ad2d988e7a0dad0bb5f1f3a08b6d7cefbd57bfe157a74270f9a2d86f722d3c9"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-mdpi/ic_launcher_round.png",
+   "px": "48x48",
+   "mode": "RGBA",
+   "bytes": 3257,
+   "sha256": "65ca8fe6e5f529dfe3cbf19fb4dc6b85fbdb2338ed9c2977d55041fbba1bd9ce"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-hdpi/ic_launcher.png",
+   "px": "72x72",
+   "mode": "RGB",
+   "bytes": 5240,
+   "sha256": "3a39cea7b7565e230ad358713a6c830f8399c1cccb4baeb434b31be0ce066e56"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-hdpi/ic_launcher_foreground.png",
+   "px": "162x162",
+   "mode": "RGBA",
+   "bytes": 10227,
+   "sha256": "06094fb7e7406f9deebebe6a3cd41ce212dd3fbb68713e5ce50657548b3d54aa"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-hdpi/ic_launcher_monochrome.png",
+   "px": "162x162",
+   "mode": "RGBA",
+   "bytes": 4184,
+   "sha256": "7609b449b7677bb1787585993655eda2062380fe254dad663cb8b9322154ab00"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-hdpi/ic_launcher_round.png",
+   "px": "72x72",
+   "mode": "RGBA",
+   "bytes": 5859,
+   "sha256": "8fc65cd3ff7b97c5943024a1dab531148a666528041e4f2c8ff785250fb0d723"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-anydpi-v26/ic_launcher.xml",
+   "px": null,
+   "mode": "xml",
+   "bytes": 337,
+   "sha256": "5bef67e3eba5c56f6ca0f96173c76e654977bce5ea91f0161fce94c5f52bbef7"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+   "px": null,
+   "mode": "xml",
+   "bytes": 337,
+   "sha256": "5bef67e3eba5c56f6ca0f96173c76e654977bce5ea91f0161fce94c5f52bbef7"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xhdpi/ic_launcher.png",
+   "px": "96x96",
+   "mode": "RGB",
+   "bytes": 7910,
+   "sha256": "158beb0080419ba46b53f00c3bf5f8e4da4fb595b3066187317ad90b2428431b"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xhdpi/ic_launcher_foreground.png",
+   "px": "216x216",
+   "mode": "RGBA",
+   "bytes": 15555,
+   "sha256": "917d7cdeb73932316e0cd572e2e7a7653e135cf9a4db81729683e23cd7e873d4"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xhdpi/ic_launcher_monochrome.png",
+   "px": "216x216",
+   "mode": "RGBA",
+   "bytes": 5690,
+   "sha256": "d31a1434b8798dc30b11179bd39427661df47c76eae77d911491c5e71ac91899"
+  },
+  {
+   "path": "native/android/trackpad/res/mipmap-xhdpi/ic_launcher_round.png",
+   "px": "96x96",
+   "mode": "RGBA",
+   "bytes": 8699,
+   "sha256": "981329b223a28d5631f68a76bd274df19d18209c3b5a918b07ed9ea2e909701a"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+  "app": "zion-trackpad-attempt2",
+  "model": "codex/gpt-6.2-sol",
+  "endpoint": "http://127.0.0.1:3425/v1/images/generations",
+  "request_size": "1024x1024",
+  "prompt": "Flat vector app icon, square 1:1, one centred subject, thick simple shapes.\n\nBackground: the whole square is one perfectly uniform flat solid navy #16374B, edge to edge.\nNo gradient, no vignette, no noise, no texture, no pattern.\n\nSubject: a simple flat mascot of a sheep. One big round woolly head in warm cream #FBEFDF.\nTwo curled spiral horns in dusty blue #516E82 that break the round silhouette at the upper left\nand the upper right. Two small round dark-brown dot eyes #583F25. A small dark-brown nose.\nNo mouth line, no visible ears, no wool fuzz, no felt texture.\n\nAccent for this icon: below the sheep, a wide low rounded-rectangle trackpad plate in cream #FBEFDF with a dusty blue #516E82 round pointer dot in its centre. Only the sheep's head and horns are visible, no body and no hooves. The head sits well above the plate with a clear horizontal gap of empty flat navy #16374B between the bottom of the head and the top edge of the plate, so the head and the plate are two separate shapes that do not touch. The head leans forward toward the plate.\n\nComposition: the entire subject fits inside the middle 60 percent of the square and is centred.\nKeep at least 15 percent of empty flat navy background on all four sides. Nothing touches the\ncanvas edge, nothing is cropped.\n\nLegibility: at most 5 solid flat shapes, every shape at least 6 percent of the canvas wide,\nhard clean edges, no inner gradients, strong contrast against the navy. The mark must stay\nrecognisable when shrunk to a 48 by 48 pixel icon.\n\nDo not draw: text, letters, numbers, watermark, rounded-square card, frame, border, badge,\ndrop shadow, glow, reflection, ground plane.\n",
+  "requested_at_utc": "2026-12-07T11:42:45Z",
+  "http_status": 200,
+  "elapsed_s": 21.89,
+  "response_created": 1796643765,
+  "usage": {
+    "input_tokens": 399,
+    "output_tokens": 515,
+    "total_tokens": 914
+  },
+  "mime_type": "image/png",
+  "file": "zion-trackpad-attempt2.png",
+  "bytes": 1236058,
+  "sha256": "80a638ff6c85415bc7086b44ce3052a874dfb6d1ac76326ff2ad36290571006d",
+  "png": {
+    "width": 1254,
+    "height": 1254,
+    "bit_depth": 8,
+    "colour_type": 2,
+    "has_alpha": false
+  }
+}

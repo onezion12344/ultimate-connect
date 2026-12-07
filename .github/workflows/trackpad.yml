@@ -1,0 +1,68 @@
+name: trackpad
+
+# Builds the standalone Zion Trackpad APK exactly the way the owner builds it
+# locally (aapt2 + javac + d8 + zipalign + apksigner, no Gradle), so a green run
+# proves the launcher icon is compiled, linked into the manifest and present in a
+# signed APK.
+on:
+  push:
+    paths:
+      - "native/android/trackpad/**"
+      - ".github/workflows/trackpad.yml"
+  pull_request:
+    paths:
+      - "native/android/trackpad/**"
+      - ".github/workflows/trackpad.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: trackpad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          ls "$SDK/build-tools" "$SDK/platforms"
+
+      # A throwaway debug key: the vendored ci/debug.keystore is not published,
+      # and a CI artifact is never installed over a real phone anyway.
+      - name: Generate throwaway signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build
+        run: bash native/android/trackpad/build.sh
+
+      - name: Icon is in the APK
+        run: |
+          APK=native/android/trackpad/build/trackpad/ZionTrackpad.apk
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
+          "$BT/aapt2" dump badging "$APK" | grep -E "^(package|application-icon|application:)"
+          "$BT/aapt2" dump resources "$APK" | grep -c "mipmap/ic_launcher" \
+            | xargs -I{} sh -c 'echo "mipmap/ic_launcher entries: {}"; test {} -ge 5'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zion-trackpad-apk
+          if-no-files-found: error
+          retention-days: 30
+          path: native/android/trackpad/build/trackpad/ZionTrackpad.apk

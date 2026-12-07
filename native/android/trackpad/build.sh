@@ -36,9 +36,13 @@ echo "==> d8"
 ( cd "$OUT/classes" && jar cf "$OUT/app.jar" . )
 "$BT/d8" --lib "$JAR" --min-api 28 --output "$OUT/dex" "$OUT/app.jar"
 
+echo "==> aapt2 compile"
+"$BT/aapt2" compile --dir "$HERE/res" -o "$OUT/res.zip"
+
 echo "==> aapt2 link"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" \
   --manifest "$HERE/AndroidManifest.xml" \
+  -R "$OUT/res.zip" \
   --min-sdk-version 28 --target-sdk-version 34
 # Normalize the one input timestamp so repeated builds are byte-identical.
 touch -t 198001010000 "$OUT/dex/classes.dex"
@@ -49,7 +53,7 @@ echo "==> zipalign + sign"
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
   --ks-key-alias androiddebugkey --out "$OUT/ZionTrackpad.apk" "$OUT/aligned.apk"
 
-rm -rf "$OUT/classes" "$OUT/dex" "$OUT/app.jar" "$OUT/base.apk" "$OUT/aligned.apk"
+rm -rf "$OUT/classes" "$OUT/dex" "$OUT/app.jar" "$OUT/base.apk" "$OUT/aligned.apk" "$OUT/res.zip"
 
 echo "==> verify"
 "$BT/apksigner" verify "$OUT/ZionTrackpad.apk"
