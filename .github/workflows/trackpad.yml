@@ -57,8 +57,11 @@ jobs:
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
           "$BT/aapt2" dump badging "$APK" | grep -E "^(package|application-icon|application:)"
-          "$BT/aapt2" dump resources "$APK" | grep -c "mipmap/ic_launcher" \
-            | xargs -I{} sh -c 'echo "mipmap/ic_launcher entries: {}"; test {} -ge 5'
+          for r in ic_launcher ic_launcher_round ic_launcher_foreground ic_launcher_monochrome; do
+            "$BT/aapt2" dump resources "$APK" | grep -q "mipmap/$r\$" \
+              || { echo "mipmap/$r missing from the APK" >&2; exit 1; }
+            echo "mipmap/$r present"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
