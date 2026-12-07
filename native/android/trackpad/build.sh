@@ -43,6 +43,7 @@ echo "==> aapt2 link"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" \
   --manifest "$HERE/AndroidManifest.xml" \
   -R "$OUT/res.zip" \
+  --auto-add-overlay \
   --min-sdk-version 28 --target-sdk-version 34
 # Normalize the one input timestamp so repeated builds are byte-identical.
 touch -t 198001010000 "$OUT/dex/classes.dex"
